@@ -119,8 +119,8 @@ function generateSectionProperties(model: OOXMLDocumentModel, section: RTFSectio
     sectPrChildren.push(<w:footerReference w:type="first" r:id={footerId} />)
   }
   if (section.footer) {
-    const footerId = registerHeader("default", section.footer)
-    const evenFooterId = section.evenFooter !== undefined ? registerHeader("even", section.evenFooter) : footerId
+    const footerId = registerFooter("default", section.footer)
+    const evenFooterId = section.evenFooter !== undefined ? registerFooter("even", section.evenFooter) : footerId
 
     sectPrChildren.push(<w:footerReference w:type="even" r:id={evenFooterId} />)
     sectPrChildren.push(<w:footerReference w:type="default" r:id={footerId} />)
