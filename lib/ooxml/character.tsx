@@ -204,7 +204,7 @@ export function generateCharacterElement(
       case "picture":
         const pictureId = relationshipRegistry.register({
           type: RELATIONSHIP_TYPE_IMAGE,
-          target: `media/image${relationshipRegistry.size}${item.picture.format === "png" ? ".png" : item.picture.format === "jpeg" ? ".jpg" : ".dat"}`,
+          target: `media/image${model.mediaCount++}${item.picture.format === "png" ? ".png" : item.picture.format === "jpeg" ? ".jpg" : ".dat"}`,
           data: item.picture.data,
         })
 

@@ -85,6 +85,8 @@ export type OOXMLDocumentModel = RichTextDocumentModel & {
   footnoteRegistry: RTFRegistry<RTFFootnoteElement>
   endnoteRegistry: RTFRegistry<RTFFootnoteElement>
   relationshipRegistries: Record<string, RTFRegistry<OOXMLRelationship>>
+  /** Number of media parts allocated so far, to keep their names unique across the package */
+  mediaCount: number
 }
 
 /** Convert RTFColor to hex string */

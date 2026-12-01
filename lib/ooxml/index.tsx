@@ -81,6 +81,7 @@ export class OOXMLDocument extends AbstractRichTextDocument<Uint8Array<ArrayBuff
         "endnotes.xml": createRelationshipRegistry(),
         "comments.xml": createRelationshipRegistry(),
       },
+      mediaCount: 0,
     }
     const core_xml = generateCoreProps(model, options)
     const app_xml = generateApplicationProperties(model)
@@ -184,18 +185,19 @@ export class OOXMLDocument extends AbstractRichTextDocument<Uint8Array<ArrayBuff
     files["_rels/.rels"] = encoder.encode(generateRelationships(model.packageRelationshipRegistry))
     model.contentTypeOverrides.push({ partName: "/_rels/.rels", contentType: CONTENT_TYPE_RELATIONSHIPS })
 
-    for (const entry of model.relationshipRegistries["document.xml"].entries()) {
-      if (entry.item.data === undefined) {
-        continue
-      }
-      files[`word/${entry.item.target}`] = typeof entry.item.data === "string" ? encoder.encode(entry.item.data) : entry.item.data
-      if (entry.item.contentType !== undefined) {
-        model.contentTypeOverrides.push({ partName: `/word/${entry.item.target}`, contentType: entry.item.contentType })
-      }
-    }
+    // Every part under word/ (document, headers, footers, notes, comments) may own parts such as pictures
     for (const [filename, registry] of Object.entries(model.relationshipRegistries)) {
       if (registry.size === 0) {
         continue
+      }
+      for (const entry of registry.entries()) {
+        if (entry.item.data === undefined) {
+          continue
+        }
+        files[`word/${entry.item.target}`] = typeof entry.item.data === "string" ? encoder.encode(entry.item.data) : entry.item.data
+        if (entry.item.contentType !== undefined) {
+          model.contentTypeOverrides.push({ partName: `/word/${entry.item.target}`, contentType: entry.item.contentType })
+        }
       }
       files[`word/_rels/${filename}.rels`] = encoder.encode(generateRelationships(registry))
       model.contentTypeOverrides.push({ partName: `/word/_rels/${filename}.rels`, contentType: CONTENT_TYPE_RELATIONSHIPS })
