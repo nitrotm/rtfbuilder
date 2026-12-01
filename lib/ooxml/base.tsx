@@ -119,6 +119,7 @@ export function generateContentTypes(model: OOXMLDocumentModel) {
     `<Default Extension="rels" ContentType="${encodeXmlAttribute(CONTENT_TYPE_RELATIONSHIPS)}" />`,
     '<Default Extension="png" ContentType="image/png" />',
     '<Default Extension="jpeg" ContentType="image/jpeg" />',
+    '<Default Extension="jpg" ContentType="image/jpeg" />',
   ]
 
   for (const override of model.contentTypeOverrides.sort((a, b) => a.partName.localeCompare(b.partName))) {
