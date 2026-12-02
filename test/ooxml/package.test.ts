@@ -84,7 +84,6 @@ const ALWAYS_PRESENT = [
   "_rels/.rels",
   "docProps/app.xml",
   "docProps/core.xml",
-  "docProps/custom.xml",
   "word/_rels/document.xml.rels",
   "word/document.xml",
   "word/fontTable.xml",
@@ -118,7 +117,7 @@ describe("ooxml package", () => {
     expect(contentType(docx, "word/fontTable.xml")).toBe(CT.fontTable)
     expect(contentType(docx, "docProps/core.xml")).toBe(CT.core)
     expect(contentType(docx, "docProps/app.xml")).toBe(CT.app)
-    expect(contentType(docx, "docProps/custom.xml")).toBe(CT.custom)
+    expect(contentType(renderDocx(doc((b) => b.withProperty("x", 1))), "docProps/custom.xml")).toBe(CT.custom)
     expect(contentType(docx, "_rels/.rels")).toBe(CT.relationships)
     expect(contentType(docx, "word/_rels/document.xml.rels")).toBe(CT.relationships)
   })
@@ -135,8 +134,13 @@ describe("ooxml package", () => {
 
     expect(rels).toContainEqual({ type: REL.officeDocument, target: "word/document.xml", targetMode: undefined })
     expect(rels).toContainEqual({ type: REL.extendedProperties, target: "docProps/app.xml", targetMode: undefined })
-    expect(rels).toContainEqual({ type: REL.customProperties, target: "docProps/custom.xml", targetMode: undefined })
     expect(rels.map((rel) => rel.target)).toContain("docProps/core.xml")
+    expect(rels.map((rel) => rel.type)).not.toContain(REL.customProperties)
+    expect(relationships(renderDocx(doc((b) => b.withProperty("x", 1))), "")).toContainEqual({
+      type: REL.customProperties,
+      target: "docProps/custom.xml",
+      targetMode: undefined,
+    })
   })
 
   it("links the main document to styles, font table and settings", () => {
@@ -491,11 +495,37 @@ describe("ooxml package", () => {
       expect(el(core, "dc:title").textContent).toBe("a < b & c")
     })
 
-    it("writes well-formed app.xml and custom.xml", () => {
+    it("writes well-formed app.xml, and custom.xml only with custom properties", () => {
       const docx = renderDocx(doc())
 
       expect(docx.xml("docProps/app.xml").documentElement.localName).toBe("Properties")
-      expect(docx.xml("docProps/custom.xml").documentElement.localName).toBe("Properties")
+      expect(docx.parts).not.toContain("docProps/custom.xml")
+    })
+
+    it("writes each custom property with its variant type, numbered from 2", () => {
+      const custom = renderDocx(
+        doc((b) =>
+          b
+            .withProperty("Client", "A & B <C>")
+            .withProperty("Count", 42)
+            .withProperty("Ratio", 0.5)
+            .withProperty("Big", 3000000000)
+            .withProperty("Final", false)
+            .withProperty("Due", new Date(Date.UTC(2024, 0, 15, 10, 30)))
+        )
+      ).xml("docProps/custom.xml")
+
+      expect(
+        els(custom, "custom:property").map((p) => [p.getAttribute("pid"), p.getAttribute("name"), (p.firstChild as Element).localName, p.textContent])
+      ).toEqual([
+        ["2", "Client", "lpwstr", "A & B <C>"],
+        ["3", "Count", "i4", "42"],
+        ["4", "Ratio", "r8", "0.5"],
+        ["5", "Big", "r8", "3000000000"],
+        ["6", "Final", "bool", "false"],
+        ["7", "Due", "filetime", "2024-01-15T10:30:00Z"],
+      ])
+      expect(els(custom, "custom:property").every((p) => p.getAttribute("fmtid") === "{D5CDD505-2E9C-101B-9397-08002B2CF9AE}")).toBe(true)
     })
   })
 

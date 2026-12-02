@@ -197,6 +197,8 @@ declare global {
       "w:consecutiveHyphenLimit": { "w:val": number }
       "w:evenAndOddHeaders": { "w:val"?: boolean }
       "w:updateFields": { "w:val"?: boolean }
+      "w:docVars": { children?: any }
+      "w:docVar": { "w:name": string; "w:val": string }
       "w:hyphenationZone": { "w:val": number }
       "w:doNotHyphenateCaps": { "w:val"?: boolean }
       "w:mirrorMargins": { "w:val"?: boolean }

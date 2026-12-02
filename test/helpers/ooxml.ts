@@ -16,6 +16,7 @@ export const NS = {
   cp: "http://schemas.openxmlformats.org/package/2006/metadata/core-properties",
   dc: "http://purl.org/dc/elements/1.1/",
   dcterms: "http://purl.org/dc/terms/",
+  custom: "http://schemas.openxmlformats.org/officeDocument/2006/custom-properties",
 } as const
 
 /** Parse XML strictly: any parser warning or error throws */

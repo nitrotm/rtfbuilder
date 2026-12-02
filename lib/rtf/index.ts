@@ -5,11 +5,13 @@ import {
   generateCharset,
   generateColorTable,
   generateDocumentInfo,
+  generateDocumentVariables,
   generateFontTable,
   generateListTable,
   generatePageSetup,
   generateStyleTable,
   generateTypographySettings,
+  generateUserProperties,
   generateViewSettings,
 } from "./document"
 import { computeHighlightColors } from "./colors"
@@ -72,8 +74,10 @@ export class RTFDocument extends AbstractRichTextDocument<string> {
       parts.push(generateListTable(this.model))
     }
 
-    // Document info
+    // Document info, custom properties and variables
     parts.push(generateDocumentInfo(this.model, options))
+    parts.push(generateUserProperties(this.model))
+    parts.push(generateDocumentVariables(this.model))
 
     // Generator info
     if (options.generator !== undefined) {

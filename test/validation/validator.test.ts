@@ -121,6 +121,11 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
       ["a negative color component", (b) => b.withColor("x", { red: 0, green: -1, blue: 0 }), /Color component must be an integer between 0-255/],
       ["a fractional color component", (b) => b.withColor("x", { red: 0, green: 0, blue: 0.5 }), /Color component must be an integer between 0-255/],
       ["an empty font name", (b) => b.withFont("f", { name: "", family: "nil" }), /Font name cannot be empty/],
+      ["an empty property name", (b) => b.withProperty(" ", "x"), /Property name cannot be empty or exceed 255 characters/],
+      ["two properties differing by case", (b) => b.withProperty("Client", "a").withProperty("client", "b"), /same name as property "Client"/],
+      ["an infinite property", (b) => b.withProperty("x", Infinity), /Property "x" must be a finite number/],
+      ["an invalid date property", (b) => b.withProperty("x", new Date(NaN)), /Property "x" must be a valid date/],
+      ["an object property", (b) => b.withProperty("x", {} as never), /must be a string, a number, a boolean or a date, got object/],
       [
         "a font name longer than 64 characters",
         (b) => b.withFont("f", { name: "x".repeat(65), family: "nil" }),

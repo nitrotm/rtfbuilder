@@ -235,6 +235,7 @@ describe("RichTextDocumentBuilder", () => {
         "viewSettings",
         "typography",
         "variables",
+        "properties",
         "colors",
         "fonts",
         "lists",

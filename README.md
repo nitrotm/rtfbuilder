@@ -94,6 +94,8 @@ const builder = new RichTextDocumentBuilder();
 
 // Document metadata
 builder.info({ title: "My Document", author: "John Doe" });
+builder.withProperty("Client", "ACME").withProperty("Due", new Date()); // custom properties (text, number, boolean, date)
+builder.withVariable("project", "Apollo"); // document variables, shown by { special: "docVariable", name: "project" }
 
 // Page setup
 builder.pageSetup({

@@ -7,6 +7,7 @@ import {
   RTFElement,
   RTFFootnoteElement,
   RTFParagraphElement,
+  RTFPropertyValue,
   RTFTableElement,
   RTFTableOfContentsElement,
 } from "../types"
@@ -225,8 +226,28 @@ export function generateApplicationProperties(model: OOXMLDocumentModel) {
 }
 
 /** Custom properties */
-export function generateCustomProperties(_model: OOXMLDocumentModel) {
-  return [XML_STANDALONE_HEADER, `<Properties xmlns="${CUSTOM_PROPERTIES_NS}" xmlns:vt="${DOC_PROPS_VTYPES_NS}">`, "</Properties>"].join("")
+/** Format id of custom document properties */
+const CUSTOM_PROPERTY_FMTID = "{D5CDD505-2E9C-101B-9397-08002B2CF9AE}"
+
+/** Variant of a custom document property: 32-bit integer, real number, boolean, date (UTC) or text */
+function customPropertyVariant(value: RTFPropertyValue): string {
+  if (value instanceof Date) return `<vt:filetime>${value.toISOString().replace(/\.\d{3}Z$/, "Z")}</vt:filetime>`
+  if (typeof value === "boolean") return `<vt:bool>${value}</vt:bool>`
+  if (typeof value === "number") return Number.isInteger(value) && Math.abs(value) <= 2147483647 ? `<vt:i4>${value}</vt:i4>` : `<vt:r8>${value}</vt:r8>`
+  return `<vt:lpwstr>${encodeXmlAttribute(value)}</vt:lpwstr>`
+}
+
+/** Generate the custom document properties (identifiers from 2, as readers expect) */
+export function generateCustomProperties(model: OOXMLDocumentModel) {
+  return [
+    XML_STANDALONE_HEADER,
+    `<Properties xmlns="${CUSTOM_PROPERTIES_NS}" xmlns:vt="${DOC_PROPS_VTYPES_NS}">`,
+    ...Object.entries(model.properties).map(
+      ([name, value], index) =>
+        `<property fmtid="${CUSTOM_PROPERTY_FMTID}" pid="${index + 2}" name="${encodeXmlAttribute(name)}">${customPropertyVariant(value)}</property>`
+    ),
+    "</Properties>",
+  ].join("")
 }
 
 /** Section geometry for layout calculations */

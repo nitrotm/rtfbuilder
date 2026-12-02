@@ -313,6 +313,41 @@ describe("info group", () => {
   })
 })
 
+describe("custom properties and variables", () => {
+  it("writes custom properties with their type after the info group, then the document variables", () => {
+    const rtf = rtfOf(
+      doc((b) =>
+        b
+          .withProperty("Client {x}", "A\\B")
+          .withProperty("Count", 42)
+          .withProperty("Ratio", 0.5)
+          .withProperty("Final", true)
+          .withProperty("Due", new Date(Date.UTC(2024, 0, 15, 10, 30)))
+          .withVariable("client", "ACME {Co}")
+      )
+    )
+    const props = onlyGroup(rtf, "userprops")
+    const names = findGroups(props, "propname").map(literalText)
+    const values = findGroups(props, "staticval").map(literalText)
+    const types = controlWords(props).filter((word) => word.startsWith("\\proptype"))
+    const variables = findGroups(rtf, "docvar").map((group) => group.children.filter((node): node is RTFGroup => node.kind === "group").map(literalText))
+
+    expect(names).toEqual(["Client {x}", "Count", "Ratio", "Final", "Due"])
+    expect(types).toEqual(["\\proptype30", "\\proptype3", "\\proptype5", "\\proptype11", "\\proptype64"])
+    expect(values).toEqual(["A\\B", "42", "0.5", "1", "2024. 01. 15."])
+    expect(variables).toEqual([["client", "ACME {Co}"]])
+    expect(rtf.indexOf("{\\info")).toBeLessThan(rtf.indexOf("{\\*\\userprops"))
+    expect(rtf.indexOf("{\\*\\userprops")).toBeLessThan(rtf.indexOf("{\\*\\docvar"))
+  })
+
+  it("writes no custom properties or variables when there are none", () => {
+    const rtf = rtfOf(doc())
+
+    expect(findGroups(rtf, "userprops")).toHaveLength(0)
+    expect(findGroups(rtf, "docvar")).toHaveLength(0)
+  })
+})
+
 describe("document settings", () => {
   it("writes the builder default page setup (A4, 20mm margins)", () => {
     const words = controlWords(preambleOf(rtfOf(simple())))

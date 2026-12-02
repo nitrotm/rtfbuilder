@@ -6,6 +6,7 @@ import {
   RTFFont,
   RTFListLevel,
   RTFPageSetup,
+  RTFPropertyValue,
   RTFSection,
   RTFStyle,
   RTFTypographySettings,
@@ -246,6 +247,47 @@ export function generateListLevel(model: RichTextDocumentModel, level: RTFListLe
     parts.push("\\levelnorestart1")
   }
   return parts.join("")
+}
+
+/**
+ * Type (\proptypeN) and value of a custom document property: integer, real number, date, boolean or text; dates are written
+ * like Word does (and LibreOffice reads them back), as the UTC day "yyyy. MM. dd."
+ */
+function userPropertyValue(value: RTFPropertyValue): [number, string] {
+  if (value instanceof Date) {
+    const pad = (n: number) => String(n).padStart(2, "0")
+
+    return [64, `${value.getUTCFullYear()}. ${pad(value.getUTCMonth() + 1)}. ${pad(value.getUTCDate())}.`]
+  }
+  if (typeof value === "boolean") return [11, value ? "1" : "0"]
+  if (typeof value === "number") return Number.isInteger(value) && Math.abs(value) <= 2147483647 ? [3, String(value)] : [5, String(value)]
+  return [30, value]
+}
+
+/** Generate the custom document properties ({\*\userprops}), empty without properties */
+export function generateUserProperties(model: RichTextDocumentModel): string {
+  const entries = Object.entries(model.properties)
+
+  if (entries.length === 0) {
+    return ""
+  }
+
+  const parts = ["{\\*\\userprops"]
+
+  for (const [name, value] of entries) {
+    const [type, text] = userPropertyValue(value)
+
+    parts.push(`{\\propname ${escapeRTFText(name)}}\\proptype${type}{\\staticval ${escapeRTFText(text)}}`)
+  }
+  parts.push("}\n")
+  return parts.join("")
+}
+
+/** Generate the document variables ({\*\docvar}), shown by DOCVARIABLE fields */
+export function generateDocumentVariables(model: RichTextDocumentModel): string {
+  return Object.entries(model.variables)
+    .map(([name, value]) => `{\\*\\docvar {${escapeRTFText(name)}}{${escapeRTFText(value)}}}\n`)
+    .join("")
 }
 
 /** Generate document info section */

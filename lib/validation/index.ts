@@ -8,6 +8,7 @@ import {
   validatePageSetup,
   validateStyleEntry,
   validateTypography,
+  validatePropertyEntry,
   validateVariableEntry,
   validateViewSettings,
 } from "./document"
@@ -19,6 +20,7 @@ export const RTF_DOCUMENT_VALIDATOR: RichTextDocumentValidator = {
   validateViewSettings,
   validateTypography,
   validateVariableEntry,
+  validatePropertyEntry,
   validateColorEntry,
   validateFontEntry,
   validateStyleEntry,

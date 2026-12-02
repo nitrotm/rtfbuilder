@@ -215,6 +215,23 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
     expect(xsdProblems(docx)).toEqual([])
   })
 
+  it("validates custom properties and document variables", () => {
+    const docx = renderDocx(
+      doc((b) => {
+        b.withVariable("client", "ACME & Co").withVariable("project", "X")
+        b.withProperty("Text", "a")
+          .withProperty("Integer", -3)
+          .withProperty("Real", 1.5)
+          .withProperty("Flag", true)
+          .withProperty("Due", new Date(Date.UTC(2024, 0, 15)))
+        b.withSection((s) => s.body.withText({ special: "docProperty", name: "Text" }, { special: "docVariable", name: "client" }))
+      })
+    )
+
+    expect(docx.parts).toContain("docProps/custom.xml")
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
   it("validates general fields and tables of contents", () => {
     const docx = renderDocx(
       doc((b) => {

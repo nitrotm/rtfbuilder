@@ -309,6 +309,19 @@ export function generateSettings(model: OOXMLDocumentModel): string {
     </w:compat>
   )
 
+  // document variables, shown by DOCVARIABLE fields
+  const variables = Object.entries(model.variables)
+
+  if (variables.length > 0) {
+    settings.push(
+      <w:docVars>
+        {variables.map(([name, value]) => (
+          <w:docVar w:name={name} w:val={value} />
+        ))}
+      </w:docVars>
+    )
+  }
+
   return XML_STANDALONE_HEADER + <w:settings xmlns:w={WORDPROCESSINGML_MAIN_NS}>{settings}</w:settings>
 }
 

@@ -698,6 +698,28 @@ describe("ooxml document.xml", () => {
       expect(paragraphText(els(docx.xml("word/document.xml"), "w:p")[1]).endsWith("medangling")).toBe(true)
     })
 
+    it("shows custom properties, then the document info, in DOCPROPERTY fields", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.info({ title: "Report", author: "Me" })
+          b.withProperty("Title", "Custom title")
+            .withProperty("Due", new Date(Date.UTC(2024, 0, 15)))
+            .withProperty("Count", 3)
+          b.withSection((s) =>
+            s.body.withText(
+              { special: "docProperty", name: "title" },
+              { special: "docProperty", name: "Author" },
+              { special: "docProperty", name: "Due" },
+              { special: "docProperty", name: "Count" },
+              { special: "docProperty", name: "Missing" }
+            )
+          )
+        })
+      )
+
+      expect(complexFields(docx).map((field) => field.result)).toEqual(["Custom title", "Me", "2024-01-15", "3", ""])
+    })
+
     it("writes a table of contents field over its entries, linked to bookmarks around the headings", () => {
       const docx = renderDocx(
         section((s) => {
@@ -815,6 +837,17 @@ describe("ooxml document.xml", () => {
   })
 
   describe("settings.xml", () => {
+    it("writes the document variables after the compatibility settings", () => {
+      const settings = renderDocx(doc((b) => b.withVariable("client", "A & B").withVariable("project", "X"))).xml("word/settings.xml")
+
+      expect(childNames(settings.documentElement).slice(-2)).toEqual(["compat", "docVars"])
+      expect(els(settings, "w:docVar").map((v) => [attr(v, "w:name"), attr(v, "w:val")])).toEqual([
+        ["client", "A & B"],
+        ["project", "X"],
+      ])
+      expect(els(renderDocx(doc()).xml("word/settings.xml"), "w:docVars")).toHaveLength(0)
+    })
+
     it("writes default settings", () => {
       const settings = renderDocx(doc()).xml("word/settings.xml")
 

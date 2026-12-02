@@ -1,5 +1,17 @@
 import { RichTextDocument } from "../document"
-import { RTFCharset, RTFColor, RTFComment, RTFDocumentInfo, RTFFont, RTFList, RTFPageSetup, RTFStyle, RTFTypographySettings, RTFViewSettings } from "../types"
+import {
+  RTFCharset,
+  RTFColor,
+  RTFComment,
+  RTFDocumentInfo,
+  RTFFont,
+  RTFList,
+  RTFPageSetup,
+  RTFPropertyValue,
+  RTFStyle,
+  RTFTypographySettings,
+  RTFViewSettings,
+} from "../types"
 import { mm, toTwip } from "../utils"
 
 import { SectionBuilder } from "./section"
@@ -38,6 +50,7 @@ export class RichTextDocumentBuilder {
 
   // Document variables and fields
   private _variables: Record<string, string> = {}
+  private _properties: Record<string, RTFPropertyValue> = {}
 
   // Document registries for named resources
   private _colors: Record<string, RTFColor> = {}
@@ -122,6 +135,12 @@ export class RichTextDocumentBuilder {
   }
   withVariable(name: string, value: string): this {
     this._variables[name] = value
+    return this
+  }
+
+  /** Custom document property (shown by readers in the document properties, and by DOCPROPERTY fields) */
+  withProperty(name: string, value: RTFPropertyValue): this {
+    this._properties[name] = value
     return this
   }
 
@@ -238,6 +257,7 @@ export class RichTextDocumentBuilder {
       .viewSettings(this._viewSettings)
       .typography(this._typography)
       .variables(this._variables)
+      .properties(this._properties)
       .colors(this._colors)
       .fonts(this._fonts)
       .lists(this._lists)

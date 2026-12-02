@@ -24,6 +24,9 @@ export type RTFDocumentInfo = {
   hlinkbase: string // \hlinkbase
 }
 
+/** Value of a custom document property - {\*\userprops} / docProps/custom.xml */
+export type RTFPropertyValue = string | number | boolean | Date
+
 /** Page setup and margins - use Partial<RTFPageSetup> when optional */
 export type RTFPageSetup = {
   paperWidth: RTFSize // \paperwN - paper size

@@ -15,6 +15,7 @@ import {
   RTFPageSetup,
   RTFParagraphElement,
   RTFParagraphFormatting,
+  RTFPropertyValue,
   RTFSection,
   RTFSectionFormatting,
   RTFStyle,
@@ -53,6 +54,7 @@ export type RichTextDocumentModel = {
 
   // Document variables and fields
   variables: Record<string, string>
+  properties: Record<string, RTFPropertyValue> // custom document properties
 
   // Document registries for named resources
   colorRegistry: RTFRegistry<RTFColor>
@@ -137,6 +139,7 @@ export type RichTextDocumentValidator = {
   validateViewSettings(model: RichTextDocumentModel, value: Partial<RTFViewSettings>): void
   validateTypography(model: RichTextDocumentModel, value: Partial<RTFTypographySettings>): void
   validateVariableEntry(model: RichTextDocumentModel, name: string, value: string): void
+  validatePropertyEntry?(model: RichTextDocumentModel, name: string, value: RTFPropertyValue): void
   validateColorEntry(model: RichTextDocumentModel, alias: string, value: RTFColor): void
   validateFontEntry(model: RichTextDocumentModel, alias: string, value: RTFFont): void
   validateStyleEntry(model: RichTextDocumentModel, alias: string, value: RTFStyle, pendingStyleAliases: string[]): void
@@ -150,6 +153,7 @@ export type RichTextDocumentOptions = {
   defaultFont: RTFFont // Default font (default: Times New Roman)
   defaultStyleName: string // Default paragraph style name (default: RTF)
   variables: Record<string, string> // Initial document variables
+  properties: Record<string, RTFPropertyValue> // Initial custom document properties
   colors: Record<string, RTFColor> // Initial color registry entries
   fonts: Record<string, RTFFont> // Initial font registry entries
   styles: Record<string, RTFStyle> // Initial style registry entries
@@ -197,6 +201,11 @@ export interface RichTextDocument<T> {
    * Add multiple document variables (fluent interface)
    */
   variables(items: Record<string, string>): this
+
+  /**
+   * Add custom document properties (fluent interface)
+   */
+  properties(items: Record<string, RTFPropertyValue>): this
 
   /**
    * Add colors to the color table (fluent interface)
@@ -259,6 +268,7 @@ export abstract class AbstractRichTextDocument<T> implements RichTextDocument<T>
       tabWidth: DEFAULT_TAB_WIDTH,
     },
     variables: {},
+    properties: {},
     colorRegistry: new RTFRegistry<RTFColor>({ eq: deepEqual, prefix: "c" }),
     fontRegistry: new RTFRegistry<RTFFont>({ eq: deepEqual, prefix: "f" }),
     styleRegistry: new RTFRegistry<RTFStyle>({ eq: deepEqual, prefix: "s" }),
@@ -306,6 +316,7 @@ export abstract class AbstractRichTextDocument<T> implements RichTextDocument<T>
 
     // Add initial content
     this.variables(options.variables || {})
+    this.properties(options.properties || {})
     this.colors(options.colors || {})
     this.fonts(options.fonts || {})
     this.styles(options.styles || {})
@@ -325,6 +336,7 @@ export abstract class AbstractRichTextDocument<T> implements RichTextDocument<T>
 
     // Deep copy variables and fields
     this.model.variables = deepCopy(other.model.variables)
+    this.model.properties = deepCopy(other.model.properties)
 
     // Deep copy registries
     this.model.colorRegistry.copyFrom(other.model.colorRegistry)
@@ -390,6 +402,14 @@ export abstract class AbstractRichTextDocument<T> implements RichTextDocument<T>
     for (const [name, value] of Object.entries(items)) {
       this.validator?.validateVariableEntry(this.model, name, value)
       this.model.variables[name] = value
+    }
+    return this
+  }
+
+  properties(items: Record<string, RTFPropertyValue>): this {
+    for (const [name, value] of Object.entries(items)) {
+      this.validator?.validatePropertyEntry?.(this.model, name, value)
+      this.model.properties[name] = value
     }
     return this
   }

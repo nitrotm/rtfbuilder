@@ -200,8 +200,13 @@ export function fieldResult(model: RichTextDocumentModel, element: RTFFieldEleme
     case "docVariable":
       return model.variables[field.name] ?? ""
     case "docProperty": {
+      // custom properties first (ignoring case, like Word), then the document info
+      const custom = Object.entries(model.properties).find(([name]) => name.toLowerCase() === field.name.toLowerCase())
       const info = INFO_PROPERTIES[field.name.toLowerCase()]
 
+      if (custom !== undefined) {
+        return custom[1] instanceof Date ? custom[1].toISOString().slice(0, 10) : String(custom[1])
+      }
       return info !== undefined ? (model.info[info] ?? "") : ""
     }
     case "custom":

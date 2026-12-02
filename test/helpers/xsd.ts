@@ -14,6 +14,7 @@ export const hasXmllint = spawnSync("xmllint", ["--version"]).status === 0
 /** The bundled XSDs are ISO 29500 Strict: rewrite Transitional namespaces like the `validate-ooxml` dev shell script */
 const STRICT_NAMESPACES: [string, string][] = [
   ["http://schemas.openxmlformats.org/officeDocument/2006/extended-properties", "http://purl.oclc.org/ooxml/officeDocument/extendedProperties"],
+  ["http://schemas.openxmlformats.org/officeDocument/2006/custom-properties", "http://purl.oclc.org/ooxml/officeDocument/customProperties"],
   ["http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes", "http://purl.oclc.org/ooxml/officeDocument/docPropsVTypes"],
   ["http://schemas.openxmlformats.org/officeDocument/2006/relationships", "http://purl.oclc.org/ooxml/officeDocument/relationships"],
   ["http://schemas.openxmlformats.org/wordprocessingml/2006/main", "http://purl.oclc.org/ooxml/wordprocessingml/main"],
@@ -42,6 +43,7 @@ export function schemaFor(part: string): string | undefined {
   if (part === "[Content_Types].xml") return "opc-contentTypes.xsd"
   if (part === "docProps/core.xml") return "opc-coreProperties.xsd"
   if (part === "docProps/app.xml") return "shared-documentPropertiesExtended.xsd"
+  if (part === "docProps/custom.xml") return "shared-documentPropertiesCustom.xsd"
   if (part.endsWith(".rels")) return "opc-relationships.xsd"
   if (WML_PART.test(part)) return "wml.xsd"
   return undefined

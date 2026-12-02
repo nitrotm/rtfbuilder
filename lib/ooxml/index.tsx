@@ -114,12 +114,15 @@ export class OOXMLDocument extends AbstractRichTextDocument<Uint8Array<ArrayBuff
       data: app_xml,
       contentType: CONTENT_TYPE_EXTENDED_PROPERTIES,
     })
-    model.packageRelationshipRegistry.register({
-      type: RELATIONSHIP_TYPE_CUSTOM_PROPERTIES,
-      target: "docProps/custom.xml",
-      data: custom_xml,
-      contentType: CONTENT_TYPE_CUSTOM_PROPERTIES,
-    })
+    // custom properties, only when the document has some
+    if (Object.keys(model.properties).length > 0) {
+      model.packageRelationshipRegistry.register({
+        type: RELATIONSHIP_TYPE_CUSTOM_PROPERTIES,
+        target: "docProps/custom.xml",
+        data: custom_xml,
+        contentType: CONTENT_TYPE_CUSTOM_PROPERTIES,
+      })
+    }
     model.packageRelationshipRegistry.register({
       type: RELATIONSHIP_TYPE_OFFICE_DOCUMENT,
       target: "word/document.xml",

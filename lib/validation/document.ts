@@ -1,5 +1,17 @@
 import { RichTextDocumentModel } from "../document"
-import { RTFColor, RTFComment, RTFDocumentInfo, RTFFont, RTFList, RTFListLevel, RTFPageSetup, RTFStyle, RTFTypographySettings, RTFViewSettings } from "../types"
+import {
+  RTFColor,
+  RTFComment,
+  RTFDocumentInfo,
+  RTFFont,
+  RTFList,
+  RTFListLevel,
+  RTFPageSetup,
+  RTFPropertyValue,
+  RTFStyle,
+  RTFTypographySettings,
+  RTFViewSettings,
+} from "../types"
 import { toTwip } from "../utils"
 
 import { INVALID_CTRL_CHARS, INVALID_NAME_CHARS, validateElements, validateRTFRect, validateRTFSize } from "./base"
@@ -253,6 +265,30 @@ export function validateVariableEntry(_model: RichTextDocumentModel, name: strin
   // Length validation - RTF has practical limits for variable content
   if (value.length > 32767) {
     throw new Error(`Variable value cannot exceed 32,767 characters, got ${value.length}`)
+  }
+}
+
+/**
+ * Validate custom document property: a name (unique ignoring case) and a string, finite number, boolean or valid date
+ */
+export function validatePropertyEntry(model: RichTextDocumentModel, name: string, value: RTFPropertyValue): void {
+  if (name.trim().length === 0 || name.length > 255) {
+    throw new Error(`Property name cannot be empty or exceed 255 characters, got "${name}"`)
+  }
+
+  const duplicate = Object.keys(model.properties).find((other) => other !== name && other.toLowerCase() === name.toLowerCase())
+
+  if (duplicate !== undefined) {
+    throw new Error(`Property "${name}" has the same name as property "${duplicate}" (names ignore case)`)
+  }
+  if (typeof value === "number" && !Number.isFinite(value)) {
+    throw new Error(`Property "${name}" must be a finite number, got ${value}`)
+  }
+  if (value instanceof Date && Number.isNaN(value.getTime())) {
+    throw new Error(`Property "${name}" must be a valid date`)
+  }
+  if (!(value instanceof Date) && !["string", "number", "boolean"].includes(typeof value)) {
+    throw new Error(`Property "${name}" must be a string, a number, a boolean or a date, got ${typeof value}`)
   }
 }
 
