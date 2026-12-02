@@ -109,10 +109,9 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
     for (let level = 1; level <= 6; level++) {
       expect(model.styleRegistry.get(`heading ${level}`).item).toMatchObject({ type: "paragraph", characterFormatting: { bold: true } })
     }
-    for (const alias of [HTML_STYLE_NORMAL, HTML_STYLE_CODE, HTML_STYLE_QUOTE, HTML_STYLE_LIST, HTML_STYLE_TABLE]) {
+    for (const alias of [HTML_STYLE_NORMAL, HTML_STYLE_CODE, HTML_STYLE_QUOTE, HTML_STYLE_LIST, HTML_STYLE_TABLE, HTML_STYLE_COMMENT]) {
       expect(model.styleRegistry.get(alias).item.type).toBe("paragraph")
     }
-    expect(model.styleRegistry.get(HTML_STYLE_COMMENT).item.type).toBe("character")
     expect(model.styleRegistry.get(HTML_STYLE_HYPERLINK).item).toMatchObject({
       type: "character",
       characterFormatting: { colorAlias: "hyperlink", underline: true },
@@ -398,12 +397,14 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
       ).toBe(true)
     })
 
-    it.fails("bug: comment paragraphs use the character style 'comment' as their paragraph style", async () => {
+    it("formats comment paragraphs with the comment paragraph style", async () => {
       const model = await convert(dom, "<p>claim<cite>source</cite></p>")
       const comment = paragraphs(model)[0].content.find((chunk) => chunk.comment !== undefined)!.comment!
       const styleAlias = comment.content[0].formatting.styleAlias
 
       expect(styleAlias === undefined || model.styleRegistry.get(styleAlias).item.type === "paragraph").toBe(true)
+      expect(styleAlias).toBe(HTML_STYLE_COMMENT)
+      expect(comment.content[0].content.map((chunk) => chunk.formatting.styleAlias)).toEqual([undefined])
     })
   })
 })

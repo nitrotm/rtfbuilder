@@ -88,7 +88,7 @@ export async function createBuilderFromSimpleHtml(source: Document): Promise<Ric
     type: "paragraph",
   })
   builder.withStyle(HTML_STYLE_COMMENT, {
-    type: "character",
+    type: "paragraph",
     characterFormatting: { fontSize: pt(9) },
   })
   builder.withStyle(HTML_STYLE_HYPERLINK, {
@@ -302,7 +302,8 @@ async function visitParagraphElement(
         }
         childComment = paragraph.lastChunk.comment.highlight("firstWord")
         childParagraph = childComment.lastParagraph.with({ styleAlias: HTML_STYLE_COMMENT })
-        childFormatting.styleAlias = HTML_STYLE_COMMENT
+        // the comment paragraph style formats the comment text
+        delete childFormatting.styleAlias
         break
     }
 
