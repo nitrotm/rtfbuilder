@@ -365,10 +365,16 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
       expect(paragraphs(model)[0].content.some((chunk) => chunk.bookmarkAlias === "sec")).toBe(true)
     })
 
-    it.fails("bug: pre loses its line breaks", async () => {
+    it("keeps the line breaks of pre", async () => {
       const model = await convert(dom, "<pre>line1\nline2</pre>")
 
       expect(text(paragraphs(model)[0])).toBe("line1\nline2")
+    })
+
+    it("keeps the white space of pre, as line breaks and tabs, without its first and last line break", async () => {
+      const model = await convert(dom, "<pre>\nif (x) {\n\treturn  <b>y</b>\n}\n</pre>")
+
+      expect(text(paragraphs(model)[0])).toBe("if (x) {\n[tab]return  y\n}")
     })
 
     it("keeps non-breaking spaces", async () => {

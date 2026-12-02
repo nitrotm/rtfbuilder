@@ -1,5 +1,6 @@
 import { RichTextDocumentBuilder } from "../builder"
 import { CommentBuilder } from "../builder/comment"
+import { RTFSpecialContent } from "../builder/base"
 import { ListItemBuilder } from "../builder/list"
 import { ParagraphBuilder } from "../builder/paragraph"
 import { SectionBuilder } from "../builder/section"
@@ -128,7 +129,12 @@ async function visitRootNode(node: ChildNode, section: SectionBuilder) {
         await visitParagraphElement(node, section.body.newParagraph().with({ styleAlias: HTML_STYLE_NORMAL }), {}, { trimBefore: true, trimAfter: true })
         break
       case "pre":
-        await visitParagraphElement(node, section.body.newParagraph().with({ styleAlias: HTML_STYLE_CODE }), {}, { trimBefore: true, trimAfter: true })
+        await visitParagraphElement(
+          node,
+          section.body.newParagraph().with({ styleAlias: HTML_STYLE_CODE }),
+          {},
+          { preformatted: true, trimBefore: true, trimAfter: true }
+        )
         break
       case "blockquote":
         await visitParagraphElement(node, section.body.newParagraph().with({ styleAlias: HTML_STYLE_QUOTE }), {}, { trimBefore: true, trimAfter: true })
@@ -253,6 +259,8 @@ async function visitParagraphElement(
     bookmarkAlias: string
     externalUrl: string
     comment: CommentBuilder
+    /** keep white space and line breaks (inside <pre>) */
+    preformatted: boolean
     trimBefore: boolean
     trimAfter: boolean
   }>
@@ -323,33 +331,57 @@ async function visitParagraphElement(
         bookmarkAlias: childBookmarkAlias,
         externalUrl: childExternalUrl,
         comment: childComment,
+        preformatted: options.preformatted,
         trimBefore: (block || options.trimBefore) && i === 0,
         trimAfter: (block || options.trimAfter) && i === node.childNodes.length - 1,
       })
       i += 1
     }
   } else if (node.nodeType === TEXT_NODE) {
-    let content = normalizeText(node.textContent || "", options.trimBefore, options.trimAfter)
+    let content = node.textContent || ""
 
-    // collapse white space across text nodes, and drop it at the start of a paragraph
-    if (content.startsWith(" ") && (endsWithSpace.get(childParagraph) ?? true)) {
-      content = content.substring(1)
+    if (options.preformatted) {
+      // like browsers, ignore the line break right after <pre> and right before </pre>
+      if (options.trimBefore) {
+        content = content.replace(/^(\r\n|\r|\n)/, "")
+      }
+      if (options.trimAfter) {
+        content = content.replace(/(\r\n|\r|\n)$/, "")
+      }
+    } else {
+      content = normalizeText(content, options.trimBefore, options.trimAfter)
+
+      // collapse white space across text nodes, and drop it at the start of a paragraph
+      if (content.startsWith(" ") && (endsWithSpace.get(childParagraph) ?? true)) {
+        content = content.substring(1)
+      }
     }
     if (content.length === 0) {
       return
     }
-    endsWithSpace.set(childParagraph, content.endsWith(" "))
+    endsWithSpace.set(childParagraph, !options.preformatted && content.endsWith(" "))
+
+    // preformatted line breaks and tabs become special content (normal text has none left)
+    const items: (string | RTFSpecialContent)[] = content
+      .split(/(\r\n|\r|\n|\t)/)
+      .filter((item) => item.length > 0)
+      .map((item) => (item === "\t" ? { special: "tab" } : /^[\r\n]/.test(item) ? { special: "lineBreak" } : item))
+
     if (options.bookmarkAlias) {
       childParagraph.newChunk().bookmark(options.bookmarkAlias)
     }
     if (options.externalUrl) {
-      if (options.externalUrl.startsWith("#")) {
-        childParagraph.withBookmarkLink(options.externalUrl.substring(1), content, formatting)
-      } else {
-        childParagraph.withExternalLink(options.externalUrl, content, formatting)
+      for (const item of items) {
+        if (typeof item !== "string") {
+          childParagraph.withText(item)
+        } else if (options.externalUrl.startsWith("#")) {
+          childParagraph.withBookmarkLink(options.externalUrl.substring(1), item, formatting)
+        } else {
+          childParagraph.withExternalLink(options.externalUrl, item, formatting)
+        }
       }
     } else {
-      childParagraph.withText(formatting, content)
+      childParagraph.withText(formatting, ...items)
     }
   }
 }
