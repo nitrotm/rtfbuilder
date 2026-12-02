@@ -79,8 +79,9 @@ export function validatePictureFormatting(_model: RichTextDocumentModel, formatt
 export function validateHyperlink(model: RichTextDocumentModel, link: RTFHyperlink): void {
   switch (link.type) {
     case "bookmark":
+      // not an error: renderers write the text of a link to an unknown bookmark without the link
       if (!model.bookmarkRegistry.has(link.bookmarkAlias)) {
-        throw new Error(`Bookmark "${link.bookmarkAlias}" not found.`)
+        console.debug(`Bookmark "${link.bookmarkAlias}" not found: the link is written as plain text.`)
       }
       break
 

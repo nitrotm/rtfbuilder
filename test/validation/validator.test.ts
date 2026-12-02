@@ -226,7 +226,6 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
       ["an unknown paragraph background", chunk((p) => p.backgroundColor("nope").withText("x")), /Background color "nope" not found/],
       ["an unknown border color", chunk((p) => p.border("top", { colorAlias: "nope" }).withText("x")), /borders.top.color "nope" not found/],
       ["a negative space before", chunk((p) => p.spaceBefore(-10).withText("x")), /spaceBefore must be finite and positive/],
-      ["a link to an unknown bookmark", chunk((p) => p.withBookmarkLink("missing", "x")), /Bookmark "missing" not found/],
       ["an empty URL", chunk((p) => p.withExternalLink("", "x")), /Hyperlink URL cannot be empty/],
       ["a URL longer than 2048 characters", chunk((p) => p.withExternalLink("https://x/" + "a".repeat(2048), "x")), /cannot exceed 2048 characters/],
       ["a picture without width", chunk((p) => p.withPicture({ ...PNG_PICTURE, width: 0 })), /Picture cannot be empty and must have positive width and height/],
@@ -326,8 +325,8 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
       ["a table nested 10 levels deep", section((s) => s.body.withTable((t) => t.with({ nestedLevel: 10 }))), /Table nesting level must be between 0-9/],
       [
         "invalid cell content",
-        section((s) => s.body.withTable((t) => t.withRow((r) => r.withCell((c) => c.withBookmarkLink("missing", "x"))))),
-        /Bookmark "missing" not found/,
+        section((s) => s.body.withTable((t) => t.withRow((r) => r.withCell((c) => c.withText({ colorAlias: "nope" }, "x"))))),
+        /Color "nope" not found/,
       ],
     ])("%s", (_, builder, error) => {
       expect(() => validate(builder)).toThrow(error)
@@ -376,6 +375,13 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
       })
 
       expect(() => validate(builder)).not.toThrow()
+    })
+
+    it("warns about a link to an unknown bookmark instead of rejecting it (renderers write its text without a link)", () => {
+      const debug = vi.mocked(console.debug)
+
+      expect(() => validate(chunk((p) => p.withBookmarkLink("missing", "x")))).not.toThrow()
+      expect(debug).toHaveBeenCalledWith(expect.stringContaining('Bookmark "missing" not found'))
     })
 
     it("accepts the three line spacing rules and rejects a length with the multiple-of-single rule", () => {

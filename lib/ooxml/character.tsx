@@ -74,6 +74,10 @@ function wrapHyperlink(
 ): JSX.IntrinsicElements[] {
   switch (element.link?.type) {
     case "bookmark":
+      // a link to an unknown bookmark is written as plain text
+      if (!model.bookmarkRegistry.has(element.link.bookmarkAlias)) {
+        return children
+      }
       return [<w:hyperlink w:anchor={model.bookmarkRegistry.get(element.link.bookmarkAlias).item}>{children}</w:hyperlink>]
     case "external":
       return [

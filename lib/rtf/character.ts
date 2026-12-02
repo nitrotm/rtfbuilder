@@ -99,18 +99,20 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
     needSpace = false
   }
 
-  // Links
-  if (element.link?.type !== undefined) {
-    switch (element.link.type) {
+  // Links (a link to an unknown bookmark is written as plain text)
+  const link = element.link?.type === "bookmark" && !model.bookmarkRegistry.has(element.link.bookmarkAlias) ? undefined : element.link
+
+  if (link?.type !== undefined) {
+    switch (link.type) {
       case "bookmark":
         // the \l switch is field code text, so its backslash is escaped in RTF
-        parts.push(`{\\field{\\*\\fldinst HYPERLINK \\\\l "bk${model.bookmarkRegistry.index(element.link.bookmarkAlias)}"}{\\fldrslt{`)
+        parts.push(`{\\field{\\*\\fldinst HYPERLINK \\\\l "bk${model.bookmarkRegistry.index(link.bookmarkAlias)}"}{\\fldrslt{`)
         break
       case "external":
-        parts.push(`{\\field{\\*\\fldinst HYPERLINK "${escapeRTFText(escapeFieldArgument(element.link.url))}"}{\\fldrslt{`)
+        parts.push(`{\\field{\\*\\fldinst HYPERLINK "${escapeRTFText(escapeFieldArgument(link.url))}"}{\\fldrslt{`)
         break
       default:
-        throw new Error(`Unknown hyperlink type: ${(element.link as any).type}`)
+        throw new Error(`Unknown hyperlink type: ${(link as any).type}`)
     }
     needSpace = false
   }
@@ -201,7 +203,7 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
   }
 
   // Close link group
-  if (element.link?.type !== undefined) {
+  if (link?.type !== undefined) {
     parts.push("}}}")
     needSpace = false
   }
