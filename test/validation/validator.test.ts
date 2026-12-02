@@ -336,7 +336,7 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
       expect(() => validate(chunk((p) => p.withChunk((c) => c.text("x").horizontalScaling(100))))).toThrow(/Horizontal scaling must be a ratio/)
     })
 
-    it.fails("bug: a character referencing an unregistered comment is accepted", () => {
+    it("rejects a character referencing an unregistered comment", () => {
       expect(() =>
         validated().sections({
           formatting: {},

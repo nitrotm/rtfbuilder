@@ -216,7 +216,7 @@ describe("RichTextDocumentBuilder", () => {
       expect(section((s) => s.body.withText("x")).buildInto(document)).toBe(document)
     })
 
-    it("populates the document in dependency order (comments after sections)", () => {
+    it("populates the document in dependency order (comments before the sections referencing them)", () => {
       const calls: string[] = []
       const target = new Proxy({} as RichTextDocument<unknown>, {
         get(_target, property, receiver) {
@@ -240,8 +240,8 @@ describe("RichTextDocumentBuilder", () => {
         "styles",
         "lists",
         "bookmarks",
-        "sections",
         "comments",
+        "sections",
       ])
     })
   })

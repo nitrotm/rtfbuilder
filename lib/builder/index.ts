@@ -205,6 +205,9 @@ export class RichTextDocumentBuilder {
   }
 
   buildInto<T extends RichTextDocument<unknown>>(document: T): T {
+    // building the sections registers their comments, which must be known before the sections are validated
+    const sections = this._sections.map((s) => s.build())
+
     document
       .charset(this._charset)
       .info(this._info)
@@ -217,8 +220,8 @@ export class RichTextDocumentBuilder {
       .styles(this._styles)
       .lists(this._lists)
       .bookmarks(this._bookmarks)
-      .sections(...this._sections.map((s) => s.build()))
       .comments(this._comments)
+      .sections(...sections)
     return document
   }
 }

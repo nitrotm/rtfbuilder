@@ -109,6 +109,9 @@ export function validateCharacter(model: RichTextDocumentModel, element: RTFChar
   if (element.link?.type !== undefined) {
     validateHyperlink(model, element.link)
   }
+  if (element.comment !== undefined && !model.commentRegistry.has(element.comment.alias)) {
+    throw new Error(`Comment "${element.comment.alias}" not found.`)
+  }
   for (const item of element.content) {
     validateTextContentElement(model, item)
   }
