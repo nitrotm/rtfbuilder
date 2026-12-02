@@ -75,7 +75,7 @@
   ],
   "dependencies": {
     "fflate": "^0.8",
-    "rtfbuilder-jsx-runtime": "^1"
+    "rtfbuilder-jsx-runtime": "^1.0.7"
   },
   "devDependencies": {
     "@types/node": "^20",

@@ -1524,7 +1524,7 @@ __metadata:
     "@xmldom/xmldom": "npm:^0.8"
     fflate: "npm:^0.8"
     happy-dom: "npm:^21"
-    rtfbuilder-jsx-runtime: "npm:^1"
+    rtfbuilder-jsx-runtime: "npm:^1.0.7"
     tsdown: "npm:^0.15"
     tslib: "npm:^2"
     tsx: "npm:^4"

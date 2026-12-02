@@ -71,10 +71,10 @@ function anchorDrawing(
     >
       <wp:simplePos x={0} y={0} />
       <wp:positionH relativeFrom={float.horizontalRelativeTo ?? "column"}>
-        {float.align !== undefined ? <wp:align>{float.align}</wp:align> : <wp:posOffset>{String(emu(toTwip(float.x ?? 0)))}</wp:posOffset>}
+        {float.align !== undefined ? <wp:align>{float.align}</wp:align> : <wp:posOffset>{emu(toTwip(float.x ?? 0))}</wp:posOffset>}
       </wp:positionH>
       <wp:positionV relativeFrom={float.verticalRelativeTo ?? "paragraph"}>
-        <wp:posOffset>{String(emu(toTwip(float.y ?? 0)))}</wp:posOffset>
+        <wp:posOffset>{emu(toTwip(float.y ?? 0))}</wp:posOffset>
       </wp:positionV>
       <wp:extent cx={extent.cx} cy={extent.cy} />
       <wp:effectExtent l={0} t={0} r={0} b={0} />
