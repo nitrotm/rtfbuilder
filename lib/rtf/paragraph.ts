@@ -78,9 +78,9 @@ export function generateParagraphFormatting(model: RichTextDocumentModel, format
     keepNext: "\\keepn",
     pageBreakBefore: "\\pagebb",
     suppressLineNumbers: "\\noline",
-    contextualSpacing: "\\contextual",
-    suppressHyphenation: "\\hyphnone",
-    noWidowControl: "\\nowidctl",
+    contextualSpacing: "\\contextualspace",
+    suppressHyphenation: "\\hyphpar0",
+    noWidowControl: "\\nowidctlpar",
   }
   const flags = formatting.flags || []
 

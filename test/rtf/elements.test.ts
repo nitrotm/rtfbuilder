@@ -764,15 +764,15 @@ describe("known bugs", () => {
     expect(controlWords(rows(rtf)[0]).some((word) => word.startsWith("\\trspd"))).toBe(true)
   })
 
-  it.fails("bug: contextualSpacing is written as \\contextual instead of \\contextualspace", () => {
+  it("writes contextualSpacing as \\contextualspace", () => {
     expect(bodyWords(rtfOf(section((s) => s.body.withParagraph((p) => p.flags("contextualSpacing").withText("x")))))).toContain("\\contextualspace")
   })
 
-  it.fails("bug: suppressHyphenation is written as \\hyphnone instead of \\hyphpar0", () => {
+  it("writes suppressHyphenation as \\hyphpar0", () => {
     expect(bodyWords(rtfOf(section((s) => s.body.withParagraph((p) => p.flags("suppressHyphenation").withText("x")))))).toContain("\\hyphpar0")
   })
 
-  it.fails("bug: noWidowControl is written as \\nowidctl instead of \\nowidctlpar", () => {
+  it("writes noWidowControl as \\nowidctlpar", () => {
     expect(bodyWords(rtfOf(section((s) => s.body.withParagraph((p) => p.flags("noWidowControl").withText("x")))))).toContain("\\nowidctlpar")
   })
 })
