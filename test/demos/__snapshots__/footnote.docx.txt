@@ -476,7 +476,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           <w:sz w:val="24" />
           <w:szCs w:val="24" />
         </w:rPr>
-        <w:footnoteRef />
+        <w:endnoteRef />
       </w:r>
       <w:r>
         <w:tab />

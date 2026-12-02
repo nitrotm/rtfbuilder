@@ -585,7 +585,7 @@ export function generateEndnotes(model: OOXMLDocumentModel): string {
   )
   for (const entry of model.endnoteRegistry.entries()) {
     children.push(
-      <w:endnote w:id={entry.index}>{generateParagraph(model, model.relationshipRegistries["endnotes.xml"], geometry, entry.item.content)}</w:endnote>
+      <w:endnote w:id={entry.index}>{generateParagraph(model, model.relationshipRegistries["endnotes.xml"], geometry, entry.item.content, true)}</w:endnote>
     )
   }
   return (

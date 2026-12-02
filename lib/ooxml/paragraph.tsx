@@ -10,7 +10,9 @@ export function generateParagraph(
   model: OOXMLDocumentModel,
   relationshipRegistry: RTFRegistry<OOXMLRelationship>,
   geometry: SectionGeometry,
-  element: RTFParagraphElement
+  element: RTFParagraphElement,
+  /** Set for the paragraph of an endnote, whose automatic mark references the endnote instead of a footnote */
+  endnote: boolean = false
 ): JSX.IntrinsicElements {
   const formattingChildren: JSX.IntrinsicElements[] = []
   let style = model.styleRegistry.get(element.formatting.styleAlias || DEFAULT_PARAGRAPH_STYLE_ALIAS)
@@ -152,7 +154,7 @@ export function generateParagraph(
         <>
           <w:r>
             {footnoteMarkFormatting.length > 0 && <w:rPr>{footnoteMarkFormatting}</w:rPr>}
-            {typeof formatting.footnoteMark === "string" ? <w:t>{formatting.footnoteMark}</w:t> : <w:footnoteRef />}
+            {typeof formatting.footnoteMark === "string" ? <w:t>{formatting.footnoteMark}</w:t> : endnote ? <w:endnoteRef /> : <w:footnoteRef />}
           </w:r>
           <w:r>
             <w:tab />

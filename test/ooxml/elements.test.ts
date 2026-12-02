@@ -358,6 +358,14 @@ describe("ooxml elements", () => {
       expect(els(docx.xml("word/endnotes.xml"), "w:endnote").map((n) => attr(n, "w:type"))).toEqual(["separator", "continuationSeparator", null])
     })
 
+    it("writes the endnote mark in the endnote", () => {
+      const docx = renderDocx(section((s) => s.body.withText("a").withEndnote("i", "end").closeParagraph()))
+      const body = el(note(docx, "endnote", "2"), "w:p")
+
+      expect(els(body, "w:endnoteRef")).toHaveLength(1)
+      expect(els(body, "w:footnoteRef")).toHaveLength(0)
+    })
+
     it("writes custom marks after the reference", () => {
       const docx = renderDocx(
         section((s) =>
