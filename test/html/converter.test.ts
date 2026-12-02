@@ -402,10 +402,18 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
       expect(paragraphs(model).map(text)).toEqual(["one", "two"])
     })
 
-    it.fails("bug: text after a block element is appended to the previous paragraph", async () => {
+    it("puts text after a block element in a new paragraph", async () => {
       const model = await convert(dom, "<p>one</p>two")
 
       expect(paragraphs(model).map(text)).toEqual(["one", "two"])
+    })
+
+    it("keeps attaching a root-level cite to the previous paragraph", async () => {
+      const model = await convert(dom, "<h1>one</h1> two <pre>three</pre><p>claim</p><cite>source</cite>")
+      const result = paragraphs(model)
+
+      expect(result.map(text)).toEqual(["one", "two", "three", "claim"])
+      expect(result[3].content.find((chunk) => chunk.comment !== undefined)!.comment!.content.map(text)).toEqual(["source"])
     })
 
     it.fails("bug: root-level inline formatting is dropped", async () => {

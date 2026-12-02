@@ -33,6 +33,9 @@ const TEXT_NODE = 3
 /** Whether the content written to a paragraph so far ends with white space (unset: nothing written yet) */
 const endsWithSpace = new WeakMap<ParagraphBuilder, boolean>()
 
+/** Paragraphs of root block elements (p, headings...): root inline content after one of them starts a new paragraph */
+const blockParagraphs = new WeakSet<ParagraphBuilder>()
+
 export async function createBuilderFromSimpleHtml(source: Document): Promise<RichTextDocumentBuilder> {
   const body = source.getElementsByTagName("body").item(0)
   const builder = new RichTextDocumentBuilder()
@@ -108,6 +111,22 @@ export async function createBuilderFromSimpleHtml(source: Document): Promise<Ric
   return builder
 }
 
+/** Paragraph of a root block element */
+function blockParagraph(section: SectionBuilder, styleAlias: string): ParagraphBuilder {
+  const paragraph = section.body.newParagraph().with({ styleAlias })
+
+  blockParagraphs.add(paragraph)
+  return paragraph
+}
+
+/** Paragraph for root inline content: the current one, unless it belongs to a block element */
+function inlineParagraph(section: SectionBuilder): ParagraphBuilder {
+  if (blockParagraphs.has(section.body.lastParagraph)) {
+    section.body.closeParagraph()
+  }
+  return section.body.lastParagraph
+}
+
 async function visitRootNode(node: ChildNode, section: SectionBuilder) {
   if (node.nodeType === ELEMENT_NODE) {
     switch (node.nodeName.toLowerCase()) {
@@ -117,28 +136,18 @@ async function visitRootNode(node: ChildNode, section: SectionBuilder) {
       case "h4":
       case "h5":
       case "h6":
-        await visitParagraphElement(
-          node,
-          section.body.newParagraph().with({ styleAlias: `heading ${parseInt(node.nodeName.substring(1))}` }),
-          {},
-          { trimBefore: true, trimAfter: true }
-        )
+        await visitParagraphElement(node, blockParagraph(section, `heading ${parseInt(node.nodeName.substring(1))}`), {}, { trimBefore: true, trimAfter: true })
         break
       case "p":
       case "a":
       case "span":
-        await visitParagraphElement(node, section.body.newParagraph().with({ styleAlias: HTML_STYLE_NORMAL }), {}, { trimBefore: true, trimAfter: true })
+        await visitParagraphElement(node, blockParagraph(section, HTML_STYLE_NORMAL), {}, { trimBefore: true, trimAfter: true })
         break
       case "pre":
-        await visitParagraphElement(
-          node,
-          section.body.newParagraph().with({ styleAlias: HTML_STYLE_CODE }),
-          {},
-          { preformatted: true, trimBefore: true, trimAfter: true }
-        )
+        await visitParagraphElement(node, blockParagraph(section, HTML_STYLE_CODE), {}, { preformatted: true, trimBefore: true, trimAfter: true })
         break
       case "blockquote":
-        await visitParagraphElement(node, section.body.newParagraph().with({ styleAlias: HTML_STYLE_QUOTE }), {}, { trimBefore: true, trimAfter: true })
+        await visitParagraphElement(node, blockParagraph(section, HTML_STYLE_QUOTE), {}, { trimBefore: true, trimAfter: true })
         break
       case "ul":
       case "ol":
@@ -172,7 +181,7 @@ async function visitRootNode(node: ChildNode, section: SectionBuilder) {
         break
     }
   } else if (node.nodeType === TEXT_NODE) {
-    await visitParagraphElement(node, section.body.lastParagraph, {}, { trimBefore: true, trimAfter: true })
+    await visitParagraphElement(node, inlineParagraph(section), {}, { trimBefore: true, trimAfter: true })
   }
 }
 
