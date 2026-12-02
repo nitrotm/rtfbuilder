@@ -13,9 +13,6 @@ const EXAMPLES = readdirSync(EXAMPLES_DIR)
   .map((file) => file.slice(0, -3))
   .sort()
 
-/** Demo whose module currently throws at import time (see the known bugs below) */
-const BROKEN = new Set(["comment"])
-
 /** Import a demo builder from a fresh module registry (demo builders are module-level singletons with side effects) */
 async function loadDemo(name: string): Promise<RichTextDocumentBuilder> {
   vi.resetModules()
@@ -49,7 +46,7 @@ describe("demo examples", () => {
     expect(EXAMPLES.length).toBeGreaterThanOrEqual(10)
   })
 
-  describe.each(EXAMPLES.filter((name) => !BROKEN.has(name)))("%s", (name) => {
+  describe.each(EXAMPLES)("%s", (name) => {
     it("renders well-formed RTF matching the snapshot", async () => {
       const rtf = renderRtf(await loadDemo(name))
 
@@ -66,8 +63,9 @@ describe("demo examples", () => {
   })
 
   describe("known bugs", () => {
-    it.fails("bug: the comment demo throws at import (CommentBuilder has no withChunk)", async () => {
-      await expect(loadDemo("comment")).resolves.toBeInstanceOf(RichTextDocumentBuilder)
+    it("the comment demo loads (CommentBuilder has withChunk)", async () => {
+      // the demo gets a fresh module registry (its own RichTextDocumentBuilder class), so compare the class name
+      expect((await loadDemo("comment")).constructor.name).toBe("RichTextDocumentBuilder")
     })
   })
 })

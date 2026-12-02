@@ -143,14 +143,10 @@ describe("known bugs", () => {
     expect(footnote.customMark).toBeUndefined()
   })
 
-  it.fails("bug: CommentBuilder has no withChunk (demo/examples/comment.ts calls it)", () => {
+  it("CommentBuilder adds chunks with withChunk (demo/examples/comment.ts calls it)", () => {
     const { chunk: built } = chunk((c) => {
       c.text("commented")
-
-      const comment = c.comment as unknown as { withChunk?: (f: (ch: CharacterBuilder) => void) => unknown }
-
-      expect(typeof comment.withChunk).toBe("function")
-      comment.withChunk!((ch) => ch.bold().text("bold note"))
+      c.comment.withChunk((ch) => ch.bold().text("bold note"))
     })
 
     expect(built.comment!.content[0].content[0].formatting).toEqual({ bold: true })

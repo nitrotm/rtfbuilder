@@ -1,6 +1,7 @@
 import { RTFCharacterFormatting, RTFComment, RTFPictureData, RTFPictureFormatting } from "../types"
 
 import { RTFBuilder, RTFSpecialContent } from "./base"
+import type { CharacterBuilder } from "./character"
 import { ParagraphBuilder } from "./paragraph"
 
 export class CommentBuilder extends RTFBuilder<RTFComment> {
@@ -33,6 +34,13 @@ export class CommentBuilder extends RTFBuilder<RTFComment> {
     this._children.push(builder)
     this._lastParagraph = builder
     return builder
+  }
+  newChunk(): CharacterBuilder {
+    return this.lastParagraph.newChunk()
+  }
+  withChunk(f: (builder: CharacterBuilder) => void): this {
+    f(this.newChunk())
+    return this
   }
   withText(...items: (string | RTFSpecialContent | Partial<RTFCharacterFormatting>)[]): this {
     this.lastParagraph.withText(...items)
