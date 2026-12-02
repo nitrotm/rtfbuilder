@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { RTFCharacterFormatting, RTFSectionFormatting, inch, mm, pt } from "../../lib"
 import { RTFSpecialContent } from "../../lib/builder/base"
-import { FIXED_DATE, doc, section, useFixedTime } from "../helpers/fixtures"
+import { doc, section, useFixedTime } from "../helpers/fixtures"
 import { Docx, attr, childNames, children, el, els, packageProblems, paragraphText, renderDocx } from "../helpers/ooxml"
 
 /** The run whose text is exactly `text` */
@@ -55,6 +55,40 @@ function textDoc(...items: (string | RTFSpecialContent | Partial<RTFCharacterFor
       b.withSection((s) => s.body.withText(...items).closeParagraph())
     })
   )
+}
+
+/** Complex fields of a part, in document order: instruction text, cached result and the runs of each field */
+function complexFields(docx: Docx, part = "word/document.xml"): { instruction: string; result: string; runs: Element[] }[] {
+  const fields: { instruction: string; result: string; runs: Element[] }[] = []
+  let current: { instruction: string; result: string; runs: Element[] } | undefined
+  let inResult = false
+
+  for (const r of els(docx.xml(part), "w:r")) {
+    const fldChar = children(r, "w:fldChar")[0]
+    const type = fldChar ? attr(fldChar, "w:fldCharType") : null
+
+    if (type === "begin") {
+      current = { instruction: "", result: "", runs: [] }
+      inResult = false
+    }
+    if (current === undefined) {
+      continue
+    }
+    current.runs.push(r)
+    if (type === "separate") {
+      inResult = true
+    } else if (type === "end") {
+      fields.push(current)
+      current = undefined
+    } else if (inResult) {
+      current.result += paragraphText(r)
+    } else {
+      current.instruction += children(r, "w:instrText")
+        .map((instrText) => instrText.textContent)
+        .join("")
+    }
+  }
+  return fields
 }
 
 /** Main document `w:sectPr` of the last section */
@@ -217,10 +251,11 @@ describe("ooxml document.xml", () => {
             .withParagraph((p) => p.withChunk((c) => c.special("date")))
         )
       )
-      const fields = els(docx.xml("word/document.xml"), "w:fldSimple")
+      const fields = complexFields(docx)
 
-      expect(fields.map((f) => attr(f, "w:instr"))).toEqual(["PAGE", "NUMPAGES", "DATE", "DATE"])
-      expect(paragraphText(fields[2])).toBe(FIXED_DATE.toDateString())
+      expect(fields.map((f) => f.instruction.trim())).toEqual(["PAGE", "NUMPAGES", 'DATE \\@ "dd.MM.yyyy"', 'DATE \\@ "dd.MM.yyyy"'])
+      expect(fields.map((f) => f.result)).toEqual(["1", "1", "15.01.2024", "15.01.2024"])
+      expect(els(docx.xml("word/document.xml"), "w:fldSimple")).toHaveLength(0)
     })
   })
 
@@ -687,10 +722,35 @@ describe("ooxml document.xml", () => {
 
     it("renders the time as the cached result of time fields", () => {
       const docx = renderDocx(section((s) => s.body.withText({ special: "time" }).closeParagraph()))
-      const field = el(docx.xml("word/document.xml"), "w:fldSimple")
+      const [field] = complexFields(docx)
 
-      expect(attr(field, "w:instr")).toBe("TIME")
-      expect(paragraphText(field)).toContain("10:30")
+      expect(field.instruction.trim()).toBe('TIME \\@ "HH:mm:ss"')
+      expect(field.result).toBe("10:30:00")
+    })
+
+    it("writes field runs with the run properties of their chunk, so the field result keeps its formatting", () => {
+      const docx = renderDocx(section((s) => s.body.withText({ bold: true, fontSize: pt(9) }, "Page ", { special: "pageNumber" }).closeParagraph()))
+      const [field] = complexFields(docx)
+
+      expect(field.runs).toHaveLength(5)
+      for (const r of field.runs) {
+        const properties = childNames(children(r, "w:rPr")[0])
+
+        expect(properties).toEqual(expect.arrayContaining(["b", "sz"]))
+      }
+      expect(attr(el(field.runs[3], "w:sz"), "w:val")).toBe("18")
+    })
+
+    it("writes date fields with a custom date-time picture and the matching cached result", () => {
+      const docx = renderDocx(
+        section((s) => s.body.withText({ special: "date", format: "yyyy-MM-dd" }, " ", { special: "time", format: "h:mm AM/PM" }).closeParagraph())
+      )
+      const fields = complexFields(docx)
+
+      expect(fields.map((f) => [f.instruction.trim(), f.result])).toEqual([
+        ['DATE \\@ "yyyy-MM-dd"', "2024-01-15"],
+        ['TIME \\@ "h:mm AM/PM"', "10:30 AM"],
+      ])
     })
 
     it("keeps a zero section gutter instead of the page setup gutter", () => {

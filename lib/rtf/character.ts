@@ -1,6 +1,6 @@
 import { RichTextDocumentModel, FOOTNOTE_BACKGROUND_COLOR_ALIAS, FOOTNOTE_COLOR_ALIAS } from "../document"
 import { RTFCharacterElement, RTFCharacterFlag, RTFCharacterFormatting, RTFFootnoteElement, RTFPictureElement, RTFPictureType } from "../types"
-import { toHalfPoint, toTwip } from "../utils"
+import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, escapeFieldArgument, formatFieldDateTime, toHalfPoint, toTwip } from "../utils"
 
 import { escapeRTFText, generateDTTMTimestamp, generateElement, generateElements, SectionGeometry } from "./base"
 
@@ -185,13 +185,15 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
         needSpace = false
         break
       case "date":
-        chunk = `{\\field{\\*\\fldinst DATE \\\\@"dd.MM.yyyy" }{\\fldrslt ${formatDate(item.value || new Date())}}}`
+      case "time": {
+        // same instruction and cached result as the docx field: the \@ switch is field code text, so its backslash is escaped
+        const format = item.format ?? (item.type === "date" ? DEFAULT_DATE_FORMAT : DEFAULT_TIME_FORMAT)
+        const result = formatFieldDateTime(item.value || new Date(), format)
+
+        chunk = `{\\field{\\*\\fldinst ${item.type.toUpperCase()} \\\\@ "${escapeRTFText(escapeFieldArgument(format))}"}{\\fldrslt ${escapeRTFContent(result)}}}`
         needSpace = false
         break
-      case "time":
-        chunk = `{\\field{\\*\\fldinst TIME \\\\@"HH:mm:ss" }{\\fldrslt ${formatTime(item.value || new Date())}}}`
-        needSpace = false
-        break
+      }
       default:
         throw new Error(`Unknown character content type: ${(item as any).type}`)
     }
@@ -238,26 +240,9 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
   return parts.join("")
 }
 
-/** Escape a quoted field code argument: backslashes are doubled and quotes escaped (before RTF escaping) */
-function escapeFieldArgument(text: string): string {
-  return text.replace(/\\/g, "\\\\").replace(/"/g, '\\"')
-}
-
 /** Escape the text of a run: like escapeRTFText, and line breaks become \line (readers ignore raw newlines) */
 function escapeRTFContent(text: string): string {
   return escapeRTFText(text).replace(/\r\n|\r|\n/g, "\\line ")
-}
-
-const pad2 = (value: number) => value.toString().padStart(2, "0")
-
-/** Local date in the dd.MM.yyyy format of the DATE field */
-function formatDate(date: Date): string {
-  return `${pad2(date.getDate())}.${pad2(date.getMonth() + 1)}.${date.getFullYear()}`
-}
-
-/** Local time in the HH:mm:ss format of the TIME field */
-function formatTime(date: Date): string {
-  return `${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`
 }
 
 /** Generate footnote content */

@@ -219,9 +219,9 @@ export type RTFOptionalHyphenElement = { type: "optionalHyphen" }
 export type RTFPageNumberElement = { type: "pageNumber" }
 export type RTFTotalPagesElement = { type: "totalPages" }
 
-/** Date/time field element */
-export type RTFDateElement = { type: "date"; value?: Date }
-export type RTFTimeElement = { type: "time"; value?: Date }
+/** Date/time field element, with an optional Word date-time picture (\@ switch, default "dd.MM.yyyy" and "HH:mm:ss") */
+export type RTFDateElement = { type: "date"; value?: Date; format?: string }
+export type RTFTimeElement = { type: "time"; value?: Date; format?: string }
 
 /** Character-level flags: \super \sub \scaps \caps \v \noproof */
 export type RTFCharacterFlag = "superscript" | "subscript" | "smallCaps" | "allCaps" | "hidden" | "noProof"

@@ -1,5 +1,5 @@
 import { RTFCharacterElement, RTFCharacterFormatting, RTFPictureData, RTFPictureFormatting } from "../types"
-import { RTFRegistry, toHalfPoint, toTwip } from "../utils"
+import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, escapeFieldArgument, formatFieldDateTime, RTFRegistry, toHalfPoint, toTwip } from "../utils"
 
 import {
   convertColorToHex,
@@ -15,6 +15,37 @@ import {
 
 function spacePreserve(text: string): string | undefined {
   return text.match(/^\s/) || text.match(/\s$/) ? "preserve" : undefined
+}
+
+/**
+ * Runs of a complex field (begin, instruction, separate, cached result, end): unlike w:fldSimple, every run carries
+ * the run properties, so the field result keeps the formatting of its chunk
+ */
+function fieldRuns(instruction: string, result: string, formattingChildren: JSX.IntrinsicElements[]): JSX.IntrinsicElements[] {
+  const properties = formattingChildren.length > 0 && <w:rPr>{formattingChildren}</w:rPr>
+
+  return [
+    <w:r>
+      {properties}
+      <w:fldChar w:fldCharType="begin" />
+    </w:r>,
+    <w:r>
+      {properties}
+      <w:instrText xml:space="preserve">{` ${instruction} `}</w:instrText>
+    </w:r>,
+    <w:r>
+      {properties}
+      <w:fldChar w:fldCharType="separate" />
+    </w:r>,
+    <w:r>
+      {properties}
+      <w:t xml:space={spacePreserve(result)}>{result}</w:t>
+    </w:r>,
+    <w:r>
+      {properties}
+      <w:fldChar w:fldCharType="end" />
+    </w:r>,
+  ]
 }
 
 /** EMUs per twip and per pixel (at 96 dpi) */
@@ -313,44 +344,27 @@ export function generateCharacterElement(
         break
       case "pageNumber":
         flushLastRun()
-        children.push(
-          <w:fldSimple w:instr="PAGE">
-            <w:r>
-              <w:t>1</w:t>
-            </w:r>
-          </w:fldSimple>
-        )
+        children.push(...fieldRuns("PAGE", "1", formattingChildren))
         break
       case "totalPages":
         flushLastRun()
-        children.push(
-          <w:fldSimple w:instr="NUMPAGES">
-            <w:r>
-              <w:t>1</w:t>
-            </w:r>
-          </w:fldSimple>
-        )
+        children.push(...fieldRuns("NUMPAGES", "1", formattingChildren))
         break
       case "date":
+      case "time": {
+        // same instruction and cached result as the rtf field
+        const format = item.format ?? (item.type === "date" ? DEFAULT_DATE_FORMAT : DEFAULT_TIME_FORMAT)
+
         flushLastRun()
         children.push(
-          <w:fldSimple w:instr="DATE">
-            <w:r>
-              <w:t>{(item.value || new Date()).toDateString()}</w:t>
-            </w:r>
-          </w:fldSimple>
+          ...fieldRuns(
+            `${item.type.toUpperCase()} \\@ "${escapeFieldArgument(format)}"`,
+            formatFieldDateTime(item.value || new Date(), format),
+            formattingChildren
+          )
         )
         break
-      case "time":
-        flushLastRun()
-        children.push(
-          <w:fldSimple w:instr="TIME">
-            <w:r>
-              <w:t>{(item.value || new Date()).toTimeString().slice(0, 8)}</w:t>
-            </w:r>
-          </w:fldSimple>
-        )
-        break
+      }
       default:
         throw new Error(`Unknown character content type: ${(item as any).type}`)
     }

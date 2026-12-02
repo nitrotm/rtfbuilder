@@ -5,7 +5,8 @@ import { RichTextDocumentBuilder } from "."
 export type SpecialContent =
   "pageBreak" | "lineBreak" | "tab" | "nonBreakingSpace" | "nonBreakingHyphen" | "optionalHyphen" | "pageNumber" | "totalPages" | "date" | "time"
 
-export type RTFSpecialContent = { special: SpecialContent }
+/** Special content, where date and time fields take an optional Word date-time picture (e.g. "yyyy-MM-dd") */
+export type RTFSpecialContent = { special: Exclude<SpecialContent, "date" | "time"> } | { special: "date" | "time"; format?: string }
 
 export abstract class RTFBuilder<T> {
   abstract readonly empty: boolean

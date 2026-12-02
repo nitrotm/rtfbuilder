@@ -48,8 +48,15 @@ export class CharacterBuilder extends RTFBuilder<RTFCharacterElement> {
     return this
   }
 
-  special(code: SpecialContent): this {
-    this._children.push(() => ({ type: code }))
+  /** Special content; `format` is the date-time picture of date and time fields (e.g. "yyyy-MM-dd") */
+  special(code: SpecialContent, options: { format?: string } = {}): this {
+    if ((code === "date" || code === "time") && options.format !== undefined) {
+      const format = options.format
+
+      this._children.push(() => ({ type: code, format }))
+    } else {
+      this._children.push(() => ({ type: code }) as RTFCharacterContentElement)
+    }
     return this
   }
 

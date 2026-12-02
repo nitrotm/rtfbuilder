@@ -206,6 +206,63 @@ export function toEighthPoint(dimension: RTFSize | undefined, defaultValue: numb
 }
 
 // ============================================================================
+// Field Helper Functions
+// ============================================================================
+
+/** Default date-time picture (\@ switch) of DATE fields */
+export const DEFAULT_DATE_FORMAT = "dd.MM.yyyy"
+
+/** Default date-time picture (\@ switch) of TIME fields */
+export const DEFAULT_TIME_FORMAT = "HH:mm:ss"
+
+const MONTH_NAMES = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
+const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
+
+/**
+ * Format a local date like Word formats the result of a field with a date-time picture switch (\@ "picture"):
+ * yyyy/yy year, MMMM/MMM/MM/M month, dddd/ddd/dd/d day, HH/H and hh/h hours (24 and 12 hours), mm/m minutes,
+ * ss/s seconds, AM/PM or am/pm, and 'quoted' literal text
+ */
+export function formatFieldDateTime(date: Date, picture: string): string {
+  const pad2 = (value: number) => value.toString().padStart(2, "0")
+
+  return picture.replace(/'([^']*)'|AM\/PM|am\/pm|y+|M+|d+|H+|h+|m+|s+/g, (token: string, literal: string | undefined) => {
+    if (literal !== undefined) {
+      return literal
+    }
+    switch (token[0]) {
+      case "A":
+        return date.getHours() < 12 ? "AM" : "PM"
+      case "a":
+        return date.getHours() < 12 ? "am" : "pm"
+      case "y":
+        return token.length > 2 ? date.getFullYear().toString() : pad2(date.getFullYear() % 100)
+      case "M":
+        if (token.length > 3) return MONTH_NAMES[date.getMonth()]
+        if (token.length === 3) return MONTH_NAMES[date.getMonth()].slice(0, 3)
+        return token.length === 2 ? pad2(date.getMonth() + 1) : (date.getMonth() + 1).toString()
+      case "d":
+        if (token.length > 3) return DAY_NAMES[date.getDay()]
+        if (token.length === 3) return DAY_NAMES[date.getDay()].slice(0, 3)
+        return token.length === 2 ? pad2(date.getDate()) : date.getDate().toString()
+      case "H":
+        return token.length > 1 ? pad2(date.getHours()) : date.getHours().toString()
+      case "h":
+        return token.length > 1 ? pad2(date.getHours() % 12 || 12) : (date.getHours() % 12 || 12).toString()
+      case "m":
+        return token.length > 1 ? pad2(date.getMinutes()) : date.getMinutes().toString()
+      default:
+        return token.length > 1 ? pad2(date.getSeconds()) : date.getSeconds().toString()
+    }
+  })
+}
+
+/** Escape a quoted field code argument: backslashes are doubled and quotes escaped */
+export function escapeFieldArgument(text: string): string {
+  return text.replace(/\\/g, "\\\\").replace(/"/g, '\\"')
+}
+
+// ============================================================================
 // Image Helper Functions
 // ============================================================================
 

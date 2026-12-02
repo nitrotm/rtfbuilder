@@ -64,7 +64,7 @@ export class ParagraphBuilder extends RTFBuilder<RTFParagraphElement> {
         if (!last) {
           last = this.textChunk
         }
-        last.special(item.special)
+        last.special(item.special, "format" in item ? { format: item.format } : {})
       } else {
         last = this.newChunk().with(item)
       }

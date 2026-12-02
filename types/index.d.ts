@@ -71,6 +71,7 @@ declare global {
       "w:drawing": { children?: any }
       "w:end": { "w:val"?: string; "w:sz"?: number; "w:space"?: number; "w:color"?: string } | { "w:type"?: string; "w:w"?: number }
       "w:endnoteReference": { "w:id": number; "w:customMarkFollows"?: boolean }
+      "w:fldChar": { "w:fldCharType": "begin" | "separate" | "end"; "w:dirty"?: boolean }
       "w:fldSimple": { "w:instr"?: string; children?: any }
       "w:footerReference": { "r:id": string; "w:type": string }
       "w:footnoteReference": { "w:id": number; "w:customMarkFollows"?: boolean }
@@ -122,6 +123,7 @@ declare global {
       "w:suppressLineNumbers": { "w:val"?: boolean }
       "w:sz": { "w:val"?: number }
       "w:szCs": { "w:val"?: number }
+      "w:instrText": { "xml:space"?: string; children?: any }
       "w:t": { "xml:space"?: string; children?: any }
       "w:tab": {} | { "w:val": string; "w:pos": number }
       "w:tbl": { children?: any }

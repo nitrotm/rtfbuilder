@@ -90,7 +90,7 @@ describe("special content", () => {
     const rtf = textOf({ special: "date" }, " ", { special: "time" })
     const instructions = findGroups(rtf, "fldinst").map((group) => literalText(group).trim())
 
-    expect(instructions).toEqual(['DATE \\@"dd.MM.yyyy"', 'TIME \\@"HH:mm:ss"'])
+    expect(instructions).toEqual(['DATE \\@ "dd.MM.yyyy"', 'TIME \\@ "HH:mm:ss"'])
   })
 
   it("uses the current date as the cached date field result", () => {
@@ -136,6 +136,26 @@ describe("regressions", () => {
     const rtf = textOf({ special: "date" })
 
     expect(literalText(findGroups(rtf, "fldrslt")[0])).toBe("15.01.2024")
+  })
+
+  it("writes date and time fields with a custom date-time picture and the matching cached result", () => {
+    const rtf = textOf({ special: "date", format: "dddd d MMMM yyyy" }, " ", { special: "time", format: "hh:mm:ss am/pm" }, " ", {
+      special: "date",
+      format: "ddd d MMM yy 'week' M",
+    })
+    const fields = findGroups(rtf, "field")
+
+    expect(fields.map((field) => [literalText(findGroups(field, "fldinst")[0]).trim(), literalText(findGroups(field, "fldrslt")[0])])).toEqual([
+      ['DATE \\@ "dddd d MMMM yyyy"', "Monday 15 January 2024"],
+      ['TIME \\@ "hh:mm:ss am/pm"', "10:30:00 am"],
+      [`DATE \\@ "ddd d MMM yy 'week' M"`, "Mon 15 Jan 24 week 1"],
+    ])
+  })
+
+  it("escapes quotes and backslashes of a date-time picture as a field code argument", () => {
+    const rtf = textOf({ special: "date", format: 'd "x" \\' })
+
+    expect(literalText(findGroups(rtf, "fldinst")[0]).trim()).toBe('DATE \\@ "d \\"x\\" \\\\"')
   })
 
   it("writes newlines in text as \\line", () => {
