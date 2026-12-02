@@ -642,7 +642,7 @@ describe("ooxml document.xml", () => {
       expect(els(docx.xml("word/document.xml"), "w:pageBreakBefore")).toHaveLength(0)
     })
 
-    it.fails("bug: horizontal scaling can produce a non-integer percentage", () => {
+    it("rounds horizontal scaling to an integer percentage", () => {
       const docx = renderDocx(section((s) => s.body.withText({ horizontalScaling: 1.005 }, "scaled").closeParagraph()))
 
       expect(attr(el(rPr(docx, "scaled"), "w:w"), "w:val")).toMatch(/^\d+%$/)

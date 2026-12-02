@@ -103,7 +103,7 @@ export function generateCharacterStyles(
     formattingChildren.push(<w:spacing w:val={toTwip(formatting.characterSpacing)} />)
   }
   if (formatting.horizontalScaling !== undefined) {
-    formattingChildren.push(<w:w w:val={`${formatting.horizontalScaling * 100}%`} />)
+    formattingChildren.push(<w:w w:val={`${Math.round(formatting.horizontalScaling * 100)}%`} />)
   }
   if (formatting.kerning !== undefined) {
     formattingChildren.push(<w:kern w:val={toHalfPoint(formatting.kerning)} />)
