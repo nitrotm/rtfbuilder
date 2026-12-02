@@ -87,6 +87,8 @@ export type OOXMLDocumentModel = RichTextDocumentModel & {
   relationshipRegistries: Record<string, RTFRegistry<OOXMLRelationship>>
   /** Number of media parts allocated so far, to keep their names unique across the package */
   mediaCount: number
+  /** Number of drawing objects written so far, to keep their ids unique across the package */
+  drawingCount: number
 }
 
 /** Style id of a style alias (identical styles share one registry entry, written under the name of that entry) */

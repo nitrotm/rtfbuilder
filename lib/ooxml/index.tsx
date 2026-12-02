@@ -82,6 +82,7 @@ export class OOXMLDocument extends AbstractRichTextDocument<Uint8Array<ArrayBuff
         "comments.xml": createRelationshipRegistry(),
       },
       mediaCount: 0,
+      drawingCount: 0,
     }
     const core_xml = generateCoreProps(model, options)
     const app_xml = generateApplicationProperties(model)

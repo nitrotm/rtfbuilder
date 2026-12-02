@@ -604,7 +604,7 @@ describe("ooxml elements", () => {
       expect(srcRect.getAttribute("l")).toBe("10%")
     })
 
-    it.fails("bug: every picture uses drawing object id 1", () => {
+    it("gives each picture a unique drawing object id", () => {
       const docx = renderDocx(
         section((s) =>
           s.body

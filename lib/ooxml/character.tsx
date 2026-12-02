@@ -213,18 +213,19 @@ export function generateCharacterElement(
           target: `media/image${model.mediaCount++}${item.picture.format === "png" ? ".png" : item.picture.format === "jpeg" ? ".jpg" : ".dat"}`,
           data: item.picture.data,
         })
+        const drawingId = ++model.drawingCount
 
         lastRun.push(
           <w:drawing>
             <wp:inline xmlns:wp={DRAWINGML_WORDPROCESSING_NS} distT={0} distB={0} distL={0} distR={0}>
               <wp:extent cx={toTwip(item.formatting.displayWidth) * 635} cy={toTwip(item.formatting.displayHeight) * 635} />
               <wp:effectExtent l={0} t={0} r={0} b={0} />
-              <wp:docPr id={1} name="Image" descr="" title="" />
+              <wp:docPr id={drawingId} name="Image" descr="" title="" />
               <a:graphic xmlns:a={DRAWINGML_MAIN_NS}>
                 <a:graphicData uri={DRAWINGML_PICTURE_NS}>
                   <pic:pic xmlns:pic={DRAWINGML_PICTURE_NS}>
                     <pic:nvPicPr>
-                      <pic:cNvPr id={1} name="Image" descr="" title="" />
+                      <pic:cNvPr id={drawingId} name="Image" descr="" title="" />
                       <pic:cNvPicPr>
                         <a:picLocks noChangeAspect="1" noChangeArrowheads="1" />
                       </pic:cNvPicPr>
