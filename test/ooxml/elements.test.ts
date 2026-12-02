@@ -618,11 +618,19 @@ describe("ooxml elements", () => {
       expect(new Set(ids).size).toBe(2)
     })
 
-    it.fails("bug: a picture without display size has a zero extent", () => {
+    it("sizes a picture without display size from its pixel size at 96 dpi", () => {
       const docx = renderDocx(section((s) => s.body.withPicture(PNG_PICTURE).closeParagraph()))
       const extent = el(docx.xml("word/document.xml"), "wp:extent")
 
       expect(Number(extent.getAttribute("cx"))).toBeGreaterThan(0)
+      expect([extent.getAttribute("cx"), extent.getAttribute("cy")]).toEqual([`${PNG_PICTURE.width * 9525}`, `${PNG_PICTURE.height * 9525}`])
+    })
+
+    it("keeps the aspect ratio of a picture with only one display dimension", () => {
+      const docx = renderDocx(section((s) => s.body.withPicture({ ...PNG_PICTURE, width: 20, height: 10 }, { displayWidth: inch(1) }).closeParagraph()))
+      const extent = el(docx.xml("word/document.xml"), "wp:extent")
+
+      expect([extent.getAttribute("cx"), extent.getAttribute("cy")]).toEqual(["914400", "457200"])
     })
 
     it.fails("bug: the footnote of a comment is not written to footnotes.xml", () => {

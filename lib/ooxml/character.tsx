@@ -1,4 +1,4 @@
-import { RTFCharacterElement, RTFCharacterFormatting } from "../types"
+import { RTFCharacterElement, RTFCharacterFormatting, RTFPictureData, RTFPictureFormatting } from "../types"
 import { RTFRegistry, toHalfPoint, toTwip } from "../utils"
 
 import {
@@ -15,6 +15,29 @@ import {
 
 function spacePreserve(text: string): string | undefined {
   return text.match(/^\s/) || text.match(/\s$/) ? "preserve" : undefined
+}
+
+/** EMUs per twip and per pixel (at 96 dpi) */
+const EMU_PER_TWIP = 635
+const EMU_PER_PIXEL = 9525
+
+/**
+ * Displayed size of a picture in EMUs: the display size when given, keeping the aspect ratio when only one side is given,
+ * otherwise the picture size in pixels at 96 dpi
+ */
+function pictureExtent(picture: RTFPictureData, formatting: Partial<RTFPictureFormatting>): { cx: number; cy: number } {
+  const width = formatting.displayWidth !== undefined ? toTwip(formatting.displayWidth) * EMU_PER_TWIP : undefined
+  const height = formatting.displayHeight !== undefined ? toTwip(formatting.displayHeight) * EMU_PER_TWIP : undefined
+  const ratio = picture.width > 0 && picture.height > 0 ? picture.height / picture.width : 1
+
+  if (width !== undefined && height !== undefined) {
+    return { cx: width, cy: height }
+  } else if (width !== undefined) {
+    return { cx: width, cy: Math.round(width * ratio) }
+  } else if (height !== undefined) {
+    return { cx: Math.round(height / ratio), cy: height }
+  }
+  return { cx: picture.width * EMU_PER_PIXEL, cy: picture.height * EMU_PER_PIXEL }
 }
 
 /** Picture crop (in pixels) as a percentage of the picture size */
@@ -214,11 +237,12 @@ export function generateCharacterElement(
           data: item.picture.data,
         })
         const drawingId = ++model.drawingCount
+        const extent = pictureExtent(item.picture, item.formatting)
 
         lastRun.push(
           <w:drawing>
             <wp:inline xmlns:wp={DRAWINGML_WORDPROCESSING_NS} distT={0} distB={0} distL={0} distR={0}>
-              <wp:extent cx={toTwip(item.formatting.displayWidth) * 635} cy={toTwip(item.formatting.displayHeight) * 635} />
+              <wp:extent cx={extent.cx} cy={extent.cy} />
               <wp:effectExtent l={0} t={0} r={0} b={0} />
               <wp:docPr id={drawingId} name="Image" descr="" title="" />
               <a:graphic xmlns:a={DRAWINGML_MAIN_NS}>
@@ -245,7 +269,7 @@ export function generateCharacterElement(
                     <pic:spPr bwMode="auto">
                       <a:xfrm>
                         <a:off x={0} y={0} />
-                        <a:ext cx={toTwip(item.formatting.displayWidth) * 635} cy={toTwip(item.formatting.displayHeight) * 635} />
+                        <a:ext cx={extent.cx} cy={extent.cy} />
                       </a:xfrm>
                       <a:prstGeom prst="rect">
                         <a:avLst />
