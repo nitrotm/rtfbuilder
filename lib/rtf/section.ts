@@ -168,7 +168,7 @@ export function generateSection(model: RichTextDocumentModel, section: RTFSectio
   }
 
   // Generate the section content
-  const data = generateElements(model, geometry, section.content, "\n", true)
+  const data = generateElements(model, geometry, section.content, "\n", "unlessEmpty")
 
   if (parts.length > 0 && data.length > 0 && !data.startsWith("\\") && !data.startsWith("{")) parts.push(" ")
   parts.push(data)

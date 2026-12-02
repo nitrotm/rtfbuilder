@@ -425,7 +425,7 @@ describe("footnotes and endnotes", () => {
     const footnote = onlyGroup(rtf, "footnote")
 
     expect(controlWords(footnote)).not.toContain("\\chftn")
-    expect(plainText(footnote, { notes: true })).toBe("*\tcustom\n")
+    expect(plainText(footnote, { notes: true })).toBe("*\tcustom")
     expect(plainText(rtf)).toBe("star*")
   })
 
@@ -471,7 +471,7 @@ describe("comments", () => {
 
     expect(literalText(onlyGroup(annotation, "atndate"))).toBe(String(FIXED_DTTM))
     expect(literalText(onlyGroup(annotation, "atnref"))).toBe("1")
-    expect(plainText(annotation, { notes: true })).toBe("A comment\n")
+    expect(plainText(annotation, { notes: true })).toBe("A comment")
     expect(plainText(rtf)).toBe("commented text")
   })
 

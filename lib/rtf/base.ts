@@ -1,5 +1,5 @@
 import { RichTextDocumentModel } from "../document"
-import { RTFBorder, RTFColumnBreakElement, RTFElement } from "../types"
+import { RTFBorder, RTFColumnBreakElement, RTFElement, RTFParagraphElement } from "../types"
 import { toTwip } from "../utils"
 
 import { generateParagraph } from "./paragraph"
@@ -74,20 +74,39 @@ export type SectionGeometry = {
   inTable?: boolean
 }
 
-/** Generate multiple elements */
+/** Last paragraph of an element (the last paragraph of a container), if the element ends with a paragraph */
+function lastParagraph(element: RTFElement | RTFColumnBreakElement | undefined): RTFParagraphElement | undefined {
+  switch (element?.type) {
+    case "paragraph":
+      return element
+    case "container":
+      return lastParagraph(element.content[element.content.length - 1])
+    default:
+      return undefined
+  }
+}
+
+/**
+ * Generate multiple elements
+ *
+ * stripTrailingPar drops the \par of the last paragraph, where the enclosing group or \cell ends the paragraph:
+ * "unlessEmpty" keeps it when that paragraph is empty, as readers drop an empty last paragraph without its \par
+ */
 export function generateElements(
   model: RichTextDocumentModel,
   geometry: SectionGeometry,
   elements: (RTFElement | RTFColumnBreakElement)[] = [],
   separator: string = "",
-  stripTrailingPar = false
+  stripTrailingPar: boolean | "unlessEmpty" = false
 ): string {
   const parts: string[] = []
+  const last = elements[elements.length - 1]
+  const strip = stripTrailingPar === "unlessEmpty" ? (lastParagraph(last)?.content.some((item) => item.content.length > 0) ?? true) : stripTrailingPar
 
   for (const [index, element] of elements.entries()) {
     const data = generateElement(model, geometry, element)
 
-    if (index === elements.length - 1 && stripTrailingPar && data.endsWith("\\par")) {
+    if (index === elements.length - 1 && strip && data.endsWith("\\par")) {
       parts.push(data.slice(0, -4)) // Remove trailing \par
     } else {
       parts.push(data)

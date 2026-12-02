@@ -2,7 +2,7 @@ import { RichTextDocumentModel, FOOTNOTE_BACKGROUND_COLOR_ALIAS, FOOTNOTE_COLOR_
 import { RTFCharacterElement, RTFCharacterFlag, RTFCharacterFormatting, RTFFootnoteElement, RTFPictureElement, RTFPictureType } from "../types"
 import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, escapeFieldArgument, formatFieldDateTime, toHalfPoint, toTwip } from "../utils"
 
-import { escapeRTFText, generateDTTMTimestamp, generateElement, generateElements, SectionGeometry } from "./base"
+import { escapeRTFText, generateDTTMTimestamp, generateElements, SectionGeometry } from "./base"
 
 /** Generate character formatting control words */
 export function generateCharacterFormatting(model: RichTextDocumentModel, formatting: Partial<RTFCharacterFormatting> = {}): string {
@@ -223,7 +223,8 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
     }
     parts.push(`{\\*\\atnid ${escapeRTFText(initials)}}{\\*\\atnauthor ${escapeRTFText(author)}}`)
     parts.push(`\\chatn{\\*\\annotation{\\*\\atndate ${generateDTTMTimestamp(timestamp)}}{\\*\\atnref ${commentIndex}}`)
-    parts.push(...generateElements(model, { ...geometry, inTable: false }, element.comment.content))
+    // the annotation group ends the last paragraph of the comment
+    parts.push(generateElements(model, { ...geometry, inTable: false }, element.comment.content, "", true))
     parts.push("}")
     needSpace = false
   }
@@ -269,8 +270,8 @@ export function generateFootnoteContent(model: RichTextDocumentModel, geometry: 
   }
   parts.push("\\tab")
 
-  // Add the footnote content
-  const data = generateElement(model, { ...geometry, inTable: false }, item.content)
+  // Add the footnote content (the footnote group ends its paragraph)
+  const data = generateElements(model, { ...geometry, inTable: false }, [item.content], "", true)
 
   parts.push(" ")
   parts.push(data)

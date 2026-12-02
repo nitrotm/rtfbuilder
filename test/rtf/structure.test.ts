@@ -682,6 +682,37 @@ describe("regressions", () => {
     expect(bodyWords(rtfOf(section((s) => s.with({ marginMirror: true }).body.withText("x"))))).toContain("\\margmirsxn")
   })
 
+  it("writes no \\par after the last paragraph of a footnote or a comment (the group ends the paragraph)", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withParagraph((p) => {
+          p.withFootnote("[1]", "note")
+          p.withChunk((c) => {
+            c.text("commented")
+            c.comment.withText("one")
+            c.comment.newParagraph().withText("two")
+          })
+        })
+      )
+    )
+
+    expect(countWord(controlWords(onlyGroup(rtf, "footnote")), "par")).toBe(0)
+    expect(countWord(controlWords(onlyGroup(rtf, "annotation")), "par")).toBe(1)
+  })
+
+  it("keeps the \\par of the last paragraph of a section when that paragraph is empty", () => {
+    const empty = rtfOf(
+      section((s) => {
+        s.body.withText("x").closeParagraph()
+        s.body.withParagraph(() => {})
+      })
+    )
+    const filled = rtfOf(section((s) => s.body.withText("x").closeParagraph().withText("y").closeParagraph()))
+
+    expect(countWord(bodyWords(empty), "par")).toBe(2)
+    expect(countWord(bodyWords(filled), "par")).toBe(1)
+  })
+
   it("writes section pageNumberPosition as \\pgnx/\\pgny", () => {
     const words = bodyWords(rtfOf(section((s) => s.with({ pageNumberPosition: { x: pt(10), y: pt(20) } }).body.withText("x"))))
 
