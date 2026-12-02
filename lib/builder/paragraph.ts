@@ -188,18 +188,22 @@ export class ParagraphBuilder extends RTFBuilder<RTFParagraphElement> {
     return this
   }
 
+  /**
+   * Set paragraph borders: one side, "vertical" (the vertical lines: left and right), "horizontal" (the horizontal lines: top and bottom)
+   * or "all". The names match the table builders, where "vertical" and "horizontal" are the vertical and horizontal inside borders.
+   */
   border(side: "top" | "right" | "bottom" | "left" | "vertical" | "horizontal" | "all", value: Partial<RTFBorder> = { width: pt(1) }): this {
     if (!this._formatting.borders) {
       this._formatting.borders = {}
     }
     switch (side) {
       case "vertical":
-        this._formatting.borders.top = value
-        this._formatting.borders.bottom = value
-        break
-      case "horizontal":
         this._formatting.borders.left = value
         this._formatting.borders.right = value
+        break
+      case "horizontal":
+        this._formatting.borders.top = value
+        this._formatting.borders.bottom = value
         break
       case "all":
         this._formatting.borders.top = value

@@ -278,7 +278,7 @@ builder.withSection((section) => {
   section.body.withParagraph((p) =>
     p
       .spacing(pt(0))
-      .border("vertical", { width: pt(0.5), colorAlias: "darkGray" })
+      .border("horizontal", { width: pt(0.5), colorAlias: "darkGray" })
       .withText("Paragraph without space after or before.")
   )
   section.body.withParagraph((p) => {
@@ -289,7 +289,7 @@ builder.withSection((section) => {
   section.body.withParagraph((p) =>
     p
       .spacing(pt(0))
-      .border("vertical", { width: pt(0.5), colorAlias: "darkGray" })
+      .border("horizontal", { width: pt(0.5), colorAlias: "darkGray" })
       .withText("Paragraph without space after or before.")
   )
   section.body.withParagraph((p) => {

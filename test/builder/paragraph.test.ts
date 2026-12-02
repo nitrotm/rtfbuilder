@@ -192,9 +192,9 @@ describe("ParagraphBuilder", () => {
       expect(paragraph((p) => p.border("all", border)).formatting.borders).toEqual({ top: border, right: border, bottom: border, left: border })
     })
 
-    it("current behavior: 'vertical' sets top/bottom and 'horizontal' sets left/right (opposite of table borders)", () => {
-      expect(paragraph((p) => p.border("vertical")).formatting.borders).toEqual({ top: { width: pt(1) }, bottom: { width: pt(1) } })
-      expect(paragraph((p) => p.border("horizontal")).formatting.borders).toEqual({ left: { width: pt(1) }, right: { width: pt(1) } })
+    it("'vertical' sets the left/right borders and 'horizontal' the top/bottom ones (like table borders)", () => {
+      expect(paragraph((p) => p.border("vertical")).formatting.borders).toEqual({ left: { width: pt(1) }, right: { width: pt(1) } })
+      expect(paragraph((p) => p.border("horizontal")).formatting.borders).toEqual({ top: { width: pt(1) }, bottom: { width: pt(1) } })
     })
   })
 
