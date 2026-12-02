@@ -157,17 +157,18 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
         chunk = "\\tab"
         needSpace = true
         break
+      // control symbols take no delimiter
       case "nonBreakingSpace":
         chunk = "\\~"
-        needSpace = true
+        needSpace = false
         break
       case "nonBreakingHyphen":
         chunk = "\\_"
-        needSpace = true
+        needSpace = false
         break
       case "optionalHyphen":
         chunk = "\\-"
-        needSpace = true
+        needSpace = false
         break
       case "pageNumber":
         chunk = "{\\field{\\*\\fldinst PAGE}{\\fldrslt 1}}"

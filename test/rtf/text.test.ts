@@ -119,7 +119,7 @@ describe("known bugs", () => {
     expect(plainText(rtf)).toBe("C:\\dirnext")
   })
 
-  it.fails("bug: a space is added after \\~, \\_ and \\- control symbols (control symbols take no delimiter)", () => {
+  it("writes no space after \\~, \\_ and \\- control symbols (control symbols take no delimiter)", () => {
     const nodes = bodyNodes(textOf("a", { special: "nonBreakingSpace" }, "b", { special: "nonBreakingHyphen" }, "c", { special: "optionalHyphen" }, "d"))
     const texts = nodes.filter((node) => node.kind === "text").map((node) => (node as { text: string }).text)
 
