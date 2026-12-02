@@ -270,7 +270,7 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
       expect(attr(el(docx.xml("word/document.xml"), "w:vAlign"), "w:val")).toBe("center")
     })
 
-    it.fails("bug: page numbering is written after the columns of a section", () => {
+    it("writes page numbering before the columns of a section", () => {
       const docx = renderDocx(section((s) => s.columns(2).with({ pageNumberFormat: "decimal" }).body.withText("x").closeParagraph()))
 
       expect(xsdProblems(docx)).toEqual([])

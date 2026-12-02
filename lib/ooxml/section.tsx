@@ -193,6 +193,21 @@ function generateSectionProperties(model: OOXMLDocumentModel, section: RTFSectio
     />
   )
 
+  // Page numbering
+  if (formatting.pageNumberFormat !== undefined) {
+    const numberingMap: Record<RTFSectionFormatting["pageNumberFormat"], string> = {
+      decimal: "decimal",
+      upperRoman: "upperRoman",
+      lowerRoman: "lowerRoman",
+      upperLetter: "upperLetter",
+      lowerLetter: "lowerLetter",
+    }
+
+    sectPrChildren.push(
+      <w:pgNumType w:fmt={numberingMap[formatting.pageNumberFormat]} w:start={formatting.pageNumberRestart ? formatting.pageNumberStart : undefined} />
+    )
+  }
+
   // Columns
   if ((section.formatting.columnCount || 1) > 1) {
     sectPrChildren.push(
@@ -215,21 +230,6 @@ function generateSectionProperties(model: OOXMLDocumentModel, section: RTFSectio
     }
 
     sectPrChildren.push(<w:vAlign w:val={alignMap[formatting.valign]} />)
-  }
-
-  // Page numbering
-  if (formatting.pageNumberFormat !== undefined) {
-    const numberingMap: Record<RTFSectionFormatting["pageNumberFormat"], string> = {
-      decimal: "decimal",
-      upperRoman: "upperRoman",
-      lowerRoman: "lowerRoman",
-      upperLetter: "upperLetter",
-      lowerLetter: "lowerLetter",
-    }
-
-    sectPrChildren.push(
-      <w:pgNumType w:fmt={numberingMap[formatting.pageNumberFormat]} w:start={formatting.pageNumberRestart ? formatting.pageNumberStart : undefined} />
-    )
   }
 
   if (formatting.titlePage) {
