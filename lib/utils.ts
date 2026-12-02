@@ -522,15 +522,15 @@ export function mergeCellBorders(
   } else if (tableBorders.horizontal !== undefined) {
     merged.bottom = tableBorders.horizontal
   }
-  if (cellBorders.left !== undefined || rowBorders.horizontal !== undefined) {
-    merged.left = cellBorders.left || rowBorders.horizontal
+  if (cellBorders.left !== undefined) {
+    merged.left = cellBorders.left
   } else if ((tableBorders.left !== undefined || rowBorders.left !== undefined) && isFirstCell) {
     merged.left = rowBorders.left || tableBorders.left
   } else if (tableBorders.vertical !== undefined || rowBorders.vertical !== undefined) {
     merged.left = rowBorders.vertical || tableBorders.vertical
   }
-  if (cellBorders.right !== undefined || rowBorders.horizontal !== undefined) {
-    merged.right = cellBorders.right || rowBorders.horizontal
+  if (cellBorders.right !== undefined) {
+    merged.right = cellBorders.right
   } else if ((tableBorders.right !== undefined || rowBorders.right !== undefined) && isLastCell) {
     merged.right = rowBorders.right || tableBorders.right
   } else if (tableBorders.vertical !== undefined || rowBorders.vertical !== undefined) {

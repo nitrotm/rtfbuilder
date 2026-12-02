@@ -64,7 +64,7 @@ describe("mergeCellBorders", () => {
 })
 
 describe("known bugs", () => {
-  it.fails("bug: row horizontal border is used for the left and right sides", () => {
+  it("row horizontal border is not used for the left and right sides", () => {
     const merged = mergeCellBorders({}, { horizontal: H }, {}, ...MIDDLE)
 
     expect({ left: merged?.left, right: merged?.right }).toEqual({ left: undefined, right: undefined })
