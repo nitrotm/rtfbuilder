@@ -190,15 +190,15 @@ export function generateListLevel(model: RichTextDocumentModel, level: RTFListLe
       break
     case "bullet":
       if (levelIndex === 0) {
-        parts.push(`{\\leveltext\\'01\\u8226 \'b7;}`)
+        parts.push(`{\\leveltext\\'01\\u8226 \\'b7;}`)
       } else if (levelIndex === 1) {
-        parts.push(`{\\leveltext\\'01\\u9702 \'b7;}`)
+        parts.push(`{\\leveltext\\'01\\u9702 \\'b7;}`)
       } else if (levelIndex === 2) {
-        parts.push(`{\\leveltext\\'01\\u9642 \'b7;}`)
+        parts.push(`{\\leveltext\\'01\\u9642 \\'b7;}`)
       } else if (levelIndex === 3) {
-        parts.push(`{\\leveltext\\'01\\u9643 \'b7;}`)
+        parts.push(`{\\leveltext\\'01\\u9643 \\'b7;}`)
       } else {
-        parts.push(`{\\leveltext\\'01\\u8226 \'b7;}`)
+        parts.push(`{\\leveltext\\'01\\u8226 \\'b7;}`)
       }
       parts.push(`{\\levelnumbers;}`)
       break

@@ -643,7 +643,7 @@ describe("lists", () => {
 })
 
 describe("known bugs", () => {
-  it.fails("bug: bullet level text contains a literal 'b7 instead of a \\'b7 fallback", () => {
+  it("writes the bullet level text with a \\'b7 fallback", () => {
     const rtf = rtfOf(section((s) => s.body.withList((l) => l.withItem((i) => i.withText("x")))))
     const levelText = findGroups(rtf, "leveltext")[0]
 
