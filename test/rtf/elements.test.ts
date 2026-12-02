@@ -650,7 +650,7 @@ describe("known bugs", () => {
     expect(plainText(levelText)).toBe("\x01•;")
   })
 
-  it.fails("bug: restartAfterLevel is written as \\levelrestart, which is not an RTF control word", () => {
+  it("does not write restartAfterLevel as \\levelrestart, which is not an RTF control word", () => {
     const rtf = rtfOf(
       section((s) =>
         s.body.withList((l) => {

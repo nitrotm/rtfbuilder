@@ -216,10 +216,8 @@ export function generateListLevel(model: RichTextDocumentModel, level: RTFListLe
   parts.push(`\\fi${firstLineIndent}`)
   parts.push(`\\li${leftIndent}`)
 
-  // Restart level after higher level
-  if (level.restartAfterLevel !== undefined) {
-    parts.push(`\\levelrestart${level.restartAfterLevel}`)
-  }
+  // restartAfterLevel is not written: RTF has no control word for it, a level always restarts after any higher level
+  // (unless \levelnorestart1), which includes the level restartAfterLevel designates
   return parts.join("")
 }
 
