@@ -70,7 +70,7 @@ describe("known bugs", () => {
     expect({ left: merged?.left, right: merged?.right }).toEqual({ left: undefined, right: undefined })
   })
 
-  it.fails("bug: inside borders are drawn on the outer edges when the outer border is unset", () => {
+  it("inside borders are not drawn on the outer edges when the outer border is unset", () => {
     // A table with only inside borders should have no border around it
     expect(mergeCellBorders({ horizontal: H, vertical: V }, {}, {}, ...SINGLE)).toBeUndefined()
   })

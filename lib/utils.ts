@@ -508,31 +508,32 @@ export function mergeCellBorders(
 ): Partial<RTFBorders> | undefined {
   const merged: Partial<RTFBorders> = {}
 
+  // precedence: cell, then row, then the table outer border on the outer edges or the table inside border between cells
   if (cellBorders.top !== undefined || rowBorders.top !== undefined) {
     merged.top = cellBorders.top || rowBorders.top
-  } else if (tableBorders.top !== undefined && isFirstRow) {
-    merged.top = tableBorders.top
+  } else if (isFirstRow) {
+    if (tableBorders.top !== undefined) merged.top = tableBorders.top
   } else if (tableBorders.horizontal !== undefined) {
     merged.top = tableBorders.horizontal
   }
   if (cellBorders.bottom !== undefined || rowBorders.bottom !== undefined) {
     merged.bottom = cellBorders.bottom || rowBorders.bottom
-  } else if (tableBorders.bottom !== undefined && isLastRow) {
-    merged.bottom = tableBorders.bottom
+  } else if (isLastRow) {
+    if (tableBorders.bottom !== undefined) merged.bottom = tableBorders.bottom
   } else if (tableBorders.horizontal !== undefined) {
     merged.bottom = tableBorders.horizontal
   }
   if (cellBorders.left !== undefined) {
     merged.left = cellBorders.left
-  } else if ((tableBorders.left !== undefined || rowBorders.left !== undefined) && isFirstCell) {
-    merged.left = rowBorders.left || tableBorders.left
+  } else if (isFirstCell) {
+    if (rowBorders.left !== undefined || tableBorders.left !== undefined) merged.left = rowBorders.left || tableBorders.left
   } else if (tableBorders.vertical !== undefined || rowBorders.vertical !== undefined) {
     merged.left = rowBorders.vertical || tableBorders.vertical
   }
   if (cellBorders.right !== undefined) {
     merged.right = cellBorders.right
-  } else if ((tableBorders.right !== undefined || rowBorders.right !== undefined) && isLastCell) {
-    merged.right = rowBorders.right || tableBorders.right
+  } else if (isLastCell) {
+    if (rowBorders.right !== undefined || tableBorders.right !== undefined) merged.right = rowBorders.right || tableBorders.right
   } else if (tableBorders.vertical !== undefined || rowBorders.vertical !== undefined) {
     merged.right = rowBorders.vertical || tableBorders.vertical
   }
