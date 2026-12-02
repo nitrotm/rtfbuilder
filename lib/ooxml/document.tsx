@@ -442,6 +442,9 @@ export function generateNumbering(model: OOXMLDocumentModel): string {
       }
 
       levelChildren.push(<w:numFmt w:val={numFmtMap[level.format]} />)
+      if (level.restartAfterLevel !== undefined) {
+        levelChildren.push(<w:lvlRestart w:val={level.restartAfterLevel} />)
+      }
 
       switch (level.format) {
         case "decimal":

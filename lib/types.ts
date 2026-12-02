@@ -138,7 +138,7 @@ export type RTFListLevel = {
   format: "decimal" | "bullet" | "none"
   justification?: "left" | "center" | "right" // \leveljcN - Number/bullet alignment (0=left, 1=center, 2=right)
   startAt?: number // \levelstartatN - Starting number for this level (default: 1)
-  restartAfterLevel?: number // \levelrestartN - Restart numbering after this level (0=none, 1=level 1, etc.)
+  restartAfterLevel?: number // w:lvlRestart - Restart numbering after this 1-based level (0=never, 1=level 1, etc.; default: after any higher level)
 
   // Indentation and spacing
   leftIndent?: RTFSize // \liN - Left indent for paragraph

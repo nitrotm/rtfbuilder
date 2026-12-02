@@ -213,6 +213,7 @@ declare global {
       "w:lvl": { "w:ilvl": number; children?: any }
       "w:start": { "w:val": number }
       "w:numFmt": { "w:val": string }
+      "w:lvlRestart": { "w:val": number }
       "w:lvlText": { "w:val": string }
       "w:lvlJc": { "w:val": string }
       "w:num": { "w:numId": number; children?: any }

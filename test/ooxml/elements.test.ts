@@ -767,20 +767,22 @@ describe("ooxml elements", () => {
       expect(hasEnd).toEqual([false, false, true])
     })
 
-    it.fails("bug: list levels do not restart after the configured level", () => {
+    it("restarts list levels after the configured 1-based level (0 never restarts)", () => {
       const docx = renderDocx(
         section((s) =>
           s.body.withList((l) =>
-            l.levels({ format: "decimal" }, { format: "decimal", restartAfterLevel: 0 }).withItem((i) => {
+            l.levels({ format: "decimal" }, { format: "decimal", restartAfterLevel: 1 }, { format: "decimal", restartAfterLevel: 0 }).withItem((i) => {
               i.withText("one")
               i.withItem((j) => j.withText("one.one"))
             })
           )
         )
       )
-      const level = children(el(docx.xml("word/numbering.xml"), "w:abstractNum"), "w:lvl")[1]
+      const restarts = children(el(docx.xml("word/numbering.xml"), "w:abstractNum"), "w:lvl").map((level) =>
+        els(level, "w:lvlRestart").map((restart) => attr(restart, "w:val"))
+      )
 
-      expect(els(level, "w:lvlRestart").map((restart) => attr(restart, "w:val"))).toEqual(["1"])
+      expect(restarts).toEqual([[], ["1"], ["0"]])
     })
   })
 })
