@@ -142,7 +142,7 @@ describe("toEighthPoint", () => {
 })
 
 describe("known bugs", () => {
-  it.fails("bug: toEighthPoint converts mm and cm 10x too large", () => {
+  it("toEighthPoint converts mm and cm", () => {
     // 1 mm = 2.83465 pt = 22.677 eighths of a point
     expect(toEighthPoint(mm(1))).toBe(23)
     expect(toEighthPoint(cm(1))).toBe(227)

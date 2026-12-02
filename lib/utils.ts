@@ -183,9 +183,9 @@ export function toEighthPoint(dimension: RTFSize | undefined, defaultValue: numb
 
   switch (unit) {
     case "mm":
-      return Math.round(value * 226.7716535) // 1 mm = 226.7716535 one-eighth of a points
+      return Math.round(value * 22.67716535) // 1 mm = 22.67716535 one-eighth of a points
     case "cm":
-      return Math.round(value * 2267.716535) // 1 cm = 2267.716535 one-eighth of a points
+      return Math.round(value * 226.7716535) // 1 cm = 226.7716535 one-eighth of a points
     case "pt":
       return Math.round(value * 8) // 1 point = 8 one-eighth of a points
     case "in":
