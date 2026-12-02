@@ -4,6 +4,8 @@ import {
   RTFCharacterElement,
   RTFCharacterFlag,
   RTFCharacterFormatting,
+  RTFColumnBreakElement,
+  RTFElement,
   RTFFieldElement,
   RTFFootnoteElement,
   RTFHyperlink,
@@ -13,7 +15,7 @@ import {
 } from "../types"
 import { HIGHLIGHT_COLORS } from "../utils"
 
-import { validateElements, validateRTFSize } from "./base"
+import { validateElements, validateRTFRect, validateRTFSize } from "./base"
 
 /**
  * Validate text formatting properties
@@ -111,6 +113,44 @@ export function validatePictureFormatting(_model: RichTextDocumentModel, formatt
   }
   if (formatting.cropLeft !== undefined && formatting.cropLeft < 0) {
     throw new Error(`Picture cropLeft must be non-negative, got ${formatting.cropLeft}`)
+  }
+
+  // Floating picture
+  const float = formatting.float
+
+  if (float !== undefined) {
+    const oneOf = (value: string | undefined, values: string[], name: string) => {
+      if (value !== undefined && !values.includes(value)) {
+        throw new Error(`Picture float ${name} must be ${values.map((v) => `"${v}"`).join(", ")}, got ${value}`)
+      }
+    }
+
+    oneOf(float.align, ["left", "center", "right"], "align")
+    oneOf(float.horizontalRelativeTo, ["margin", "page", "column"], "horizontalRelativeTo")
+    oneOf(float.verticalRelativeTo, ["paragraph", "margin", "page"], "verticalRelativeTo")
+    oneOf(float.wrap, ["square", "topAndBottom", "none", "behind"], "wrap")
+    validateRTFSize(float.x, "float.x", true, true)
+    validateRTFSize(float.y, "float.y", true, true)
+    if (float.distance !== undefined && typeof float.distance === "object" && !("unit" in float.distance)) {
+      validateRTFRect(float.distance, "float.distance")
+    } else {
+      validateRTFSize(float.distance, "float.distance", true)
+    }
+  }
+}
+
+/** Reject floating pictures in content that cannot have them (notes and comments) */
+export function rejectFloatingPictures(elements: (RTFElement | RTFColumnBreakElement)[], where: string): void {
+  for (const element of elements) {
+    if (element.type === "paragraph") {
+      if (element.content.some((chunk) => chunk.content.some((item) => item.type === "picture" && item.formatting.float !== undefined))) {
+        throw new Error(`Floating pictures are not allowed in ${where}`)
+      }
+    } else if (element.type === "container") {
+      rejectFloatingPictures(element.content, where)
+    } else if (element.type === "table") {
+      element.rows.forEach((row) => row.cells.forEach((cell) => rejectFloatingPictures(cell.content, where)))
+    }
   }
 }
 
@@ -259,6 +299,7 @@ function validateFootnote(model: RichTextDocumentModel, item: RTFFootnoteElement
     throw new Error(`Footnote content must start with a paragraph, got ${content[0].type}`)
   }
   validateElements(model, content)
+  rejectFloatingPictures(content, "footnotes and endnotes")
 }
 
 /**

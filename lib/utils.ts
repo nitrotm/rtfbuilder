@@ -5,6 +5,7 @@ import type {
   RTFListLevel,
   RTFNumberFormat,
   RTFPictureData,
+  RTFPictureFloat,
   RTFPictureFormatting,
   RTFPictureType,
   RTFSize,
@@ -521,6 +522,19 @@ export function pictureLayout(picture: RTFPictureData, formatting: Partial<RTFPi
     return { width: height / ratio, height, crop }
   }
   return { width: croppedWidth * 15, height: croppedHeight * 15, crop }
+}
+
+/** Distance in twips between a floating picture and the text, on each side */
+export function floatDistance(float: RTFPictureFloat): { top: number; right: number; bottom: number; left: number } {
+  const distance = float.distance
+
+  if (distance !== undefined && typeof distance === "object" && !("unit" in distance)) {
+    return { top: toTwip(distance.top), right: toTwip(distance.right), bottom: toTwip(distance.bottom), left: toTwip(distance.left) }
+  }
+
+  const all = toTwip(distance)
+
+  return { top: all, right: all, bottom: all, left: all }
 }
 
 type RTFBinarySource = File | Blob | ReadableStream<Uint8Array<ArrayBuffer>>

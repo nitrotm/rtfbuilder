@@ -476,6 +476,21 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
     expect(xsdProblems(docx)).toEqual([])
   })
 
+  it("validates floating pictures", () => {
+    const docx = renderDocx(
+      section((s) => {
+        s.header.withPicture(PNG_PICTURE, { ...SIZE, float: { align: "center", horizontalRelativeTo: "page", wrap: "none" } }).closeParagraph()
+        s.body
+          .withPicture(PNG_PICTURE, { ...SIZE, altText: "logo", float: { align: "right", distance: pt(6) } })
+          .withPicture(PNG_PICTURE, { float: { x: pt(10), y: pt(-5), verticalRelativeTo: "page", wrap: "behind", distance: { top: pt(2) } } })
+          .withPicture(PNG_PICTURE, { float: { wrap: "topAndBottom" } })
+          .closeParagraph()
+      })
+    )
+
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
   it("validates cropped pictures", () => {
     const docx = renderDocx(section((s) => s.body.withPicture(PNG_PICTURE, { ...SIZE, cropLeft: 2, cropRight: 1, cropTop: 3, cropBottom: 4 }).closeParagraph()))
 

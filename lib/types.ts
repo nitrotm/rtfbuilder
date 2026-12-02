@@ -188,6 +188,17 @@ export type RTFPictureData = {
   fallback?: RTFPictureData // png or jpeg version of a gif or svg picture (required for them)
 }
 
+/** Position and text wrapping of a floating picture - {\shp} / wp:anchor */
+export type RTFPictureFloat = {
+  align?: "left" | "center" | "right" // horizontal alignment on the horizontal reference (instead of x)
+  x?: RTFSize // horizontal offset from the horizontal reference (default: 0)
+  y?: RTFSize // vertical offset from the vertical reference (default: 0)
+  horizontalRelativeTo?: "margin" | "page" | "column" // horizontal reference (default: column)
+  verticalRelativeTo?: "paragraph" | "margin" | "page" // vertical reference (default: paragraph)
+  wrap?: "square" | "topAndBottom" | "none" | "behind" // text wraps around the picture, above and below it, or not (in front of or behind the text)
+  distance?: RTFSize | Partial<RTFRect> // distance between the picture and the text (default: 0)
+}
+
 /** Picture properties */
 export type RTFPictureFormatting = {
   displayWidth: RTFSize // \picwgoalN - desired display width
@@ -198,6 +209,7 @@ export type RTFPictureFormatting = {
   cropRight: number // \piccroprN - pixels to crop from right
   altText: string // {\sp{\sn wzDescription}} / wp:docPr descr - text alternative for readers that cannot see the picture
   title: string // {\sp{\sn wzName}} / wp:docPr title - title of the picture
+  float: RTFPictureFloat // floating picture, positioned on its own with the text wrapping around it (default: inline)
 }
 
 /** Raw text element */

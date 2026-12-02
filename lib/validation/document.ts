@@ -16,7 +16,7 @@ import {
 import { toTwip } from "../utils"
 
 import { INVALID_CTRL_CHARS, INVALID_NAME_CHARS, validateElements, validateRTFRect, validateRTFSize } from "./base"
-import { validateCharacterFormatting, validateLanguage } from "./character"
+import { rejectFloatingPictures, validateCharacterFormatting, validateLanguage } from "./character"
 import { validateParagraphFormatting } from "./paragraph"
 import { validateSectionFormatting } from "./section"
 
@@ -492,4 +492,5 @@ export function validateListLevelEntry(model: RichTextDocumentModel, level: numb
  */
 export function validateCommentEntry(model: RichTextDocumentModel, _alias: string, value: RTFComment): void {
   validateElements(model, value.content)
+  rejectFloatingPictures(value.content, "comments")
 }

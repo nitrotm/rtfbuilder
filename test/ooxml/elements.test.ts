@@ -442,6 +442,43 @@ describe("ooxml elements", () => {
       expect(packageProblems(docx)).toEqual([])
     })
 
+    it("writes floating pictures as anchored drawings with their position and wrapping", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body
+            .withPicture(PNG_PICTURE, { displayWidth: pt(50), altText: "logo", float: { align: "right", distance: { left: pt(6) } } })
+            .withPicture(PNG_PICTURE, { float: { x: pt(10), y: pt(-5), horizontalRelativeTo: "page", verticalRelativeTo: "margin", wrap: "behind" } })
+            .withPicture(PNG_PICTURE, { float: { wrap: "topAndBottom" } })
+            .closeParagraph()
+        )
+      )
+      const anchors = els(docx.xml("word/document.xml"), "wp:anchor")
+      const position = (anchor: Element, name: string) => {
+        const node = el(anchor, name)
+
+        return [node.getAttribute("relativeFrom"), (node.firstChild as Element).localName, node.textContent]
+      }
+
+      expect(els(docx.xml("word/document.xml"), "wp:inline")).toHaveLength(0)
+      expect(childNames(anchors[0])).toEqual([
+        "simplePos",
+        "positionH",
+        "positionV",
+        "extent",
+        "effectExtent",
+        "wrapSquare",
+        "docPr",
+        "cNvGraphicFramePr",
+        "graphic",
+      ])
+      expect(["distL", "distT", "behindDoc", "layoutInCell"].map((name) => anchors[0].getAttribute(name))).toEqual(["76200", "0", "false", "true"])
+      expect(position(anchors[0], "wp:positionH")).toEqual(["column", "align", "right"])
+      expect(position(anchors[1], "wp:positionH")).toEqual(["page", "posOffset", "127000"])
+      expect(position(anchors[1], "wp:positionV")).toEqual(["margin", "posOffset", "-63500"])
+      expect([anchors[1].getAttribute("behindDoc"), childNames(anchors[1])[5], childNames(anchors[2])[5]]).toEqual(["true", "wrapNone", "wrapTopAndBottom"])
+      expect(el(anchors[0], "wp:docPr").getAttribute("descr")).toBe("logo")
+    })
+
     it("embeds the picture through an image relationship", () => {
       const docx = renderDocx(section((s) => s.body.withPicture(JPEG_PICTURE, { displayWidth: inch(1), displayHeight: inch(1) }).closeParagraph()))
       const blip = el(docx.xml("word/document.xml"), "a:blip")

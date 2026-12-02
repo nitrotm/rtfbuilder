@@ -31,7 +31,7 @@ Then, there is plenty of room for improvements and additional features; contribu
 - [ ] Implementation of additional RTF constructs
   - [x] comments
   - [x] custom tab markers
-  - [ ] picture/shape with text flow
+  - [x] picture/shape with text flow
   - [x] positioned frame
 
 ## Alternatives
@@ -216,7 +216,10 @@ readers without svg show the fallback):
 section.body.withPicture({ format: "svg", data: svgBytes, width: 100, height: 100, fallback: pngPicture }, { displayWidth: inch(1) });
 // alternative text and title for accessibility, then a numbered caption ("Figure 1: ...")
 section.body.withPicture(pictureData, { displayWidth: inch(2), altText: "Sales by month", title: "Chart" }).closeParagraph();
-section.body.withCaption("Figure", "Sales by month", { bookmark: "chart" }); // { special: "ref", bookmark: "chart" } shows "Figure 1"
+section.body.withCaption("Figure", "Sales by month", { bookmark: "chart" });
+
+// floating picture, with the text wrapping around it (wrap: "square", "topAndBottom", "none" or "behind")
+section.body.withPicture(pictureData, { displayWidth: inch(1), float: { align: "right", wrap: "square", distance: pt(6) } }); // { special: "ref", bookmark: "chart" } shows "Figure 1"
 
 section.body.withTable((table) => {
   table.caption("Sales").description("Sales by month"); // for accessibility (not displayed)

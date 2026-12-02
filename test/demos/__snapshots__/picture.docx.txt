@@ -69,10 +69,11 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
   <Relationship Id="rId12" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image11.png" />
   <Relationship Id="rId13" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image12.png" />
   <Relationship Id="rId14" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image13.png" />
-  <Relationship Id="rId15" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image14.svg" />
-  <Relationship Id="rId16" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml" />
-  <Relationship Id="rId17" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml" />
-  <Relationship Id="rId18" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml" />
+  <Relationship Id="rId15" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image14.png" />
+  <Relationship Id="rId16" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image15.svg" />
+  <Relationship Id="rId17" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml" />
+  <Relationship Id="rId18" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml" />
+  <Relationship Id="rId19" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml" />
 </Relationships>
 
 === word/document.xml ===
@@ -1185,6 +1186,83 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           <w:sz w:val="48" />
           <w:szCs w:val="48" />
         </w:rPr>
+        <w:t>Floating Picture</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:drawing>
+          <wp:anchor xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="76200" distB="76200" distL="76200" distR="76200" simplePos="false" relativeHeight="251658254" behindDoc="false" locked="false" layoutInCell="true" allowOverlap="true">
+            <wp:simplePos x="0" y="0" />
+            <wp:positionH relativeFrom="column">
+              <wp:align>right</wp:align>
+            </wp:positionH>
+            <wp:positionV relativeFrom="paragraph">
+              <wp:posOffset>0</wp:posOffset>
+            </wp:positionV>
+            <wp:extent cx="914400" cy="914400" />
+            <wp:effectExtent l="0" t="0" r="0" b="0" />
+            <wp:wrapSquare wrapText="bothSides" />
+            <wp:docPr id="14" name="Image" descr="Sample picture" title="" />
+            <wp:cNvGraphicFramePr />
+            <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+              <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                  <pic:nvPicPr>
+                    <pic:cNvPr id="14" name="Image" descr="Sample picture" title="" />
+                    <pic:cNvPicPr>
+                      <a:picLocks noChangeAspect="1" noChangeArrowheads="1" />
+                    </pic:cNvPicPr>
+                  </pic:nvPicPr>
+                  <pic:blipFill>
+                    <a:blip r:embed="rId14" />
+                    <a:srcRect l="0" r="0" t="0" b="0" />
+                    <a:stretch>
+                      <a:fillRect />
+                    </a:stretch>
+                  </pic:blipFill>
+                  <pic:spPr bwMode="auto">
+                    <a:xfrm>
+                      <a:off x="0" y="0" />
+                      <a:ext cx="914400" cy="914400" />
+                    </a:xfrm>
+                    <a:prstGeom prst="rect">
+                      <a:avLst />
+                    </a:prstGeom>
+                    <a:noFill />
+                  </pic:spPr>
+                </pic:pic>
+              </a:graphicData>
+            </a:graphic>
+          </wp:anchor>
+        </w:drawing>
+        <w:t xml:space="preserve">This picture floats at the right of the column, and the text of the paragraph wraps around it. </w:t>
+        <w:t xml:space="preserve">Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. </w:t>
+        <w:t>Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="heading 1" />
+        <w:keepNext />
+        <w:spacing w:before="400" w:after="200" />
+        <w:outlineLvl w:val="0" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="48" />
+          <w:szCs w:val="48" />
+        </w:rPr>
         <w:t>Vector Picture</w:t>
       </w:r>
     </w:p>
@@ -1210,21 +1288,21 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           <wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0">
             <wp:extent cx="914400" cy="914400" />
             <wp:effectExtent l="0" t="0" r="0" b="0" />
-            <wp:docPr id="14" name="Image" descr="A blue circle" title="" />
+            <wp:docPr id="15" name="Image" descr="A blue circle" title="" />
             <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
               <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
                 <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
                   <pic:nvPicPr>
-                    <pic:cNvPr id="14" name="Image" descr="A blue circle" title="" />
+                    <pic:cNvPr id="15" name="Image" descr="A blue circle" title="" />
                     <pic:cNvPicPr>
                       <a:picLocks noChangeAspect="1" noChangeArrowheads="1" />
                     </pic:cNvPicPr>
                   </pic:nvPicPr>
                   <pic:blipFill>
-                    <a:blip r:embed="rId14">
+                    <a:blip r:embed="rId15">
                       <a:extLst>
                         <a:ext uri="{96DAC541-7B7A-43D3-8B79-37D633B846F1}">
-                          <asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="rId15" />
+                          <asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="rId16" />
                         </a:ext>
                       </a:extLst>
                     </a:blip>
@@ -1278,7 +1356,9 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
 
 === word/media/image13.png (156 bytes) ===
 
-=== word/media/image14.svg (115 bytes) ===
+=== word/media/image14.png (156 bytes) ===
+
+=== word/media/image15.svg (115 bytes) ===
 
 === word/media/image2.png (156 bytes) ===
 

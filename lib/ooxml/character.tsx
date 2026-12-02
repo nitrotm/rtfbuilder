@@ -1,10 +1,11 @@
 import { fieldInstruction, fieldResult, isDanglingField } from "../fields"
-import { RTFCharacterElement, RTFCharacterFormatting, RTFPictureData, RTFPictureType } from "../types"
+import { RTFCharacterElement, RTFCharacterFormatting, RTFPictureData, RTFPictureFloat, RTFPictureType } from "../types"
 import {
   bookmarkName,
   DEFAULT_DATE_FORMAT,
   DEFAULT_TIME_FORMAT,
   escapeFieldArgument,
+  floatDistance,
   formatFieldDateTime,
   languageTag,
   pictureLayout,
@@ -38,6 +39,52 @@ const DRAWINGML_SVG_NS = "http://schemas.microsoft.com/office/drawing/2016/SVG/m
 
 /** EMUs per twip */
 const EMU_PER_TWIP = 635
+
+/**
+ * wp:anchor of a floating picture: its position from its horizontal and vertical references (aligned or at an offset), its
+ * distance to the text and how the text wraps around it (in front of the text when it does not wrap, unless behind)
+ */
+function anchorDrawing(
+  float: RTFPictureFloat,
+  extent: { cx: number; cy: number },
+  drawingId: number,
+  docPr: JSX.IntrinsicElements,
+  graphic: JSX.IntrinsicElements
+): JSX.IntrinsicElements {
+  const emu = (twips: number) => Math.round(twips * EMU_PER_TWIP)
+  const distance = floatDistance(float)
+  const wrap = float.wrap ?? "square"
+
+  return (
+    <wp:anchor
+      xmlns:wp={DRAWINGML_WORDPROCESSING_NS}
+      distT={emu(distance.top)}
+      distB={emu(distance.bottom)}
+      distL={emu(distance.left)}
+      distR={emu(distance.right)}
+      simplePos={false}
+      relativeHeight={251658240 + drawingId}
+      behindDoc={wrap === "behind"}
+      locked={false}
+      layoutInCell={true}
+      allowOverlap={true}
+    >
+      <wp:simplePos x={0} y={0} />
+      <wp:positionH relativeFrom={float.horizontalRelativeTo ?? "column"}>
+        {float.align !== undefined ? <wp:align>{float.align}</wp:align> : <wp:posOffset>{String(emu(toTwip(float.x ?? 0)))}</wp:posOffset>}
+      </wp:positionH>
+      <wp:positionV relativeFrom={float.verticalRelativeTo ?? "paragraph"}>
+        <wp:posOffset>{String(emu(toTwip(float.y ?? 0)))}</wp:posOffset>
+      </wp:positionV>
+      <wp:extent cx={extent.cx} cy={extent.cy} />
+      <wp:effectExtent l={0} t={0} r={0} b={0} />
+      {wrap === "square" ? <wp:wrapSquare wrapText="bothSides" /> : wrap === "topAndBottom" ? <wp:wrapTopAndBottom /> : <wp:wrapNone />}
+      {docPr}
+      <wp:cNvGraphicFramePr />
+      {graphic}
+    </wp:anchor>
+  )
+}
 
 /** Crop fraction in thousandths of a percent (a:srcRect values as Word writes them in transitional documents) */
 function cropValue(fraction: number): number {
@@ -315,55 +362,64 @@ export function generateCharacterElement(
         const layout = pictureLayout(item.picture, item.formatting)
         const extent = { cx: Math.round(layout.width * EMU_PER_TWIP), cy: Math.round(layout.height * EMU_PER_TWIP) }
 
+        const docPr = <wp:docPr id={drawingId} name="Image" descr={item.formatting.altText ?? ""} title={item.formatting.title ?? ""} />
+        const graphic = (
+          <a:graphic xmlns:a={DRAWINGML_MAIN_NS}>
+            <a:graphicData uri={DRAWINGML_PICTURE_NS}>
+              <pic:pic xmlns:pic={DRAWINGML_PICTURE_NS}>
+                <pic:nvPicPr>
+                  <pic:cNvPr id={drawingId} name="Image" descr={item.formatting.altText ?? ""} title={item.formatting.title ?? ""} />
+                  <pic:cNvPicPr>
+                    <a:picLocks noChangeAspect="1" noChangeArrowheads="1" />
+                  </pic:cNvPicPr>
+                </pic:nvPicPr>
+                <pic:blipFill>
+                  <a:blip r:embed={pictureId}>
+                    {svgId !== undefined && (
+                      <a:extLst>
+                        <a:ext uri={SVG_BLIP_EXTENSION_URI}>
+                          <asvg:svgBlip xmlns:asvg={DRAWINGML_SVG_NS} r:embed={svgId} />
+                        </a:ext>
+                      </a:extLst>
+                    )}
+                  </a:blip>
+                  <a:srcRect
+                    l={cropValue(layout.crop.left)}
+                    r={cropValue(layout.crop.right)}
+                    t={cropValue(layout.crop.top)}
+                    b={cropValue(layout.crop.bottom)}
+                  />
+                  <a:stretch>
+                    <a:fillRect />
+                  </a:stretch>
+                </pic:blipFill>
+                <pic:spPr bwMode="auto">
+                  <a:xfrm>
+                    <a:off x={0} y={0} />
+                    <a:ext cx={extent.cx} cy={extent.cy} />
+                  </a:xfrm>
+                  <a:prstGeom prst="rect">
+                    <a:avLst />
+                  </a:prstGeom>
+                  <a:noFill />
+                </pic:spPr>
+              </pic:pic>
+            </a:graphicData>
+          </a:graphic>
+        )
+
         lastRun.push(
           <w:drawing>
-            <wp:inline xmlns:wp={DRAWINGML_WORDPROCESSING_NS} distT={0} distB={0} distL={0} distR={0}>
-              <wp:extent cx={extent.cx} cy={extent.cy} />
-              <wp:effectExtent l={0} t={0} r={0} b={0} />
-              <wp:docPr id={drawingId} name="Image" descr={item.formatting.altText ?? ""} title={item.formatting.title ?? ""} />
-              <a:graphic xmlns:a={DRAWINGML_MAIN_NS}>
-                <a:graphicData uri={DRAWINGML_PICTURE_NS}>
-                  <pic:pic xmlns:pic={DRAWINGML_PICTURE_NS}>
-                    <pic:nvPicPr>
-                      <pic:cNvPr id={drawingId} name="Image" descr={item.formatting.altText ?? ""} title={item.formatting.title ?? ""} />
-                      <pic:cNvPicPr>
-                        <a:picLocks noChangeAspect="1" noChangeArrowheads="1" />
-                      </pic:cNvPicPr>
-                    </pic:nvPicPr>
-                    <pic:blipFill>
-                      <a:blip r:embed={pictureId}>
-                        {svgId !== undefined && (
-                          <a:extLst>
-                            <a:ext uri={SVG_BLIP_EXTENSION_URI}>
-                              <asvg:svgBlip xmlns:asvg={DRAWINGML_SVG_NS} r:embed={svgId} />
-                            </a:ext>
-                          </a:extLst>
-                        )}
-                      </a:blip>
-                      <a:srcRect
-                        l={cropValue(layout.crop.left)}
-                        r={cropValue(layout.crop.right)}
-                        t={cropValue(layout.crop.top)}
-                        b={cropValue(layout.crop.bottom)}
-                      />
-                      <a:stretch>
-                        <a:fillRect />
-                      </a:stretch>
-                    </pic:blipFill>
-                    <pic:spPr bwMode="auto">
-                      <a:xfrm>
-                        <a:off x={0} y={0} />
-                        <a:ext cx={extent.cx} cy={extent.cy} />
-                      </a:xfrm>
-                      <a:prstGeom prst="rect">
-                        <a:avLst />
-                      </a:prstGeom>
-                      <a:noFill />
-                    </pic:spPr>
-                  </pic:pic>
-                </a:graphicData>
-              </a:graphic>
-            </wp:inline>
+            {item.formatting.float !== undefined ? (
+              anchorDrawing(item.formatting.float, extent, drawingId, docPr, graphic)
+            ) : (
+              <wp:inline xmlns:wp={DRAWINGML_WORDPROCESSING_NS} distT={0} distB={0} distL={0} distR={0}>
+                <wp:extent cx={extent.cx} cy={extent.cy} />
+                <wp:effectExtent l={0} t={0} r={0} b={0} />
+                {docPr}
+                {graphic}
+              </wp:inline>
+            )}
           </w:drawing>
         )
         break

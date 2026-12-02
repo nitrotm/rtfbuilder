@@ -295,6 +295,24 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
       ["a URL longer than 2048 characters", chunk((p) => p.withExternalLink("https://x/" + "a".repeat(2048), "x")), /cannot exceed 2048 characters/],
       ["a picture without width", chunk((p) => p.withPicture({ ...PNG_PICTURE, width: 0 })), /Picture cannot be empty and must have positive width and height/],
       ["a picture without data", chunk((p) => p.withPicture({ ...PNG_PICTURE, data: new Uint8Array() })), /Picture cannot be empty/],
+      ["an unknown float alignment", chunk((p) => p.withPicture(PNG_PICTURE, { float: { align: "top" as never } })), /Picture float align must be/],
+      ["an unknown float wrapping", chunk((p) => p.withPicture(PNG_PICTURE, { float: { wrap: "tight" as never } })), /Picture float wrap must be/],
+      ["a negative float distance", chunk((p) => p.withPicture(PNG_PICTURE, { float: { distance: -1 } })), /float.distance must be finite and positive/],
+      [
+        "a floating picture in a footnote",
+        chunk((p) => p.withChunk((c) => c.text("x").withFootnote((f) => f.withPicture(PNG_PICTURE, { float: { align: "left" } })))),
+        /Floating pictures are not allowed in footnotes and endnotes/,
+      ],
+      [
+        "a floating picture in a comment",
+        chunk((p) =>
+          p.withChunk((c) => {
+            c.text("x")
+            c.comment.withPicture(PNG_PICTURE, { float: { align: "left" } })
+          })
+        ),
+        /Floating pictures are not allowed in comments/,
+      ],
       [
         "an unknown picture format",
         chunk((p) => p.withPicture({ ...PNG_PICTURE, format: "bmp" as never })),

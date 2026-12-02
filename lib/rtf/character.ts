@@ -1,11 +1,12 @@
 import { RichTextDocumentModel, FOOTNOTE_BACKGROUND_COLOR_ALIAS, FOOTNOTE_COLOR_ALIAS, footnoteContent } from "../document"
 import { fieldInstruction, fieldResult, isDanglingField } from "../fields"
-import { RTFCharacterElement, RTFCharacterFlag, RTFCharacterFormatting, RTFFootnoteElement, RTFPictureElement, RTFPictureType } from "../types"
+import { RTFCharacterElement, RTFCharacterFlag, RTFCharacterFormatting, RTFFootnoteElement, RTFPictureElement, RTFPictureFloat, RTFPictureType } from "../types"
 import {
   bookmarkName,
   DEFAULT_DATE_FORMAT,
   DEFAULT_TIME_FORMAT,
   escapeFieldArgument,
+  floatDistance,
   formatFieldDateTime,
   languageLcid,
   pictureLayout,
@@ -302,6 +303,74 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
   return parts.join("")
 }
 
+/** Shape ids of the floating pictures of each document, counted from 1 by renderers */
+const shapeCounters = new WeakMap<RichTextDocumentModel, { count: number }>()
+
+/** Restart the shape ids of the floating pictures of a document (for each rendering) */
+export function resetShapeIds(model: RichTextDocumentModel): void {
+  shapeCounters.set(model, { count: 0 })
+}
+
+/**
+ * Generate a floating picture: a picture shape ({\shp}) with its position from its references (aligned or at an offset), its
+ * distance to the text and how the text wraps around it; readers without shapes show the inline picture of \shprslt
+ */
+function generateFloatingPicture(model: RichTextDocumentModel, geometry: SectionGeometry, element: RTFPictureElement, float: RTFPictureFloat): string {
+  const counter = shapeCounters.get(model) ?? { count: 0 }
+  const id = ++counter.count
+  const { float: _, altText, title, ...pictureFormatting } = element.formatting
+  const picture = generatePicture(model, geometry, { ...element, formatting: pictureFormatting })
+  const fallback = generatePicture(model, geometry, { ...element, formatting: { ...pictureFormatting, altText, title } })
+  const layout = pictureLayout(element.picture, element.formatting)
+  const distance = floatDistance(float)
+  const emu = (twips: number) => Math.round(twips * 635)
+  const property = (name: string, value: string | number) => `{\\sp{\\sn ${name}}{\\sv ${value}}}`
+  const width = Math.round(layout.width)
+  const wrap = float.wrap ?? "square"
+  const horizontal = float.horizontalRelativeTo ?? "column"
+  // an aligned picture is also placed at its aligned position, for readers that ignore the alignment (posh) like LibreOffice
+  const reference = horizontal === "page" ? geometry.pageWidth : geometry.contentWidth
+  const alignedLeft = { left: 0, center: Math.round((reference - width) / 2), right: reference - width }
+  const left = float.align !== undefined ? alignedLeft[float.align] : toTwip(float.x ?? 0)
+  const top = toTwip(float.y ?? 0)
+  const vertical = float.verticalRelativeTo ?? "paragraph"
+  const bxMap = { margin: "\\shpbxmargin", page: "\\shpbxpage", column: "\\shpbxcolumn" }
+  const byMap = { margin: "\\shpbymargin", page: "\\shpbypage", paragraph: "\\shpbypara" }
+  // \shpwrN: 1 top and bottom, 2 around (square), 3 none (in front of or behind the text)
+  const wrapMap = { square: 2, topAndBottom: 1, none: 3, behind: 3 }
+  const poshMap = { left: 1, center: 2, right: 3 }
+  const posrelhMap = { margin: 0, page: 1, column: 2 }
+  const posrelvMap = { margin: 0, page: 1, paragraph: 2 }
+
+  shapeCounters.set(model, counter)
+  return [
+    "{\\shp{\\*\\shpinst",
+    `\\shpleft${left}\\shptop${top}\\shpright${left + width}\\shpbottom${top + Math.round(layout.height)}`,
+    `\\shpfhdr0${bxMap[horizontal]}\\shpbxignore${byMap[vertical]}\\shpbyignore`,
+    // \shpwrk0 (both sides) only applies to the square wrapping, readers take it for that wrapping otherwise
+    `\\shpwr${wrapMap[wrap]}${wrap === "square" ? "\\shpwrk0" : ""}\\shpfblwtxt${wrap === "behind" ? 1 : 0}\\shpz${id}\\shplid${1024 + id}`,
+    property("shapeType", 75),
+    property("fFlipH", 0),
+    property("fFlipV", 0),
+    `{\\sp{\\sn pib}{\\sv ${picture}}}`,
+    property("posh", float.align !== undefined ? poshMap[float.align] : 0),
+    property("posrelh", posrelhMap[horizontal]),
+    property("posv", 0),
+    property("posrelv", posrelvMap[vertical]),
+    property("dxWrapDistLeft", emu(distance.left)),
+    property("dyWrapDistTop", emu(distance.top)),
+    property("dxWrapDistRight", emu(distance.right)),
+    property("dyWrapDistBottom", emu(distance.bottom)),
+    wrap === "behind" ? property("fBehindDocument", 1) : "",
+    altText !== undefined ? property("wzDescription", escapeRTFText(altText)) : "",
+    title !== undefined ? property("wzName", escapeRTFText(title)) : "",
+    property("fLayoutInCell", 1),
+    "}",
+    `{\\shprslt ${fallback}}`,
+    "}",
+  ].join("")
+}
+
 /** Field group with its field code (escaped, so the backslashes of its switches are field code text) and its cached result */
 export function generateField(instruction: string, result: string): string {
   return `{\\field{\\*\\fldinst ${escapeRTFText(instruction)}}{\\fldrslt ${escapeRTFContent(result)}}}`
@@ -352,6 +421,10 @@ export function generatePicture(model: RichTextDocumentModel, geometry: SectionG
   const picture = element.picture
   const formatting = element.formatting
   const parts: string[] = []
+
+  if (formatting.float !== undefined) {
+    return generateFloatingPicture(model, geometry, element, formatting.float)
+  }
 
   // gif and svg pictures have no rtf picture type: their png or jpeg fallback is written, displayed (and cropped) the same
   if (picture.format === "gif" || picture.format === "svg") {

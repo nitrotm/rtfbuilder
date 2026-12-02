@@ -316,6 +316,29 @@ declare global {
       "wp:extent": { cx: number; cy: number }
       "wp:effectExtent": { l: number; t: number; r: number; b: number }
       "wp:docPr": { id: number; name: string; descr: string; title: string }
+      "wp:anchor": {
+        "xmlns:wp"?: string
+        distT?: number
+        distB?: number
+        distL?: number
+        distR?: number
+        simplePos?: boolean
+        relativeHeight: number
+        behindDoc: boolean
+        locked: boolean
+        layoutInCell: boolean
+        allowOverlap: boolean
+        children?: any
+      }
+      "wp:simplePos": { x: number; y: number }
+      "wp:positionH": { relativeFrom: string; children?: any }
+      "wp:positionV": { relativeFrom: string; children?: any }
+      "wp:align": { children?: any }
+      "wp:posOffset": { children?: any }
+      "wp:wrapSquare": { wrapText: string }
+      "wp:wrapTopAndBottom": {}
+      "wp:wrapNone": {}
+      "wp:cNvGraphicFramePr": {}
 
       // "http://purl.oclc.org/ooxml/drawingml/picture"
       "pic:pic": { "xmlns:pic": "http://purl.oclc.org/ooxml/drawingml/picture" | "http://schemas.openxmlformats.org/drawingml/2006/picture"; children?: any }

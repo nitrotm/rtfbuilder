@@ -519,6 +519,50 @@ describe("pictures", () => {
     expect(controlWords(pict).slice(0, 2)).toEqual(["\\pict", "\\picprop"])
   })
 
+  it("writes floating pictures as picture shapes, with their position, wrapping and an inline picture for other readers", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body
+          .withPicture(PNG_PICTURE, { displayWidth: pt(50), altText: "logo", float: { align: "right", wrap: "square", distance: pt(6) } })
+          .withPicture(PNG_PICTURE, { float: { x: pt(10), y: pt(20), horizontalRelativeTo: "page", verticalRelativeTo: "margin", wrap: "behind" } })
+          .closeParagraph()
+      )
+    )
+    const [aligned, offset] = findGroups(rtf, "shp")
+    const properties = (shape: RTFGroup) =>
+      Object.fromEntries(findGroups(onlyGroup(shape, "shpinst"), "sp").map((sp) => [literalText(onlyGroup(sp, "sn")), literalText(onlyGroup(sp, "sv"))]))
+
+    expect(controlWords(onlyGroup(aligned, "shpinst")).slice(1, 14)).toEqual([
+      "\\shpleft8638",
+      "\\shptop0",
+      "\\shpright9638",
+      "\\shpbottom1000",
+      "\\shpfhdr0",
+      "\\shpbxcolumn",
+      "\\shpbxignore",
+      "\\shpbypara",
+      "\\shpbyignore",
+      "\\shpwr2",
+      "\\shpwrk0",
+      "\\shpfblwtxt0",
+      "\\shpz1",
+    ])
+    expect(properties(aligned)).toMatchObject({
+      shapeType: "75",
+      posh: "3",
+      posrelh: "2",
+      posv: "0",
+      posrelv: "2",
+      dxWrapDistLeft: "76200",
+      wzDescription: "logo",
+    })
+    expect(findGroups(onlyGroup(aligned, "shpinst"), "pict")).toHaveLength(1)
+    expect(findGroups(onlyGroup(aligned, "shprslt"), "pict")).toHaveLength(1)
+    expect(controlWords(onlyGroup(offset, "shpinst")).slice(1, 5)).toEqual(["\\shpleft200", "\\shptop400", "\\shpright350", "\\shpbottom550"])
+    expect(controlWords(onlyGroup(offset, "shpinst"))).toEqual(expect.arrayContaining(["\\shpwr3", "\\shpfblwtxt1", "\\shpz2", "\\shplid1026"]))
+    expect(properties(offset)).toMatchObject({ posh: "0", posrelh: "1", posrelv: "0", fBehindDocument: "1" })
+  })
+
   it("embeds metafiles with their size in hundredths of millimeters", () => {
     const emf = { format: "emf" as const, data: new Uint8Array([1, 2]), width: 96, height: 48 }
     const wmf = { ...emf, format: "wmf" as const }

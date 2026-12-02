@@ -167,6 +167,17 @@ builder.withSection((section) => {
       displayHeight: inch(1.5),
     })
 
+  // Floating picture
+  section.body.withHeading("Floating Picture", 1)
+  section.body.withParagraph((p) => {
+    p.withPicture(pictureData, { displayWidth: inch(1), altText: "Sample picture", float: { align: "right", wrap: "square", distance: pt(6) } })
+    p.withText(
+      "This picture floats at the right of the column, and the text of the paragraph wraps around it. ",
+      "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. ",
+      "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."
+    )
+  })
+
   // Vector picture
   section.body.withHeading("Vector Picture", 1)
   section.body
