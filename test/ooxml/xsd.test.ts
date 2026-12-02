@@ -1,0 +1,308 @@
+import { describe, expect, it } from "vitest"
+
+import { RichTextDocumentBuilder, inch, pt } from "../../lib"
+import { JPEG_PICTURE, PNG_PICTURE, doc, section, useFixedTime } from "../helpers/fixtures"
+import { packageProblems, renderDocx } from "../helpers/ooxml"
+import { hasXmllint, xsdProblems } from "../helpers/xsd"
+
+const SIZE = { displayWidth: inch(1), displayHeight: inch(1) }
+
+/** A document exercising most features in two sections */
+function richDocument(): RichTextDocumentBuilder {
+  return doc((b) => {
+    b.info({ title: "Rich" })
+    b.pageSetup({ facingPages: true, footnoteNumbering: "lowerRoman" })
+    b.withColor("blue", { red: 0, green: 0, blue: 255 })
+    b.withFont("sans", { name: "Arial", family: "swiss", pitch: "variable" })
+    b.withStyle("quote", {
+      type: "paragraph",
+      name: "Quote",
+      baseStyleAlias: "default",
+      paragraphFormatting: { leftIndent: inch(1), align: "justify", spaceAfter: pt(6) },
+      characterFormatting: { italic: true, fontAlias: "sans", colorAlias: "blue", fontSize: pt(11) },
+    })
+    b.withStyle("strong", { type: "character", name: "Strong", characterFormatting: { bold: true } })
+    b.withSection((s) => {
+      s.titlePage()
+      s.header.withText("Header ", { special: "pageNumber" }, " / ", { special: "totalPages" }).withPicture(PNG_PICTURE, SIZE).closeParagraph()
+      s.firstHeader.withText("First header").closeParagraph()
+      s.evenHeader.withText("Even header").closeParagraph()
+      s.footer.withText("Footer").withPicture(JPEG_PICTURE, SIZE).closeParagraph()
+      s.firstFooter.withText("First footer").closeParagraph()
+      s.evenFooter.withText("Even footer").closeParagraph()
+      s.body.withTitle("Title", "top")
+      s.body.withHeading("Heading", 1, "h1")
+      s.body
+        .withText(
+          "plain ",
+          { bold: true },
+          "bold ",
+          { italic: true, underline: "double" },
+          "italic ",
+          { strikethrough: true, colorAlias: "blue" },
+          "strike ",
+          { flags: ["superscript"] },
+          "sup",
+          {},
+          " ",
+          { styleAlias: "strong" },
+          "styled",
+          {},
+          " tab",
+          { special: "tab" },
+          "x",
+          { special: "lineBreak" },
+          "nbsp",
+          { special: "nonBreakingSpace" },
+          "-",
+          { special: "nonBreakingHyphen" },
+          "soft",
+          { special: "optionalHyphen" },
+          "end ",
+          { special: "date" }
+        )
+        .closeParagraph()
+      s.body.withParagraph((p) =>
+        p
+          .style("quote")
+          .center()
+          .spaceBefore(pt(6))
+          .lineSpacing(pt(14))
+          .indent(inch(0.25), inch(0.5), inch(0.5))
+          .border("all")
+          .backgroundColor("blue")
+          .flags("keepNext", "contextualSpacing")
+          .withText("quote")
+      )
+      s.body.withText("note").withFootnote("1", "footnote text").withText(" and").withEndnote("i", "endnote text").closeParagraph()
+      s.body.withParagraph((p) =>
+        p.withChunk((c) => {
+          c.text("commented words here")
+          c.comment.author("Ann").withText("comment ").withPicture(PNG_PICTURE, SIZE)
+        })
+      )
+      s.body.withParagraph((p) =>
+        p.withChunk((c) => {
+          c.text("first word")
+          c.comment.highlight("firstWord").withText("second comment")
+        })
+      )
+      s.body.withBookmarkLink("h1", "link to heading").withText(" ").withExternalLink("https://example.com", "web").closeParagraph()
+      s.body.withPicture(PNG_PICTURE, SIZE).withPicture(JPEG_PICTURE, SIZE).closeParagraph()
+      s.body.withList((l) => {
+        l.withItem((i) => {
+          i.withText("one")
+          i.withItem((j) => j.withText("nested"))
+        })
+        l.withItem((i) => i.withText("two"))
+      })
+      s.body.withList((l) => l.simple("decimal").withItem((i) => i.withText("numbered")))
+      s.body.withTable((t) => {
+        t.center()
+          .cellPadding({ left: pt(4), right: pt(4) })
+          .border("all")
+          .cellSpacing(pt(1))
+        t.column(0, inch(1))
+        t.column(1)
+        t.column(2, undefined, 2)
+        t.withHeaderRow((r) => {
+          r.newCell().withText("A")
+          r.newCell().withText("B")
+          r.newCell().withText("C")
+        })
+        t.withRow((r) => {
+          r.height(pt(20)).backgroundColor("blue")
+          r.newCell().hspan("first").vspan("first").withText("merged")
+          r.newCell().hspan("next")
+          r.newCell()
+            .border("all")
+            .padding({ top: pt(2) })
+            .bottom()
+            .withText("c")
+        })
+        t.withRow((r) => {
+          r.newCell().vspan("next")
+          r.newCell().withText("b")
+          r.newCell().withList((l) => l.withItem((i) => i.withText("in cell")))
+        })
+      })
+    })
+    b.withSection((s) => {
+      s.with({ sectionBreak: "oddPage", lineBetweenColumns: true, pageNumberFormat: "upperRoman", pageNumberRestart: true, pageNumberStart: 2 })
+      s.landscape()
+      s.header.withText("Section 2 header").closeParagraph()
+      s.body.withText("one column").closeParagraph()
+    })
+    b.withSection((s) => {
+      s.with({ sectionBreak: "none" }).columns(2).columnSpacing(inch(0.5))
+      s.body.withText("column one").closeParagraph()
+      s.body.columnBreak()
+      s.body.withText("column two").closeParagraph()
+    })
+  })
+}
+
+describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
+  useFixedTime()
+
+  it("validates a document exercising most features", () => {
+    const docx = renderDocx(richDocument())
+
+    expect(packageProblems(docx)).toEqual([])
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
+  it("validates an empty builder", () => {
+    expect(xsdProblems(renderDocx(doc()))).toEqual([])
+  })
+
+  it("validates an empty section", () => {
+    expect(xsdProblems(renderDocx(section(() => {})))).toEqual([])
+  })
+
+  it("validates every paragraph flag but keepLines", () => {
+    const docx = renderDocx(
+      section((s) =>
+        s.body.withParagraph((p) =>
+          p.flags("keepNext", "pageBreakBefore", "noWidowControl", "suppressLineNumbers", "suppressHyphenation", "contextualSpacing").withText("x")
+        )
+      )
+    )
+
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
+  it("validates every character formatting", () => {
+    const docx = renderDocx(
+      doc((b) => {
+        b.withColor("yellow", { red: 255, green: 255, blue: 0 })
+        b.withSection((s) =>
+          s.body
+            .withText(
+              {
+                bold: true,
+                italic: true,
+                flags: ["allCaps", "smallCaps", "noProof", "hidden", "subscript"],
+                strikethrough: "double",
+                characterSpacing: pt(1),
+                kerning: pt(8),
+                fontSize: pt(10),
+                underline: "wave",
+                highlightColorAlias: "yellow",
+                horizontalScaling: 1.5,
+              },
+              "x",
+              { underline: "dotted" },
+              "y",
+              { underline: "dash" },
+              "z"
+            )
+            .closeParagraph()
+        )
+      })
+    )
+
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
+  it("validates every border style", () => {
+    const docx = renderDocx(
+      section((s) => {
+        for (const style of ["single", "double", "dotted", "dashed", "triple", "wave", "none"] as const) {
+          s.body.withParagraph((p) => p.border("all", { style, width: pt(1) }).withText(style))
+        }
+        s.body.withTable((t) => {
+          t.border("all", { style: "double" })
+          t.withRow((r) => r.newCell().border("all", { style: "dotted" }).withText("x"))
+        })
+      })
+    )
+
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
+  it("validates view, typography and footnote settings", () => {
+    const docx = renderDocx(
+      doc((b) =>
+        b
+          .viewSettings({ viewKind: "masterDocument", viewZoomKind: "textWidth", viewScale: 120 })
+          .typography({ autoHyphenation: true, consecutiveHyphens: 2, hyphenationHotZone: pt(18), hyphenateCaps: false })
+          .pageSetup({ facingPages: true, marginMirror: true, footnotePosition: "document", footnoteRestart: "page", endnoteNumbering: "upperRoman" })
+      )
+    )
+
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
+  it("validates list level formats and custom footnote marks", () => {
+    const docx = renderDocx(
+      section((s) => {
+        s.body.withList((l) => l.levels({ format: "none" }, { format: "decimal", justification: "center", startAt: 3 }).withItem((i) => i.withText("x")))
+        s.body.withParagraph((p) =>
+          p.withChunk((c) => {
+            c.text("a")
+            c.withFootnote((f) => f.customMark("*").withText("note"))
+          })
+        )
+      })
+    )
+
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
+  it("validates cropped pictures", () => {
+    const docx = renderDocx(section((s) => s.body.withPicture(PNG_PICTURE, { ...SIZE, cropLeft: 2, cropRight: 1, cropTop: 3, cropBottom: 4 }).closeParagraph()))
+
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
+  describe("known bugs", () => {
+    it.fails("bug: keepLines is written before keepNext", () => {
+      const docx = renderDocx(section((s) => s.body.withParagraph((p) => p.flags("keepNext", "keepLines").withText("x"))))
+
+      expect(xsdProblems(docx)).toEqual([])
+    })
+
+    it.fails("bug: section vertical alignment is written as w:jc instead of w:vAlign", () => {
+      const docx = renderDocx(section((s) => s.middle().body.withText("x").closeParagraph()))
+
+      expect(xsdProblems(docx)).toEqual([])
+    })
+
+    it.fails("bug: page numbering is written after the columns of a section", () => {
+      const docx = renderDocx(section((s) => s.columns(2).with({ pageNumberFormat: "decimal" }).body.withText("x").closeParagraph()))
+
+      expect(xsdProblems(docx)).toEqual([])
+    })
+
+    it.fails("bug: chicago footnote numbering is written as the invalid format 'symbol'", () => {
+      const docx = renderDocx(doc((b) => b.pageSetup({ footnoteNumbering: "chicago" })))
+
+      expect(xsdProblems(docx)).toEqual([])
+    })
+
+    it.fails("bug: section styles are written with the invalid style type 'section'", () => {
+      const docx = renderDocx(doc((b) => b.withStyle("sec", { type: "section", name: "Section" })))
+
+      expect(xsdProblems(docx)).toEqual([])
+    })
+
+    it.fails("bug: the decor, tech and nil font families are written as is", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withFont("decor", { name: "Fancy", family: "decor" })
+          b.withFont("tech", { name: "Symbols", family: "tech" })
+          b.withFont("nil", { name: "Unknown", family: "nil" })
+        })
+      )
+
+      expect(xsdProblems(docx)).toEqual([])
+    })
+
+    it.fails("bug: the font alternate name is written after the family", () => {
+      const docx = renderDocx(doc((b) => b.withFont("sans", { name: "Arial", family: "swiss", falt: "Helvetica" })))
+
+      expect(xsdProblems(docx)).toEqual([])
+    })
+  })
+})

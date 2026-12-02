@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "..",
+    "incremental": false,
+    "paths": {
+      "rtfbuilder-jsx-runtime/jsx-runtime": ["../jsx-runtime/jsx-runtime.ts"]
+    }
+  },
+  "include": ["../lib/**/*", "../types/**/*", "./**/*"],
+  "exclude": []
+}

@@ -5,6 +5,7 @@
 .yarn/
 
 demo/outputs/
+coverage/
 dist/
 node_modules/
 tmp/

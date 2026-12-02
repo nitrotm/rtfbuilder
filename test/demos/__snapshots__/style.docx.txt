@@ -1,0 +1,515 @@
+=== [Content_Types].xml ===
+Default jpeg = image/jpeg
+Default jpg = image/jpeg
+Default png = image/png
+Default rels = application/vnd.openxmlformats-package.relationships+xml
+Default xml = application/xml
+Override /_rels/.rels = application/vnd.openxmlformats-package.relationships+xml
+Override /docProps/app.xml = application/vnd.openxmlformats-officedocument.extended-properties+xml
+Override /docProps/core.xml = application/vnd.openxmlformats-package.core-properties+xml
+Override /docProps/custom.xml = application/vnd.openxmlformats-officedocument.custom-properties+xml
+Override /word/_rels/document.xml.rels = application/vnd.openxmlformats-package.relationships+xml
+Override /word/document.xml = application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml
+Override /word/fontTable.xml = application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml
+Override /word/settings.xml = application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml
+Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml
+
+=== _rels/.rels ===
+<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officedocument/2006/relationships/metadata/core-properties" Target="docProps/core.xml" />
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml" />
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties" Target="docProps/custom.xml" />
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml" />
+</Relationships>
+
+=== docProps/app.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">
+  <Template>
+  </Template>
+  <TotalTime>0</TotalTime>
+  <Application>rftbuilder/1.0</Application>
+  <AppVersion>1.0000</AppVersion>
+  <Pages>1</Pages>
+  <Words>0</Words>
+  <Characters>0</Characters>
+  <CharactersWithSpaces>0</CharactersWithSpaces>
+  <Paragraphs>0</Paragraphs>
+</Properties>
+
+=== docProps/core.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <dc:creator />
+  <dc:description />
+  <dc:language>en-US</dc:language>
+  <dc:subject />
+  <dc:title />
+  <cp:lastModifiedBy />
+  <cp:revision>0</cp:revision>
+  <cp:keywords />
+  <dcterms:created xsi:type="dcterms:W3CDTF">2024-01-15T10:30:00.000Z</dcterms:created>
+  <dcterms:modified xsi:type="dcterms:W3CDTF">2024-01-15T10:30:00.000Z</dcterms:modified>
+</cp:coreProperties>
+
+=== docProps/custom.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">
+</Properties>
+
+=== word/_rels/document.xml.rels ===
+<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml" />
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml" />
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml" />
+</Relationships>
+
+=== word/document.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="heading1" />
+        <w:pBdr>
+          <w:bottom w:val="single" w:sz="8" w:space="1" w:color="00008b" />
+        </w:pBdr>
+        <w:spacing w:before="240" w:after="120" />
+        <w:jc w:val="center" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rStyle w:val="heading1" />
+          <w:rFonts w:ascii="Arial" w:hAnsi="Arial" />
+          <w:b />
+          <w:color w:val="00008b" />
+          <w:sz w:val="36" />
+          <w:szCs w:val="36" />
+        </w:rPr>
+        <w:t>RTF Styles Demonstration</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>This document demonstrates various RTF styles including paragraph styles, character styles, and formatting options.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="heading2" />
+        <w:spacing w:before="240" w:after="60" />
+        <w:ind w:start="0" w:firstLine="0" />
+        <w:jc w:val="start" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rStyle w:val="heading2" />
+          <w:rFonts w:ascii="Arial" w:hAnsi="Arial" />
+          <w:b />
+          <w:color w:val="404040" />
+          <w:sz w:val="28" />
+          <w:szCs w:val="28" />
+        </w:rPr>
+        <w:t>Character Styles</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">Regular text can be enhanced with </w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rStyle w:val="emphasis" />
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:color w:val="800080" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+          <w:u w:val="single" />
+        </w:rPr>
+        <w:t>emphasized text</w:t>
+        <w:t xml:space="preserve"> and </w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rStyle w:val="code" />
+          <w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" />
+          <w:color w:val="008000" />
+          <w:sz w:val="20" />
+          <w:szCs w:val="20" />
+        </w:rPr>
+        <w:t>inline code</w:t>
+        <w:t xml:space="preserve"> for better readability.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="heading2" />
+        <w:spacing w:before="240" w:after="60" />
+        <w:ind w:start="0" w:firstLine="0" />
+        <w:jc w:val="start" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rStyle w:val="heading2" />
+          <w:rFonts w:ascii="Arial" w:hAnsi="Arial" />
+          <w:b />
+          <w:color w:val="404040" />
+          <w:sz w:val="28" />
+          <w:szCs w:val="28" />
+        </w:rPr>
+        <w:t>Code Blocks</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Code blocks are useful for displaying programming examples:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="codeBlock" />
+        <w:pBdr>
+          <w:left w:val="single" w:sz="16" w:space="3" w:color="c0c0c0" />
+        </w:pBdr>
+        <w:shd w:val="clear" w:fill="c0c0c0" />
+        <w:spacing w:before="120" w:after="120" />
+        <w:ind w:start="720" />
+        <w:jc w:val="start" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rStyle w:val="codeBlock" />
+          <w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" />
+          <w:color w:val="008000" />
+          <w:sz w:val="20" />
+          <w:szCs w:val="20" />
+        </w:rPr>
+        <w:t>function generateRTF(document) {\line  return document.build();\line}</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="heading2" />
+        <w:spacing w:before="240" w:after="60" />
+        <w:ind w:start="0" w:firstLine="0" />
+        <w:jc w:val="start" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rStyle w:val="heading2" />
+          <w:rFonts w:ascii="Arial" w:hAnsi="Arial" />
+          <w:b />
+          <w:color w:val="404040" />
+          <w:sz w:val="28" />
+          <w:szCs w:val="28" />
+        </w:rPr>
+        <w:t>Block Quotes</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Quotes can be styled with special formatting:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="quote" />
+        <w:pBdr>
+          <w:left w:val="single" w:sz="24" w:space="6" w:color="ffa500" />
+        </w:pBdr>
+        <w:spacing w:before="120" w:after="120" />
+        <w:ind w:start="1080" w:end="360" />
+        <w:jc w:val="both" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rStyle w:val="quote" />
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:color w:val="404040" />
+          <w:sz w:val="22" />
+          <w:szCs w:val="22" />
+        </w:rPr>
+        <w:t>The best way to predict the future is to create it. This quote demonstrates how paragraph styles can transform the appearance of text with borders, shading, indentation, and typography changes.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="heading2" />
+        <w:spacing w:before="240" w:after="60" />
+        <w:ind w:start="0" w:firstLine="0" />
+        <w:jc w:val="start" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rStyle w:val="heading2" />
+          <w:rFonts w:ascii="Arial" w:hAnsi="Arial" />
+          <w:b />
+          <w:color w:val="404040" />
+          <w:sz w:val="28" />
+          <w:szCs w:val="28" />
+        </w:rPr>
+        <w:t>Mixed Formatting</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">Styles can be combined with manual formatting. For example, </w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rStyle w:val="emphasis" />
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:i />
+          <w:color w:val="800080" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+          <w:u w:val="single" />
+        </w:rPr>
+        <w:t>bold emphasized text</w:t>
+        <w:t xml:space="preserve"> or </w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rStyle w:val="code" />
+          <w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" />
+          <w:color w:val="ff0000" />
+          <w:sz w:val="20" />
+          <w:szCs w:val="20" />
+        </w:rPr>
+        <w:t>red code text</w:t>
+        <w:t>.</w:t>
+      </w:r>
+    </w:p>
+    <w:sectPr>
+      <w:pgSz w:w="11906" w:h="16838" w:orient="portrait" />
+      <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:gutter="0" w:header="708" w:footer="708" />
+    </w:sectPr>
+  </w:body>
+</w:document>
+
+=== word/fontTable.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:fonts xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:font w:name="Times New Roman">
+    <w:family w:val="roman" />
+    <w:pitch w:val="variable" />
+  </w:font>
+  <w:font w:name="Arial">
+    <w:family w:val="swiss" />
+    <w:pitch w:val="variable" />
+  </w:font>
+  <w:font w:name="Times New Roman">
+    <w:family w:val="roman" />
+    <w:pitch w:val="variable" />
+  </w:font>
+  <w:font w:name="Courier New">
+    <w:family w:val="modern" />
+    <w:pitch w:val="fixed" />
+  </w:font>
+</w:fonts>
+
+=== word/settings.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:view w:val="print" />
+  <w:zoom w:percent="100%" />
+  <w:defaultTabStop w:val="720" />
+  <w:footnotePr>
+    <w:pos w:val="pageBottom" />
+    <w:numFmt w:val="decimal" />
+    <w:numStart w:val="1" />
+    <w:numRestart w:val="continuous" />
+  </w:footnotePr>
+  <w:endnotePr>
+    <w:pos w:val="docEnd" />
+    <w:numFmt w:val="decimal" />
+    <w:numStart w:val="1" />
+    <w:numRestart w:val="continuous" />
+  </w:endnotePr>
+  <w:compat>
+    <w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="12" />
+  </w:compat>
+</w:settings>
+
+=== word/styles.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults>
+    <w:rPrDefault>
+      <w:rPr>
+        <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+        <w:kern w:val="2" />
+        <w:sz w:val="24" />
+        <w:szCs w:val="24" />
+        <w:lang w:val="en-US" />
+      </w:rPr>
+    </w:rPrDefault>
+    <w:pPrDefault>
+      <w:pPr>
+        <w:suppressAutoHyphens />
+      </w:pPr>
+    </w:pPrDefault>
+  </w:docDefaults>
+  <w:style w:type="paragraph" w:styleId="default">
+    <w:name w:val="RTF" />
+    <w:next w:val="default" />
+    <w:qFormat />
+    <w:rPr>
+      <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+      <w:sz w:val="24" />
+      <w:szCs w:val="24" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="normal">
+    <w:name w:val="RTF - Default" />
+    <w:basedOn w:val="default" />
+    <w:next w:val="normal" />
+    <w:qFormat />
+    <w:pPr>
+      <w:spacing w:before="100" w:after="100" />
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:ascii="Arial" w:hAnsi="Arial" />
+      <w:sz w:val="24" />
+      <w:szCs w:val="24" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="heading1">
+    <w:name w:val="RTF - Heading 1" />
+    <w:basedOn w:val="normal" />
+    <w:next w:val="normal" />
+    <w:qFormat />
+    <w:pPr>
+      <w:spacing w:before="240" w:after="120" />
+      <w:jc w:val="center" />
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:ascii="Arial" w:hAnsi="Arial" />
+      <w:sz w:val="36" />
+      <w:szCs w:val="36" />
+      <w:b />
+      <w:color w:val="00008b" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="heading2">
+    <w:name w:val="RTF - Heading 2" />
+    <w:basedOn w:val="normal" />
+    <w:next w:val="normal" />
+    <w:qFormat />
+    <w:pPr>
+      <w:spacing w:before="240" w:after="60" />
+      <w:ind w:start="0" w:firstLine="0" />
+      <w:jc w:val="start" />
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:ascii="Arial" w:hAnsi="Arial" />
+      <w:sz w:val="28" />
+      <w:szCs w:val="28" />
+      <w:b />
+      <w:color w:val="404040" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="codeBlock">
+    <w:name w:val="RTF - Code Block" />
+    <w:basedOn w:val="normal" />
+    <w:next w:val="normal" />
+    <w:qFormat />
+    <w:pPr>
+      <w:spacing w:before="120" w:after="120" />
+      <w:ind w:start="720" w:firstLine="0" />
+      <w:jc w:val="start" />
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" />
+      <w:sz w:val="20" />
+      <w:szCs w:val="20" />
+      <w:color w:val="008000" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="quote">
+    <w:name w:val="RTF - Quote" />
+    <w:basedOn w:val="normal" />
+    <w:next w:val="normal" />
+    <w:qFormat />
+    <w:pPr>
+      <w:spacing w:before="120" w:after="120" />
+      <w:ind w:start="1080" w:firstLine="0" w:end="360" />
+      <w:jc w:val="both" />
+    </w:pPr>
+    <w:rPr>
+      <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+      <w:sz w:val="22" />
+      <w:szCs w:val="22" />
+      <w:i />
+      <w:color w:val="404040" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="emphasis">
+    <w:name w:val="RTF - Emphasis" />
+    <w:basedOn w:val="default" />
+    <w:next w:val="emphasis" />
+    <w:qFormat />
+    <w:rPr>
+      <w:i />
+      <w:u w:val="single" />
+      <w:color w:val="800080" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="character" w:styleId="code">
+    <w:name w:val="RTF - Code" />
+    <w:basedOn w:val="default" />
+    <w:next w:val="code" />
+    <w:qFormat />
+    <w:rPr>
+      <w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" />
+      <w:sz w:val="20" />
+      <w:szCs w:val="20" />
+      <w:color w:val="008000" />
+    </w:rPr>
+  </w:style>
+</w:styles>

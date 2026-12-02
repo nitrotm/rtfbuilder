@@ -1,0 +1,746 @@
+import { describe, expect, it } from "vitest"
+
+import { inch, pt } from "../../lib"
+import { FIXED_DATE, JPEG_PICTURE, PNG_PICTURE, doc, section, useFixedTime } from "../helpers/fixtures"
+import { Docx, attr, childNames, children, el, els, packageProblems, paragraphText, renderDocx } from "../helpers/ooxml"
+
+/** Content width of the default A4 page with 20mm margins, in twips */
+const CONTENT_WIDTH = 11906 - 2 * 1134
+
+/** Text of each cell of each row of the first table */
+function cellTexts(docx: Docx): string[][] {
+  const table = el(docx.xml("word/document.xml"), "w:tbl")
+
+  return children(table, "w:tr").map((tr) => children(tr, "w:tc").map((tc) => paragraphText(tc)))
+}
+
+/** Cells of the first row of the first table */
+function firstRowCells(docx: Docx): Element[] {
+  return children(children(el(docx.xml("word/document.xml"), "w:tbl"), "w:tr")[0], "w:tc")
+}
+
+/** The paragraph containing the footnote/endnote with the given id in footnotes.xml/endnotes.xml */
+function note(docx: Docx, kind: "footnote" | "endnote", id: string): Element {
+  const found = els(docx.xml(`word/${kind}s.xml`), `w:${kind}`).find((n) => attr(n, "w:id") === id)
+
+  if (found === undefined) {
+    throw new Error(`No ${kind} with id ${id}`)
+  }
+  return found
+}
+
+describe("ooxml elements", () => {
+  useFixedTime()
+
+  describe("tables", () => {
+    it("writes rows and cells with an even column grid", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withTable((t) => {
+            t.withRow((r) => {
+              r.newCell().withText("a1")
+              r.newCell().withText("b1")
+            })
+            t.withRow((r) => {
+              r.newCell().withText("a2")
+              r.newCell().withText("b2")
+            })
+          })
+        )
+      )
+      const table = el(docx.xml("word/document.xml"), "w:tbl")
+
+      expect(cellTexts(docx)).toEqual([
+        ["a1", "b1"],
+        ["a2", "b2"],
+      ])
+      expect(els(table, "w:gridCol").map((col) => attr(col, "w:w"))).toEqual([`${CONTENT_WIDTH / 2}`, `${CONTENT_WIDTH / 2}`])
+      expect(attr(el(table, "w:tblW"), "w:w")).toBe(`${CONTENT_WIDTH}`)
+      expect(attr(el(table, "w:tblLayout"), "w:type")).toBe("fixed")
+      expect(packageProblems(docx)).toEqual([])
+    })
+
+    it("distributes the remaining width between flexible columns by weight", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withTable((t) => {
+            t.column(0, inch(1))
+            t.column(1, undefined, 1)
+            t.column(2, undefined, 3)
+            t.withRow((r) => {
+              r.newCell().withText("fixed")
+              r.newCell().withText("one")
+              r.newCell().withText("three")
+            })
+          })
+        )
+      )
+      const remaining = CONTENT_WIDTH - 1440
+
+      expect(els(docx.xml("word/document.xml"), "w:gridCol").map((col) => Number(attr(col, "w:w")))).toEqual([
+        1440,
+        Math.floor(remaining / 4),
+        Math.floor((remaining * 3) / 4),
+      ])
+    })
+
+    it("uses an explicit table width", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withTable((t) => {
+            t.width(inch(4))
+            t.withRow((r) => {
+              r.newCell().withText("a")
+              r.newCell().withText("b")
+            })
+          })
+        )
+      )
+      const table = el(docx.xml("word/document.xml"), "w:tbl")
+
+      expect(attr(el(table, "w:tblW"), "w:w")).toBe("5760")
+      expect(els(table, "w:gridCol").map((col) => attr(col, "w:w"))).toEqual(["2880", "2880"])
+    })
+
+    it("writes table properties", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withColor("blue", { red: 0, green: 0, blue: 255 })
+          b.withSection((s) =>
+            s.body.withTable((t) => {
+              t.center()
+                .cellSpacing(pt(2))
+                .leftIndent(pt(10))
+                .cellPadding({ top: pt(1), left: pt(2), bottom: pt(3), right: pt(4) })
+                .border("all", { width: pt(1), colorAlias: "blue" })
+              t.withRow((r) => r.newCell().withText("x"))
+            })
+          )
+        })
+      )
+      const tblPr = el(docx.xml("word/document.xml"), "w:tblPr")
+      const margins = el(tblPr, "w:tblCellMar")
+
+      expect(attr(el(tblPr, "w:jc"), "w:val")).toBe("center")
+      expect(attr(el(tblPr, "w:tblCellSpacing"), "w:w")).toBe("40")
+      expect(attr(el(tblPr, "w:tblInd"), "w:w")).toBe("240")
+      expect(childNames(el(tblPr, "w:tblBorders"))).toEqual(["top", "start", "bottom", "end", "insideH", "insideV"])
+      expect(attr(el(el(tblPr, "w:tblBorders"), "w:top"), "w:color")).toBe("0000ff")
+      expect(childNames(margins).map((name) => attr(el(margins, `w:${name}`), "w:w"))).toEqual(["20", "40", "60", "80"])
+    })
+
+    it("writes row properties", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withTable((t) => {
+            t.withHeaderRow((r) => r.newCell().withText("header"))
+            t.withRow((r) => r.height(pt(20)).newCell().withText("at least"))
+            t.withRow((r) => r.height(pt(-20)).newCell().withText("exact"))
+          })
+        )
+      )
+      const rows = children(el(docx.xml("word/document.xml"), "w:tbl"), "w:tr")
+      const height = (row: Element) => el(row, "w:trHeight")
+
+      expect(childNames(el(rows[0], "w:trPr"))).toEqual(["tblHeader"])
+      expect([attr(height(rows[1]), "w:val"), attr(height(rows[1]), "w:hRule")]).toEqual(["400", "atLeast"])
+      expect([attr(height(rows[2]), "w:val"), attr(height(rows[2]), "w:hRule")]).toEqual(["400", "exact"])
+    })
+
+    it("merges cells horizontally with gridSpan", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withTable((t) => {
+            t.withRow((r) => {
+              r.newCell().hspan("first").withText("merged")
+              r.newCell().hspan("next")
+              r.newCell().withText("single")
+            })
+            t.withRow((r) => {
+              r.newCell().withText("a")
+              r.newCell().withText("b")
+              r.newCell().withText("c")
+            })
+          })
+        )
+      )
+      const cells = firstRowCells(docx)
+
+      expect(cellTexts(docx)).toEqual([
+        ["merged", "single"],
+        ["a", "b", "c"],
+      ])
+      expect(attr(el(cells[0], "w:gridSpan"), "w:val")).toBe("2")
+      expect(els(cells[1], "w:gridSpan")).toHaveLength(0)
+    })
+
+    it("merges cells vertically with vMerge", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withTable((t) => {
+            t.withRow((r) => {
+              r.newCell().vspan("first").withText("merged")
+              r.newCell().withText("b1")
+            })
+            t.withRow((r) => {
+              r.newCell().vspan("next")
+              r.newCell().withText("b2")
+            })
+          })
+        )
+      )
+      const rows = children(el(docx.xml("word/document.xml"), "w:tbl"), "w:tr")
+
+      expect(attr(el(children(rows[0], "w:tc")[0], "w:vMerge"), "w:val")).toBe("restart")
+      expect(attr(el(children(rows[1], "w:tc")[0], "w:vMerge"), "w:val")).toBe("continue")
+      expect(els(children(rows[0], "w:tc")[1], "w:vMerge")).toHaveLength(0)
+    })
+
+    it("writes cell properties", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withColor("blue", { red: 0, green: 0, blue: 255 })
+          b.withColor("green", { red: 0, green: 255, blue: 0 })
+          b.withSection((s) =>
+            s.body.withTable((t) => {
+              t.withRow((r) => {
+                r.backgroundColor("green")
+                r.newCell()
+                  .border("all")
+                  .backgroundColor("blue")
+                  .padding({ top: pt(1), left: pt(2) })
+                  .middle()
+                  .withText("styled")
+                r.newCell().withText("row background")
+              })
+            })
+          )
+        })
+      )
+      const [styled, plain] = firstRowCells(docx)
+      const tcPr = el(styled, "w:tcPr")
+
+      expect(childNames(tcPr)).toEqual(["tcBorders", "shd", "tcMar", "vAlign"])
+      expect(childNames(el(tcPr, "w:tcBorders"))).toEqual(["top", "start", "bottom", "end"])
+      expect(attr(el(tcPr, "w:shd"), "w:fill")).toBe("0000ff")
+      expect(childNames(el(tcPr, "w:tcMar"))).toEqual(["top", "start"])
+      expect(attr(el(tcPr, "w:vAlign"), "w:val")).toBe("center")
+      expect(attr(el(plain, "w:shd"), "w:fill")).toBe("00ff00")
+    })
+
+    it("applies table borders to the outer cells", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withTable((t) => {
+            t.border("top").border("bottom")
+            t.withRow((r) => {
+              r.newCell().withText("a1")
+              r.newCell().withText("b1")
+            })
+            t.withRow((r) => {
+              r.newCell().withText("a2")
+              r.newCell().withText("b2")
+            })
+          })
+        )
+      )
+      const rows = children(el(docx.xml("word/document.xml"), "w:tbl"), "w:tr")
+      const borders = (row: number, cell: number) => {
+        const tcBorders = els(children(rows[row], "w:tc")[cell], "w:tcBorders")[0]
+
+        return tcBorders ? childNames(tcBorders) : []
+      }
+
+      expect([borders(0, 0), borders(0, 1)]).toEqual([["top"], ["top"]])
+      expect([borders(1, 0), borders(1, 1)]).toEqual([["bottom"], ["bottom"]])
+    })
+
+    it("pads short rows with empty cells", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withTable((t) => {
+            t.withRow((r) => {
+              r.newCell().withText("a")
+              r.newCell().withText("b")
+            })
+            t.withRow((r) => r.newCell().withText("only"))
+          })
+        )
+      )
+
+      expect(cellTexts(docx)).toEqual([
+        ["a", "b"],
+        ["only", ""],
+      ])
+      for (const tc of els(docx.xml("word/document.xml"), "w:tc")) {
+        expect(children(tc, "w:p").length, "every cell needs a paragraph").toBeGreaterThan(0)
+      }
+    })
+
+    it("writes lists inside cells", () => {
+      const docx = renderDocx(
+        section((s) => s.body.withTable((t) => t.withRow((r) => r.withCell((c) => c.withList((l) => l.withItem((i) => i.withText("in cell")))))))
+      )
+      const p = els(el(docx.xml("word/document.xml"), "w:tc"), "w:p")[0]
+
+      expect(paragraphText(p)).toBe("in cell")
+      expect(els(p, "w:numPr")).toHaveLength(1)
+    })
+  })
+
+  describe("pictures", () => {
+    it("writes an inline drawing sized in EMU", () => {
+      const docx = renderDocx(section((s) => s.body.withPicture(PNG_PICTURE, { displayWidth: inch(1), displayHeight: pt(36) }).closeParagraph()))
+      const document = docx.xml("word/document.xml")
+      const extent = el(document, "wp:extent")
+      const ext = el(document, "a:ext")
+
+      expect(els(el(document, "w:r"), "w:drawing")).toHaveLength(1)
+      expect([extent.getAttribute("cx"), extent.getAttribute("cy")]).toEqual(["914400", "457200"])
+      expect([ext.getAttribute("cx"), ext.getAttribute("cy")]).toEqual(["914400", "457200"])
+    })
+
+    it("embeds the picture through an image relationship", () => {
+      const docx = renderDocx(section((s) => s.body.withPicture(JPEG_PICTURE, { displayWidth: inch(1), displayHeight: inch(1) }).closeParagraph()))
+      const blip = el(docx.xml("word/document.xml"), "a:blip")
+      const rel = docx.relationships("word/document.xml").get(attr(blip, "r:embed")!)
+
+      expect(rel?.type).toBe("http://schemas.openxmlformats.org/officeDocument/2006/relationships/image")
+      expect(docx.files[`word/${rel!.target}`]).toEqual(JPEG_PICTURE.data)
+    })
+
+    it("writes no crop by default", () => {
+      const docx = renderDocx(section((s) => s.body.withPicture(PNG_PICTURE, { displayWidth: inch(1), displayHeight: inch(1) }).closeParagraph()))
+      const srcRect = el(docx.xml("word/document.xml"), "a:srcRect")
+
+      expect(["l", "r", "t", "b"].map((side) => srcRect.getAttribute(side))).toEqual(["0%", "0%", "0%", "0%"])
+    })
+  })
+
+  describe("footnotes and endnotes", () => {
+    it("writes separators and numbers footnotes from 2", () => {
+      const docx = renderDocx(
+        section((s) => s.body.withText("a").withFootnote("1", "first note").withText(" b").withFootnote("2", "second note").closeParagraph())
+      )
+      const references = els(docx.xml("word/document.xml"), "w:footnoteReference")
+      const notes = els(docx.xml("word/footnotes.xml"), "w:footnote")
+
+      expect(references.map((ref) => attr(ref, "w:id"))).toEqual(["2", "3"])
+      expect(notes.map((n) => [attr(n, "w:id"), attr(n, "w:type")])).toEqual([
+        ["0", "separator"],
+        ["1", "continuationSeparator"],
+        ["2", null],
+        ["3", null],
+      ])
+      expect(paragraphText(note(docx, "footnote", "2"))).toBe("first note")
+      expect(paragraphText(note(docx, "footnote", "3"))).toBe("second note")
+    })
+
+    it("writes the reference mark as superscript and the note mark in the note", () => {
+      const docx = renderDocx(section((s) => s.body.withText("a").withFootnote("1", "note").closeParagraph()))
+      const reference = el(docx.xml("word/document.xml"), "w:footnoteReference")
+      const runProperties = el(reference.parentNode as Element, "w:rPr")
+      const body = el(note(docx, "footnote", "2"), "w:p")
+
+      expect(attr(el(runProperties, "w:vertAlign"), "w:val")).toBe("superscript")
+      expect(attr(reference, "w:customMarkFollows")).toBe("false")
+      expect(els(body, "w:footnoteRef")).toHaveLength(1)
+      expect(els(body, "w:tab")).toHaveLength(1)
+    })
+
+    it("writes endnotes separately from footnotes", () => {
+      const docx = renderDocx(section((s) => s.body.withText("a").withFootnote("1", "foot").withEndnote("i", "end").closeParagraph()))
+
+      expect(els(docx.xml("word/document.xml"), "w:endnoteReference").map((ref) => attr(ref, "w:id"))).toEqual(["2"])
+      expect(els(docx.xml("word/document.xml"), "w:footnoteReference").map((ref) => attr(ref, "w:id"))).toEqual(["2"])
+      expect(paragraphText(note(docx, "endnote", "2"))).toBe("end")
+      expect(paragraphText(note(docx, "footnote", "2"))).toBe("foot")
+      expect(els(docx.xml("word/endnotes.xml"), "w:endnote").map((n) => attr(n, "w:type"))).toEqual(["separator", "continuationSeparator", null])
+    })
+
+    it("writes custom marks after the reference", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withParagraph((p) =>
+            p.withChunk((c) => {
+              c.text("a")
+              c.withFootnote((f) => f.customMark("*").withText("starred"))
+            })
+          )
+        )
+      )
+      const reference = el(docx.xml("word/document.xml"), "w:footnoteReference")
+
+      expect(attr(reference, "w:customMarkFollows")).toBe("true")
+      expect(paragraphText(reference.parentNode as Element)).toBe("*")
+    })
+  })
+
+  describe("comments", () => {
+    it("writes the comment with its author, initials and date", () => {
+      const date = new Date("2023-03-04T05:06:07Z")
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withParagraph((p) => {
+            p.withText("before ")
+            p.withChunk((c) => {
+              c.text("commented")
+              c.comment.author("Ann Lee").timestamp(date).withText("remark")
+            })
+          })
+        )
+      )
+      const comment = el(docx.xml("word/comments.xml"), "w:comment")
+
+      expect([attr(comment, "w:id"), attr(comment, "w:author"), attr(comment, "w:initials"), attr(comment, "w:date")]).toEqual([
+        "1",
+        "Ann Lee",
+        "AL",
+        date.toISOString(),
+      ])
+      expect(paragraphText(comment)).toBe("remark")
+    })
+
+    it("defaults the comment author and date to the document", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withParagraph((p) =>
+            p.withChunk((c) => {
+              c.text("commented")
+              c.comment.withText("remark")
+            })
+          )
+        )
+      )
+      const comment = el(docx.xml("word/comments.xml"), "w:comment")
+
+      expect([attr(comment, "w:author"), attr(comment, "w:initials"), attr(comment, "w:date")]).toEqual(["Unknown", "U", FIXED_DATE.toISOString()])
+    })
+
+    it("marks the commented range in the document", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withParagraph((p) => {
+            p.withText("before ")
+            p.withChunk((c) => {
+              c.text("commented text")
+              c.comment.withText("remark")
+            })
+          })
+        )
+      )
+      const p = el(docx.xml("word/document.xml"), "w:p")
+      const names = childNames(p).filter((name) => name !== "pPr")
+
+      expect(names).toEqual(["r", "commentRangeStart", "r", "commentRangeEnd", "r"])
+      expect(paragraphText(children(p, "w:r")[1])).toBe("commented text")
+      expect(attr(el(p, "w:commentReference"), "w:id")).toBe(attr(el(p, "w:commentRangeStart"), "w:id"))
+      expect(attr(el(p, "w:commentRangeEnd"), "w:id")).toBe(attr(el(p, "w:commentRangeStart"), "w:id"))
+    })
+
+    it("highlights only the first word when requested", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withParagraph((p) =>
+            p.withChunk((c) => {
+              c.text("first rest of text")
+              c.comment.highlight("firstWord").withText("remark")
+            })
+          )
+        )
+      )
+      const p = el(docx.xml("word/document.xml"), "w:p")
+      const nodes = Array.from(p.childNodes).filter((n): n is Element => n.nodeType === 1 && (n as Element).localName !== "pPr")
+      const start = nodes.findIndex((n) => n.localName === "commentRangeStart")
+      const end = nodes.findIndex((n) => n.localName === "commentRangeEnd")
+
+      expect(nodes.slice(start + 1, end).map((n) => paragraphText(n))).toEqual(["first"])
+      expect(paragraphText(p)).toBe("first rest of text")
+    })
+
+    it("numbers multiple comments", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withParagraph((p) => {
+            p.withChunk((c) => {
+              c.text("one")
+              c.comment.withText("first")
+            })
+            p.withChunk((c) => {
+              c.text("two")
+              c.comment.withText("second")
+            })
+          })
+        )
+      )
+
+      expect(els(docx.xml("word/comments.xml"), "w:comment").map((c) => [attr(c, "w:id"), paragraphText(c)])).toEqual([
+        ["1", "first"],
+        ["2", "second"],
+      ])
+      expect(els(docx.xml("word/document.xml"), "w:commentReference").map((ref) => attr(ref, "w:id"))).toEqual(["1", "2"])
+    })
+  })
+
+  describe("links and bookmarks", () => {
+    it("writes bookmarks and internal links", () => {
+      const docx = renderDocx(
+        section((s) => {
+          s.body.withHeading("Target", 1, "target")
+          s.body.withBookmarkLink("target", "go to target").closeParagraph()
+        })
+      )
+      const document = docx.xml("word/document.xml")
+      const start = el(document, "w:bookmarkStart")
+      const hyperlink = el(document, "w:hyperlink")
+
+      expect(attr(start, "w:name")).toBe("target")
+      expect(attr(el(document, "w:bookmarkEnd"), "w:id")).toBe(attr(start, "w:id"))
+      expect(paragraphText(start.parentNode as Element)).toBe("Target")
+      expect(attr(hyperlink, "w:anchor")).toBe("target")
+      expect(paragraphText(hyperlink)).toBe("go to target")
+    })
+
+    it("uses the bookmark name in anchors", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withBookmark("alias", "Visible_Name")
+          b.withSection((s) => {
+            s.body.withParagraph((p) => p.withChunk((c) => c.text("target").bookmark("other")))
+            s.body.withBookmarkLink("alias", "link").closeParagraph()
+          })
+        })
+      )
+
+      expect(attr(el(docx.xml("word/document.xml"), "w:hyperlink"), "w:anchor")).toBe("Visible_Name")
+    })
+
+    it("writes external and email links", () => {
+      const docx = renderDocx(
+        section((s) => {
+          s.body.withExternalLink("https://example.com/path", "web").closeParagraph()
+          s.body.withParagraph((p) => p.withChunk((c) => c.emailLink("a@b.c", "Hi there", "a&b").text("mail")))
+        })
+      )
+      const rels = docx.relationships("word/document.xml")
+      const targets = els(docx.xml("word/document.xml"), "w:hyperlink").map((h) => [paragraphText(h), rels.get(attr(h, "r:id")!)?.target])
+
+      expect(targets).toEqual([
+        ["web", "https://example.com/path"],
+        ["mail", "mailto:a@b.c?subject=Hi%20there&body=a%26b"],
+      ])
+    })
+  })
+
+  describe("numbering.xml", () => {
+    it("writes one abstract numbering and one instance per list", () => {
+      const docx = renderDocx(
+        section((s) => {
+          s.body.withList((l) => l.withItem((i) => i.withText("bullet")))
+          s.body.withList((l) => l.simple("decimal", 3).withItem((i) => i.withText("number")))
+        })
+      )
+      const numbering = docx.xml("word/numbering.xml")
+      const abstracts = els(numbering, "w:abstractNum")
+      const nums = els(numbering, "w:num")
+      const numIds = ["bullet", "number"].map((text) => {
+        const p = els(docx.xml("word/document.xml"), "w:p").find((p) => paragraphText(p) === text)!
+
+        return attr(el(p, "w:numId"), "w:val")
+      })
+
+      expect(abstracts.map((a) => children(a, "w:lvl").length)).toEqual([9, 3])
+      expect(nums.map((n) => [attr(n, "w:numId"), attr(el(n, "w:abstractNumId"), "w:val")])).toEqual([
+        ["1", "1"],
+        ["2", "2"],
+      ])
+      expect(numIds).toEqual(["1", "2"])
+    })
+
+    it("writes the level formats and texts", () => {
+      const docx = renderDocx(
+        section((s) => {
+          s.body.withList((l) => l.withItem((i) => i.withText("bullet")))
+          s.body.withList((l) => l.simple("decimal", 2).withItem((i) => i.withText("number")))
+        })
+      )
+      const [bullets, numbers] = els(docx.xml("word/numbering.xml"), "w:abstractNum")
+      const levels = (abstract: Element) => children(abstract, "w:lvl").map((lvl) => [attr(el(lvl, "w:numFmt"), "w:val"), attr(el(lvl, "w:lvlText"), "w:val")])
+
+      expect(levels(bullets).slice(0, 5)).toEqual([
+        ["bullet", "•"],
+        ["bullet", "◦"],
+        ["bullet", "▪"],
+        ["bullet", "▫"],
+        ["bullet", "•"],
+      ])
+      expect(levels(numbers)).toEqual([
+        ["decimal", "%1."],
+        ["decimal", "%2."],
+      ])
+    })
+
+    it("writes the start value and indentation of levels", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withList((l) =>
+            l.levels({ format: "decimal", startAt: 5, leftIndent: inch(1), firstLineIndent: inch(-0.25) }).withItem((i) => i.withText("five"))
+          )
+        )
+      )
+      const lvl = el(docx.xml("word/numbering.xml"), "w:lvl")
+      const ind = el(lvl, "w:ind")
+
+      expect(attr(el(lvl, "w:start"), "w:val")).toBe("5")
+      expect([attr(ind, "w:start"), attr(ind, "w:hanging")]).toEqual(["1440", "360"])
+    })
+  })
+
+  describe("known bugs", () => {
+    it.fails("bug: picture crop is written as a fraction instead of a percentage", () => {
+      const docx = renderDocx(section((s) => s.body.withPicture(PNG_PICTURE, { displayWidth: inch(1), displayHeight: inch(1), cropLeft: 1 }).closeParagraph()))
+      const srcRect = el(docx.xml("word/document.xml"), "a:srcRect")
+
+      expect(srcRect.getAttribute("l")).toBe("10%")
+    })
+
+    it.fails("bug: every picture uses drawing object id 1", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body
+            .withPicture(PNG_PICTURE, { displayWidth: inch(1), displayHeight: inch(1) })
+            .withPicture(JPEG_PICTURE, { displayWidth: inch(1), displayHeight: inch(1) })
+            .closeParagraph()
+        )
+      )
+      const ids = els(docx.xml("word/document.xml"), "wp:docPr").map((docPr) => docPr.getAttribute("id"))
+
+      expect(new Set(ids).size).toBe(2)
+    })
+
+    it.fails("bug: a picture without display size has a zero extent", () => {
+      const docx = renderDocx(section((s) => s.body.withPicture(PNG_PICTURE).closeParagraph()))
+      const extent = el(docx.xml("word/document.xml"), "wp:extent")
+
+      expect(Number(extent.getAttribute("cx"))).toBeGreaterThan(0)
+    })
+
+    it.fails("bug: the footnote of a comment is not written to footnotes.xml", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withParagraph((p) =>
+            p.withChunk((c) => {
+              c.text("commented")
+              c.comment.withText("remark").withFootnote("1", "note in comment")
+            })
+          )
+        )
+      )
+      const id = attr(el(docx.xml("word/comments.xml"), "w:footnoteReference"), "w:id")
+      const notes = docx.has("word/footnotes.xml") ? els(docx.xml("word/footnotes.xml"), "w:footnote") : []
+
+      expect(notes.map((n) => [attr(n, "w:id"), paragraphText(n)])).toContainEqual([id, "note in comment"])
+    })
+
+    it.fails("bug: the custom mark of a footnote is missing from the footnote body", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withParagraph((p) =>
+            p.withChunk((c) => {
+              c.text("a")
+              c.withFootnote((f) => f.customMark("*").withText("starred"))
+            })
+          )
+        )
+      )
+
+      expect(paragraphText(el(note(docx, "footnote", "2"), "w:p"))).toBe("*starred")
+    })
+
+    it.fails("bug: a horizontal merge crashes when the row has fewer cells than columns", () => {
+      const builder = section((s) =>
+        s.body.withTable((t) => {
+          t.column(0).column(1).column(2)
+          t.withRow((r) => {
+            r.newCell().hspan("first").withText("merged")
+            r.newCell().hspan("next")
+          })
+        })
+      )
+
+      expect(() => renderDocx(builder)).not.toThrow()
+    })
+
+    it.fails("bug: back-to-back horizontal merges lose the second span", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withTable((t) => {
+            t.withRow((r) => {
+              r.newCell().hspan("first").withText("one")
+              r.newCell().hspan("next")
+              r.newCell().hspan("first").withText("two")
+              r.newCell().hspan("next")
+            })
+          })
+        )
+      )
+
+      const span = (tc: Element) => els(tc, "w:gridSpan").map((g) => attr(g, "w:val"))[0] ?? null
+
+      expect(firstRowCells(docx).map((tc) => [paragraphText(tc), span(tc)])).toEqual([
+        ["one", "2"],
+        ["two", "2"],
+      ])
+    })
+
+    it.fails("bug: the table background color is ignored", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withColor("blue", { red: 0, green: 0, blue: 255 })
+          b.withSection((s) =>
+            s.body.withTable((t) => {
+              t.backgroundColor("blue")
+              t.withRow((r) => r.newCell().withText("x"))
+            })
+          )
+        })
+      )
+
+      expect(els(el(docx.xml("word/document.xml"), "w:tbl"), "w:shd").map((shd) => attr(shd, "w:fill"))).toContain("0000ff")
+    })
+
+    it.fails("bug: rows with fewer cells than columns put the right table border on the wrong cell", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withTable((t) => {
+            t.border("right")
+            t.column(0).column(1).column(2)
+            t.withRow((r) => {
+              r.newCell().withText("a")
+              r.newCell().withText("b")
+            })
+          })
+        )
+      )
+      const hasEnd = firstRowCells(docx).map((tc) => els(tc, "w:tcBorders").some((b) => children(b, "w:end").length > 0))
+
+      expect(hasEnd).toEqual([false, false, true])
+    })
+
+    it.fails("bug: list levels do not restart after the configured level", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withList((l) =>
+            l.levels({ format: "decimal" }, { format: "decimal", restartAfterLevel: 0 }).withItem((i) => {
+              i.withText("one")
+              i.withItem((j) => j.withText("one.one"))
+            })
+          )
+        )
+      )
+      const level = children(el(docx.xml("word/numbering.xml"), "w:abstractNum"), "w:lvl")[1]
+
+      expect(els(level, "w:lvlRestart").map((restart) => attr(restart, "w:val"))).toEqual(["1"])
+    })
+  })
+})

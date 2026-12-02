@@ -1,0 +1,947 @@
+=== [Content_Types].xml ===
+Default jpeg = image/jpeg
+Default jpg = image/jpeg
+Default png = image/png
+Default rels = application/vnd.openxmlformats-package.relationships+xml
+Default xml = application/xml
+Override /_rels/.rels = application/vnd.openxmlformats-package.relationships+xml
+Override /docProps/app.xml = application/vnd.openxmlformats-officedocument.extended-properties+xml
+Override /docProps/core.xml = application/vnd.openxmlformats-package.core-properties+xml
+Override /docProps/custom.xml = application/vnd.openxmlformats-officedocument.custom-properties+xml
+Override /word/_rels/document.xml.rels = application/vnd.openxmlformats-package.relationships+xml
+Override /word/document.xml = application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml
+Override /word/fontTable.xml = application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml
+Override /word/numbering.xml = application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml
+Override /word/settings.xml = application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml
+Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml
+
+=== _rels/.rels ===
+<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officedocument/2006/relationships/metadata/core-properties" Target="docProps/core.xml" />
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml" />
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties" Target="docProps/custom.xml" />
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml" />
+</Relationships>
+
+=== docProps/app.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">
+  <Template>
+  </Template>
+  <TotalTime>0</TotalTime>
+  <Application>rftbuilder/1.0</Application>
+  <AppVersion>1.0000</AppVersion>
+  <Pages>1</Pages>
+  <Words>0</Words>
+  <Characters>0</Characters>
+  <CharactersWithSpaces>0</CharactersWithSpaces>
+  <Paragraphs>0</Paragraphs>
+</Properties>
+
+=== docProps/core.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <dc:creator />
+  <dc:description />
+  <dc:language>en-US</dc:language>
+  <dc:subject />
+  <dc:title />
+  <cp:lastModifiedBy />
+  <cp:revision>0</cp:revision>
+  <cp:keywords />
+  <dcterms:created xsi:type="dcterms:W3CDTF">2024-01-15T10:30:00.000Z</dcterms:created>
+  <dcterms:modified xsi:type="dcterms:W3CDTF">2024-01-15T10:30:00.000Z</dcterms:modified>
+</cp:coreProperties>
+
+=== docProps/custom.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">
+</Properties>
+
+=== word/_rels/document.xml.rels ===
+<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://www.example.com" TargetMode="External" />
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="mailto:support@example.com" TargetMode="External" />
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="mailto:feedback@example.com?subject=RTF%20Document%20Feedback" TargetMode="External" />
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="mailto:info@example.com?subject=Question&amp;body=Hello%2C%20I%20have%20a%20%22question%22%20about..." TargetMode="External" />
+  <Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="file://./simple.rtf" TargetMode="External" />
+  <Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml" />
+  <Relationship Id="rId7" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml" />
+  <Relationship Id="rId8" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml" />
+  <Relationship Id="rId9" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml" />
+</Relationships>
+
+=== word/document.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="300" w:after="600" />
+        <w:jc w:val="center" />
+      </w:pPr>
+      <w:bookmarkStart w:id="0" w:name="top" />
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="52" />
+          <w:szCs w:val="52" />
+        </w:rPr>
+        <w:t>RTF Navigation Demo: Hyperlinks &amp; Bookmarks</w:t>
+      </w:r>
+      <w:bookmarkEnd w:id="0" />
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>This document demonstrates hyperlink and bookmark functionality in RTF documents.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="400" w:after="200" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="48" />
+          <w:szCs w:val="48" />
+        </w:rPr>
+        <w:t>Table of Contents</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Click on any link below to jump to the corresponding section:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="200" />
+      </w:pPr>
+      <w:hyperlink w:anchor="intro">
+        <w:r>
+          <w:rPr>
+            <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+            <w:color w:val="0000ff" />
+            <w:sz w:val="24" />
+            <w:szCs w:val="24" />
+            <w:u w:val="single" />
+          </w:rPr>
+          <w:t>1. Introduction to Bookmarks</w:t>
+        </w:r>
+        <w:r>
+          <w:br />
+        </w:r>
+      </w:hyperlink>
+      <w:hyperlink w:anchor="external">
+        <w:r>
+          <w:rPr>
+            <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+            <w:color w:val="0000ff" />
+            <w:sz w:val="24" />
+            <w:szCs w:val="24" />
+            <w:u w:val="single" />
+          </w:rPr>
+          <w:t>2. External Links</w:t>
+        </w:r>
+        <w:r>
+          <w:br />
+        </w:r>
+      </w:hyperlink>
+      <w:hyperlink w:anchor="email">
+        <w:r>
+          <w:rPr>
+            <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+            <w:color w:val="0000ff" />
+            <w:sz w:val="24" />
+            <w:szCs w:val="24" />
+            <w:u w:val="single" />
+          </w:rPr>
+          <w:t>3. Email Links</w:t>
+        </w:r>
+        <w:r>
+          <w:br />
+        </w:r>
+      </w:hyperlink>
+      <w:hyperlink w:anchor="files">
+        <w:r>
+          <w:rPr>
+            <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+            <w:color w:val="0000ff" />
+            <w:sz w:val="24" />
+            <w:szCs w:val="24" />
+            <w:u w:val="single" />
+          </w:rPr>
+          <w:t>4. File Links</w:t>
+        </w:r>
+      </w:hyperlink>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:sectPr>
+          <w:pgSz w:w="11906" w:h="16838" w:orient="portrait" />
+          <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:gutter="0" w:header="708" w:footer="708" />
+        </w:sectPr>
+      </w:pPr>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pageBreakBefore />
+      </w:pPr>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="400" w:after="200" />
+      </w:pPr>
+      <w:bookmarkStart w:id="1" w:name="intro" />
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="48" />
+          <w:szCs w:val="48" />
+        </w:rPr>
+        <w:t>1. Introduction to Bookmarks</w:t>
+      </w:r>
+      <w:bookmarkEnd w:id="1" />
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Bookmarks allow you to create navigation points within your RTF document. They work in conjunction with hyperlinks to enable readers to jump directly to specific sections.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="300" w:after="160" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="40" />
+          <w:szCs w:val="40" />
+        </w:rPr>
+        <w:t>Key Features:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="1" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Named anchors within the document</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="1" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Can be referenced by hyperlinks using #bookmarkname</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="1" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Invisible in the rendered document</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="1" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Supported by most RTF readers</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="400" />
+      </w:pPr>
+      <w:hyperlink w:anchor="top">
+        <w:r>
+          <w:rPr>
+            <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+            <w:color w:val="0000ff" />
+            <w:sz w:val="24" />
+            <w:szCs w:val="24" />
+            <w:u w:val="single" />
+          </w:rPr>
+          <w:t>← Back to Table of Contents</w:t>
+        </w:r>
+      </w:hyperlink>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:sectPr>
+          <w:pgSz w:w="11906" w:h="16838" w:orient="portrait" />
+          <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:gutter="0" w:header="708" w:footer="708" />
+        </w:sectPr>
+      </w:pPr>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pageBreakBefore />
+      </w:pPr>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="400" w:after="200" />
+      </w:pPr>
+      <w:bookmarkStart w:id="2" w:name="external" />
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="48" />
+          <w:szCs w:val="48" />
+        </w:rPr>
+        <w:t>2. External Links</w:t>
+      </w:r>
+      <w:bookmarkEnd w:id="2" />
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>RTF documents can contain hyperlinks to external resources such as websites, making them interactive and connected to online content.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="300" w:after="160" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="40" />
+          <w:szCs w:val="40" />
+        </w:rPr>
+        <w:t>Web Links:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">Visit </w:t>
+      </w:r>
+      <w:hyperlink r:id="rId1">
+        <w:r>
+          <w:rPr>
+            <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+            <w:color w:val="0000ff" />
+            <w:sz w:val="24" />
+            <w:szCs w:val="24" />
+            <w:u w:val="single" />
+          </w:rPr>
+          <w:t>Example.com</w:t>
+          <w:t xml:space="preserve"> for more information.</w:t>
+        </w:r>
+      </w:hyperlink>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="400" />
+      </w:pPr>
+      <w:hyperlink w:anchor="top">
+        <w:r>
+          <w:rPr>
+            <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+            <w:color w:val="0000ff" />
+            <w:sz w:val="24" />
+            <w:szCs w:val="24" />
+            <w:u w:val="single" />
+          </w:rPr>
+          <w:t>← Back to Table of Contents</w:t>
+        </w:r>
+      </w:hyperlink>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:sectPr>
+          <w:pgSz w:w="11906" w:h="16838" w:orient="portrait" />
+          <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:gutter="0" w:header="708" w:footer="708" />
+        </w:sectPr>
+      </w:pPr>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pageBreakBefore />
+      </w:pPr>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="400" w:after="200" />
+      </w:pPr>
+      <w:bookmarkStart w:id="3" w:name="email" />
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="48" />
+          <w:szCs w:val="48" />
+        </w:rPr>
+        <w:t>3. Email Links</w:t>
+      </w:r>
+      <w:bookmarkEnd w:id="3" />
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>RTF supports mailto links that open the default email client with pre-filled information.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="300" w:after="160" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="40" />
+          <w:szCs w:val="40" />
+        </w:rPr>
+        <w:t>Simple Email Link:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">Contact us at </w:t>
+      </w:r>
+      <w:hyperlink r:id="rId2">
+        <w:r>
+          <w:rPr>
+            <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+            <w:color w:val="0000ff" />
+            <w:sz w:val="24" />
+            <w:szCs w:val="24" />
+            <w:u w:val="single" />
+          </w:rPr>
+          <w:t>support@example.com</w:t>
+        </w:r>
+      </w:hyperlink>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="300" w:after="160" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="40" />
+          <w:szCs w:val="40" />
+        </w:rPr>
+        <w:t>Email with Subject:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">Send feedback: </w:t>
+      </w:r>
+      <w:hyperlink r:id="rId3">
+        <w:r>
+          <w:rPr>
+            <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+            <w:color w:val="0000ff" />
+            <w:sz w:val="24" />
+            <w:szCs w:val="24" />
+            <w:u w:val="single" />
+          </w:rPr>
+          <w:t>feedback@example.com</w:t>
+        </w:r>
+      </w:hyperlink>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="300" w:after="160" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="40" />
+          <w:szCs w:val="40" />
+        </w:rPr>
+        <w:t>Email with Subject and Body:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:hyperlink r:id="rId4">
+        <w:r>
+          <w:rPr>
+            <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+            <w:color w:val="0000ff" />
+            <w:sz w:val="24" />
+            <w:szCs w:val="24" />
+            <w:u w:val="single" />
+          </w:rPr>
+          <w:t>Send a pre-composed email</w:t>
+        </w:r>
+      </w:hyperlink>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="400" />
+      </w:pPr>
+      <w:hyperlink w:anchor="top">
+        <w:r>
+          <w:rPr>
+            <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+            <w:color w:val="0000ff" />
+            <w:sz w:val="24" />
+            <w:szCs w:val="24" />
+            <w:u w:val="single" />
+          </w:rPr>
+          <w:t>← Back to Table of Contents</w:t>
+        </w:r>
+      </w:hyperlink>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:sectPr>
+          <w:pgSz w:w="11906" w:h="16838" w:orient="portrait" />
+          <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:gutter="0" w:header="708" w:footer="708" />
+        </w:sectPr>
+      </w:pPr>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pageBreakBefore />
+      </w:pPr>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="400" w:after="200" />
+      </w:pPr>
+      <w:bookmarkStart w:id="4" w:name="files" />
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="48" />
+          <w:szCs w:val="48" />
+        </w:rPr>
+        <w:t>4. File Links</w:t>
+      </w:r>
+      <w:bookmarkEnd w:id="4" />
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Link to local files or network resources (support varies by RTF reader).</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="300" w:after="160" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="40" />
+          <w:szCs w:val="40" />
+        </w:rPr>
+        <w:t>Local File Examples:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">• Open </w:t>
+      </w:r>
+      <w:hyperlink r:id="rId5">
+        <w:r>
+          <w:rPr>
+            <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+            <w:color w:val="0000ff" />
+            <w:sz w:val="24" />
+            <w:szCs w:val="24" />
+            <w:u w:val="single" />
+          </w:rPr>
+          <w:t>Local Document</w:t>
+          <w:t xml:space="preserve"> (simple.rtf in current directory)</w:t>
+        </w:r>
+      </w:hyperlink>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="300" w:after="160" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="40" />
+          <w:szCs w:val="40" />
+        </w:rPr>
+        <w:t>Note:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>File links may not work in all RTF readers due to security restrictions. Some readers may require user confirmation before opening local files.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="400" />
+      </w:pPr>
+      <w:hyperlink w:anchor="top">
+        <w:r>
+          <w:rPr>
+            <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+            <w:color w:val="0000ff" />
+            <w:sz w:val="24" />
+            <w:szCs w:val="24" />
+            <w:u w:val="single" />
+          </w:rPr>
+          <w:t>← Back to Table of Contents</w:t>
+        </w:r>
+      </w:hyperlink>
+    </w:p>
+    <w:sectPr>
+      <w:pgSz w:w="11906" w:h="16838" w:orient="portrait" />
+      <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:gutter="0" w:header="708" w:footer="708" />
+    </w:sectPr>
+  </w:body>
+</w:document>
+
+=== word/fontTable.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:fonts xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:font w:name="Times New Roman">
+    <w:family w:val="roman" />
+    <w:pitch w:val="variable" />
+  </w:font>
+  <w:font w:name="Arial">
+    <w:family w:val="swiss" />
+  </w:font>
+  <w:font w:name="Courier New">
+    <w:family w:val="modern" />
+  </w:font>
+</w:fonts>
+
+=== word/numbering.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:numbering xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:abstractNum w:abstractNumId="1">
+    <w:lvl w:ilvl="0">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="1">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="◦" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1080" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="2">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="▪" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="3">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="▫" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1800" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="4">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2160" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="5">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2520" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="6">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2880" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="7">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="3240" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="8">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="3600" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+  </w:abstractNum>
+  <w:num w:numId="1">
+    <w:abstractNumId w:val="1" />
+  </w:num>
+</w:numbering>
+
+=== word/settings.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:view w:val="print" />
+  <w:zoom w:percent="100%" />
+  <w:defaultTabStop w:val="720" />
+  <w:footnotePr>
+    <w:pos w:val="pageBottom" />
+    <w:numFmt w:val="decimal" />
+    <w:numStart w:val="1" />
+    <w:numRestart w:val="continuous" />
+  </w:footnotePr>
+  <w:endnotePr>
+    <w:pos w:val="docEnd" />
+    <w:numFmt w:val="decimal" />
+    <w:numStart w:val="1" />
+    <w:numRestart w:val="continuous" />
+  </w:endnotePr>
+  <w:compat>
+    <w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="12" />
+  </w:compat>
+</w:settings>
+
+=== word/styles.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults>
+    <w:rPrDefault>
+      <w:rPr>
+        <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+        <w:kern w:val="2" />
+        <w:sz w:val="24" />
+        <w:szCs w:val="24" />
+        <w:lang w:val="en-US" />
+      </w:rPr>
+    </w:rPrDefault>
+    <w:pPrDefault>
+      <w:pPr>
+        <w:suppressAutoHyphens />
+      </w:pPr>
+    </w:pPrDefault>
+  </w:docDefaults>
+  <w:style w:type="paragraph" w:styleId="default">
+    <w:name w:val="RTF" />
+    <w:next w:val="default" />
+    <w:qFormat />
+    <w:rPr>
+      <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+      <w:sz w:val="24" />
+      <w:szCs w:val="24" />
+    </w:rPr>
+  </w:style>
+</w:styles>

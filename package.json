@@ -79,11 +79,15 @@
   },
   "devDependencies": {
     "@types/node": "^20",
+    "@vitest/coverage-v8": "^5.1",
     "@xmldom/xmldom": "^0.8",
+    "happy-dom": "^21",
     "tsdown": "^0.15",
     "tslib": "^2",
     "tsx": "^4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vite": "^8",
+    "vitest": "^5.1"
   },
   "resolutions": {
     "rtfbuilder-jsx-runtime": "portal:./jsx-runtime"
@@ -93,6 +97,9 @@
   },
   "scripts": {
     "compile": "tsc",
-    "build": "tsc && tsdown"
+    "build": "tsc && tsdown",
+    "test": "tsc -p test --noEmit && vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   }
 }

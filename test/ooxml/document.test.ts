@@ -1,0 +1,673 @@
+import { describe, expect, it } from "vitest"
+
+import { RTFCharacterFormatting, inch, mm, pt } from "../../lib"
+import { RTFSpecialContent } from "../../lib/builder/base"
+import { FIXED_DATE, doc, section, useFixedTime } from "../helpers/fixtures"
+import { Docx, attr, childNames, children, el, els, packageProblems, paragraphText, renderDocx } from "../helpers/ooxml"
+
+/** The run whose text is exactly `text` */
+function run(docx: Docx, text: string, part = "word/document.xml"): Element {
+  const found = els(docx.xml(part), "w:r").find((r) => paragraphText(r) === text)
+
+  if (found === undefined) {
+    throw new Error(`No run with text ${JSON.stringify(text)}`)
+  }
+  return found
+}
+
+/** The paragraph whose text is exactly `text` */
+function paragraph(docx: Docx, text: string, part = "word/document.xml"): Element {
+  const found = els(docx.xml(part), "w:p").find((p) => paragraphText(p) === text)
+
+  if (found === undefined) {
+    throw new Error(`No paragraph with text ${JSON.stringify(text)}`)
+  }
+  return found
+}
+
+/** Run properties every run inherits from the default paragraph style (font and size) */
+const INHERITED = ["rFonts", "sz", "szCs"]
+
+/** Child element names of the run properties of the run with text `text`, without the inherited defaults */
+function runProperties(docx: Docx, text: string): string[] {
+  const rPr = children(run(docx, text), "w:rPr")[0]
+
+  return rPr ? childNames(rPr).filter((name) => !INHERITED.includes(name)) : []
+}
+
+/** Run properties element of the run with text `text` */
+function rPr(docx: Docx, text: string): Element {
+  return children(run(docx, text), "w:rPr")[0]
+}
+
+/** Paragraph properties element of the paragraph with text `text` */
+function pPr(docx: Docx, text: string): Element {
+  return children(paragraph(docx, text), "w:pPr")[0]
+}
+
+/** Single-paragraph document from `withText` items */
+function textDoc(...items: (string | RTFSpecialContent | Partial<RTFCharacterFormatting>)[]): Docx {
+  return renderDocx(
+    doc((b) => {
+      b.withColor("red", { red: 255, green: 0, blue: 0 })
+      b.withColor("yellow", { red: 255, green: 255, blue: 0 })
+      b.withFont("mono", { name: "Courier New", family: "modern", pitch: "fixed" })
+      b.withSection((s) => s.body.withText(...items).closeParagraph())
+    })
+  )
+}
+
+/** Main document `w:sectPr` of the last section */
+function lastSectPr(docx: Docx): Element {
+  return children(el(docx.xml("word/document.xml"), "w:body"), "w:sectPr")[0]
+}
+
+describe("ooxml document.xml", () => {
+  useFixedTime()
+
+  describe("runs", () => {
+    it("writes plain text in w:t elements", () => {
+      const docx = renderDocx(section((s) => s.body.withText("Hello world").closeParagraph()))
+
+      expect(docx.paragraphs()).toEqual(["Hello world"])
+      expect(runProperties(docx, "Hello world")).toEqual([])
+      expect(packageProblems(docx)).toEqual([])
+    })
+
+    it("escapes XML special characters in text", () => {
+      const docx = renderDocx(section((s) => s.body.withText(`a < b & c > "d" 'e'`).closeParagraph()))
+
+      expect(docx.paragraphs()).toEqual([`a < b & c > "d" 'e'`])
+    })
+
+    it("keeps non-ASCII text as is", () => {
+      const docx = renderDocx(section((s) => s.body.withText("héllo – ünïcödé 日本 😀").closeParagraph()))
+
+      expect(docx.paragraphs()).toEqual(["héllo – ünïcödé 日本 😀"])
+    })
+
+    it("preserves leading and trailing spaces", () => {
+      const docx = renderDocx(section((s) => s.body.withText(" padded ", { bold: true }, "bold").closeParagraph()))
+      const t = el(run(docx, " padded "), "w:t")
+
+      expect(t.getAttribute("xml:space")).toBe("preserve")
+      expect(el(run(docx, "bold"), "w:t").hasAttribute("xml:space")).toBe(false)
+    })
+
+    it("maps character formatting to run properties", () => {
+      const docx = textDoc(
+        { bold: true },
+        "bold",
+        { italic: true },
+        "italic",
+        { underline: true },
+        "underline",
+        { underline: "double" },
+        "double underline",
+        { strikethrough: true },
+        "strike",
+        { strikethrough: "double" },
+        "double strike",
+        { colorAlias: "red" },
+        "red",
+        { highlightColorAlias: "yellow" },
+        "highlight",
+        { fontSize: pt(14) },
+        "size",
+        { fontAlias: "mono" },
+        "mono",
+        { characterSpacing: pt(1) },
+        "spacing",
+        { kerning: pt(8) },
+        "kerning",
+        { horizontalScaling: 1.5 },
+        "scaling"
+      )
+
+      expect(runProperties(docx, "bold")).toEqual(["b"])
+      expect(runProperties(docx, "italic")).toEqual(["i"])
+      expect(attr(el(rPr(docx, "underline"), "w:u"), "w:val")).toBe("single")
+      expect(attr(el(rPr(docx, "double underline"), "w:u"), "w:val")).toBe("double")
+      expect(runProperties(docx, "strike")).toEqual(["strike"])
+      expect(runProperties(docx, "double strike")).toEqual(["dstrike"])
+      expect(attr(el(rPr(docx, "red"), "w:color"), "w:val")).toBe("ff0000")
+      expect(attr(el(rPr(docx, "highlight"), "w:shd"), "w:fill")).toBe("ffff00")
+      expect(attr(el(rPr(docx, "size"), "w:sz"), "w:val")).toBe("28")
+      expect(attr(el(rPr(docx, "size"), "w:szCs"), "w:val")).toBe("28")
+      expect(attr(el(rPr(docx, "mono"), "w:rFonts"), "w:ascii")).toBe("Courier New")
+      expect(attr(el(rPr(docx, "mono"), "w:rFonts"), "w:hAnsi")).toBe("Courier New")
+      expect(attr(el(rPr(docx, "spacing"), "w:spacing"), "w:val")).toBe("20")
+      expect(attr(el(rPr(docx, "kerning"), "w:kern"), "w:val")).toBe("16")
+      expect(attr(el(rPr(docx, "scaling"), "w:w"), "w:val")).toBe("150%")
+    })
+
+    it("maps character flags to run properties", () => {
+      const docx = textDoc(
+        { flags: ["allCaps"] },
+        "caps",
+        { flags: ["smallCaps"] },
+        "small caps",
+        { flags: ["hidden"] },
+        "hidden",
+        { flags: ["noProof"] },
+        "no proof",
+        { flags: ["superscript"] },
+        "super",
+        { flags: ["subscript"] },
+        "sub"
+      )
+
+      expect(runProperties(docx, "caps")).toEqual(["caps"])
+      expect(runProperties(docx, "small caps")).toEqual(["smallCaps"])
+      expect(runProperties(docx, "hidden")).toEqual(["vanish"])
+      expect(runProperties(docx, "no proof")).toEqual(["noProof"])
+      expect(attr(el(rPr(docx, "super"), "w:vertAlign"), "w:val")).toBe("superscript")
+      expect(attr(el(rPr(docx, "sub"), "w:vertAlign"), "w:val")).toBe("subscript")
+    })
+
+    it("references character styles with w:rStyle", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withStyle("emphasis", { type: "character", name: "Emphasis", characterFormatting: { italic: true } })
+          b.withSection((s) => s.body.withText({ styleAlias: "emphasis" }, "styled").closeParagraph())
+        })
+      )
+
+      expect(attr(el(rPr(docx, "styled"), "w:rStyle"), "w:val")).toBe("emphasis")
+      expect(runProperties(docx, "styled")).toContain("i")
+    })
+
+    it("writes special content", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body
+            .withText(
+              "a",
+              { special: "tab" },
+              "b",
+              { special: "nonBreakingSpace" },
+              "c",
+              { special: "nonBreakingHyphen" },
+              "d",
+              { special: "optionalHyphen" },
+              "e",
+              { special: "lineBreak" },
+              "f",
+              { special: "pageBreak" },
+              "g"
+            )
+            .closeParagraph()
+        )
+      )
+      const document = docx.xml("word/document.xml")
+
+      expect(els(document, "w:tab")).toHaveLength(1)
+      expect(els(document, "w:noBreakHyphen")).toHaveLength(1)
+      expect(els(document, "w:softHyphen")).toHaveLength(1)
+      expect(els(document, "w:br").map((br) => attr(br, "w:type"))).toEqual([null, "page"])
+      expect(docx.paragraphs()).toEqual(["ab cdefg"])
+    })
+
+    it("writes page number, total pages and date fields", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body
+            .withText({ special: "pageNumber" }, " / ", { special: "totalPages" }, " ", { special: "date" })
+            .closeParagraph()
+            .withParagraph((p) => p.withChunk((c) => c.special("date")))
+        )
+      )
+      const fields = els(docx.xml("word/document.xml"), "w:fldSimple")
+
+      expect(fields.map((f) => attr(f, "w:instr"))).toEqual(["PAGE", "NUMPAGES", "DATE", "DATE"])
+      expect(paragraphText(fields[2])).toBe(FIXED_DATE.toDateString())
+    })
+  })
+
+  describe("paragraphs", () => {
+    it("references the default paragraph style", () => {
+      const docx = renderDocx(section((s) => s.body.withText("text").closeParagraph()))
+
+      expect(attr(el(pPr(docx, "text"), "w:pStyle"), "w:val")).toBe("default")
+    })
+
+    it("references custom paragraph styles", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withStyle("quote", { type: "paragraph", name: "Quote", paragraphFormatting: { leftIndent: inch(1) } })
+          b.withSection((s) => s.body.withParagraph((p) => p.style("quote").withText("quoted")))
+        })
+      )
+
+      expect(attr(el(pPr(docx, "quoted"), "w:pStyle"), "w:val")).toBe("quote")
+      expect(attr(el(pPr(docx, "quoted"), "w:ind"), "w:start")).toBe("1440")
+    })
+
+    it("maps alignment", () => {
+      const docx = renderDocx(
+        section((s) => {
+          s.body.withParagraph((p) => p.left().withText("left"))
+          s.body.withParagraph((p) => p.center().withText("center"))
+          s.body.withParagraph((p) => p.right().withText("right"))
+          s.body.withParagraph((p) => p.justify().withText("justify"))
+          s.body.withParagraph((p) => p.distribute().withText("distribute"))
+        })
+      )
+      const jc = (text: string) => attr(el(pPr(docx, text), "w:jc"), "w:val")
+
+      expect(jc("left")).toBe("start")
+      expect(jc("center")).toBe("center")
+      expect(jc("right")).toBe("end")
+      expect(jc("justify")).toBe("both")
+      expect(jc("distribute")).toBe("distribute")
+    })
+
+    it("maps spacing and indentation", () => {
+      const docx = renderDocx(
+        section((s) => {
+          s.body.withParagraph((p) => p.spaceBefore(pt(6)).spaceAfter(pt(12)).lineSpacing(pt(18)).withText("spacing"))
+          s.body.withParagraph((p) => p.lineSpacing(pt(18)).lineSpacingRule("auto").withText("auto"))
+          s.body.withParagraph((p) => p.leftIndent(inch(1)).firstLineIndent(inch(0.5)).rightIndent(inch(0.25)).withText("indent"))
+          s.body.withParagraph((p) => p.leftIndent(inch(1)).firstLineIndent(inch(-0.5)).withText("hanging"))
+        })
+      )
+      const spacing = el(pPr(docx, "spacing"), "w:spacing")
+      const indent = el(pPr(docx, "indent"), "w:ind")
+      const hanging = el(pPr(docx, "hanging"), "w:ind")
+
+      expect([attr(spacing, "w:before"), attr(spacing, "w:after"), attr(spacing, "w:line"), attr(spacing, "w:lineRule")]).toEqual([
+        "120",
+        "240",
+        "360",
+        "exact",
+      ])
+      expect(attr(el(pPr(docx, "auto"), "w:spacing"), "w:lineRule")).toBe("auto")
+      expect([attr(indent, "w:start"), attr(indent, "w:firstLine"), attr(indent, "w:end"), attr(indent, "w:hanging")]).toEqual(["1440", "720", "360", null])
+      expect([attr(hanging, "w:start"), attr(hanging, "w:hanging"), attr(hanging, "w:firstLine")]).toEqual(["1440", "720", null])
+    })
+
+    it("maps borders and background", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withColor("blue", { red: 0, green: 0, blue: 255 })
+          b.withSection((s) =>
+            s.body.withParagraph((p) =>
+              p
+                .border("top", { width: pt(1), style: "double", colorAlias: "blue", spacing: pt(4) })
+                .border("bottom")
+                .backgroundColor("blue")
+                .withText("boxed")
+            )
+          )
+        })
+      )
+      const properties = pPr(docx, "boxed")
+      const top = el(properties, "w:top")
+
+      expect(childNames(el(properties, "w:pBdr"))).toEqual(["top", "bottom"])
+      expect([attr(top, "w:val"), attr(top, "w:sz"), attr(top, "w:space"), attr(top, "w:color")]).toEqual(["double", "8", "4", "0000ff"])
+      expect(attr(el(properties, "w:bottom"), "w:val")).toBe("single")
+      expect(attr(el(properties, "w:shd"), "w:fill")).toBe("0000ff")
+    })
+
+    it("maps paragraph flags", () => {
+      const docx = renderDocx(
+        section((s) => {
+          s.body.withParagraph((p) => p.flags("keepNext").withText("keep next"))
+          s.body.withParagraph((p) => p.flags("keepLines").withText("keep lines"))
+          s.body.withParagraph((p) => p.flags("pageBreakBefore").withText("break"))
+          s.body.withParagraph((p) => p.flags("noWidowControl").withText("widow"))
+          s.body.withParagraph((p) => p.flags("contextualSpacing").withText("contextual"))
+          s.body.withParagraph((p) => p.flags("suppressHyphenation").withText("hyphen"))
+          s.body.withParagraph((p) => p.flags("suppressLineNumbers").withText("numbers"))
+        })
+      )
+      const names = (text: string) => childNames(pPr(docx, text)).filter((name) => name !== "pStyle")
+
+      expect(names("keep next")).toEqual(["keepNext"])
+      expect(names("keep lines")).toEqual(["keepLines"])
+      expect(names("break")).toEqual(["pageBreakBefore"])
+      expect(names("widow")).toEqual(["widowControl"])
+      expect(attr(el(pPr(docx, "widow"), "w:widowControl"), "w:val")).toBe("false")
+      expect(names("contextual")).toEqual(["contextualSpacing"])
+      expect(names("hyphen")).toEqual(["suppressAutoHyphens"])
+      expect(names("numbers")).toEqual(["suppressLineNumbers"])
+    })
+
+    it("writes list items with numbering properties", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withList((l) => {
+            l.withItem((i) => {
+              i.withText("first")
+              i.withItem((j) => j.withText("nested"))
+            })
+            l.withItem((i) => i.withText("second"))
+          })
+        )
+      )
+      const numPr = (text: string) => el(pPr(docx, text), "w:numPr")
+
+      expect(attr(el(numPr("first"), "w:ilvl"), "w:val")).toBe("0")
+      expect(attr(el(numPr("nested"), "w:ilvl"), "w:val")).toBe("1")
+      expect(attr(el(numPr("second"), "w:numId"), "w:val")).toBe(attr(el(numPr("first"), "w:numId"), "w:val"))
+    })
+
+    it("writes column breaks", () => {
+      const docx = renderDocx(
+        section((s) => {
+          s.columns(2)
+          s.body.withText("left").closeParagraph()
+          s.body.columnBreak()
+          s.body.withText("right").closeParagraph()
+        })
+      )
+
+      expect(els(docx.xml("word/document.xml"), "w:br").map((br) => attr(br, "w:type"))).toEqual(["column"])
+    })
+
+    it("writes headings with their formatting", () => {
+      const docx = renderDocx(section((s) => s.body.withHeading("Chapter", 1)))
+
+      expect(runProperties(docx, "Chapter")).toEqual(["b"])
+      expect(attr(el(rPr(docx, "Chapter"), "w:sz"), "w:val")).toBe("48")
+    })
+  })
+
+  describe("sections", () => {
+    it("writes the page size and margins of the page setup", () => {
+      const sectPr = lastSectPr(renderDocx(section((s) => s.body.withText("x").closeParagraph())))
+      const pgSz = el(sectPr, "w:pgSz")
+      const pgMar = el(sectPr, "w:pgMar")
+
+      expect([attr(pgSz, "w:w"), attr(pgSz, "w:h"), attr(pgSz, "w:orient")]).toEqual(["11906", "16838", "portrait"])
+      expect(["w:top", "w:right", "w:bottom", "w:left", "w:gutter", "w:header", "w:footer"].map((name) => attr(pgMar, name))).toEqual([
+        "1134",
+        "1134",
+        "1134",
+        "1134",
+        "0",
+        "708",
+        "708",
+      ])
+    })
+
+    it("writes section formatting", () => {
+      const sectPr = lastSectPr(
+        renderDocx(
+          section((s) => {
+            s.landscape()
+              .margin({ top: inch(1) })
+              .gutter(mm(5))
+              .headerDistance(inch(0.25))
+              .footerDistance(inch(0.3))
+              .columns(3)
+              .columnSpacing(inch(0.5))
+            s.body.withText("x").closeParagraph()
+          })
+        )
+      )
+      const pgSz = el(sectPr, "w:pgSz")
+      const pgMar = el(sectPr, "w:pgMar")
+      const cols = el(sectPr, "w:cols")
+
+      expect([attr(pgSz, "w:w"), attr(pgSz, "w:h"), attr(pgSz, "w:orient")]).toEqual(["16838", "11906", "landscape"])
+      expect([attr(pgMar, "w:top"), attr(pgMar, "w:left"), attr(pgMar, "w:gutter"), attr(pgMar, "w:header"), attr(pgMar, "w:footer")]).toEqual([
+        "1440",
+        "1134",
+        "283",
+        "360",
+        "432",
+      ])
+      expect([attr(cols, "w:num"), attr(cols, "w:space")]).toEqual(["3", "720"])
+    })
+
+    it("marks title pages", () => {
+      const sectPr = lastSectPr(
+        renderDocx(
+          section((s) => {
+            s.titlePage()
+            s.body.withText("x").closeParagraph()
+          })
+        )
+      )
+
+      expect(childNames(sectPr)).toContain("titlePg")
+    })
+
+    it("writes page numbering", () => {
+      const sectPr = lastSectPr(
+        renderDocx(
+          section((s) => {
+            s.with({ pageNumberFormat: "lowerRoman", pageNumberRestart: true, pageNumberStart: 3 })
+            s.body.withText("x").closeParagraph()
+          })
+        )
+      )
+      const pgNumType = el(sectPr, "w:pgNumType")
+
+      expect([attr(pgNumType, "w:fmt"), attr(pgNumType, "w:start")]).toEqual(["lowerRoman", "3"])
+    })
+
+    it("ends every section but the last with a paragraph holding its properties", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withSection((s) => s.body.withText("one").closeParagraph())
+          b.withSection((s) => {
+            s.with({ sectionBreak: "oddPage" })
+            s.body.withText("two").closeParagraph()
+          })
+        })
+      )
+      const body = el(docx.xml("word/document.xml"), "w:body")
+      const sectPrs = els(body, "w:sectPr")
+
+      expect(sectPrs).toHaveLength(2)
+      expect((sectPrs[0].parentNode as Element).localName).toBe("pPr")
+      expect((sectPrs[1].parentNode as Element).localName).toBe("body")
+      expect(attr(el(sectPrs[1], "w:type"), "w:val")).toBe("oddPage")
+      expect(docx.paragraphs().filter((text) => text.length > 0)).toEqual(["one", "two"])
+    })
+
+    it("maps section break types", () => {
+      const types = (["column", "nextPage", "evenPage", "oddPage", "none"] as const).map((sectionBreak) => {
+        const sectPr = lastSectPr(renderDocx(section((s) => s.with({ sectionBreak }).body.withText("x").closeParagraph())))
+
+        return attr(el(sectPr, "w:type"), "w:val")
+      })
+
+      expect(types).toEqual(["nextColumn", "nextPage", "evenPage", "oddPage", "continuous"])
+    })
+  })
+
+  describe("styles.xml", () => {
+    it("writes the document defaults with the default font", () => {
+      const styles = renderDocx(doc()).xml("word/styles.xml")
+      const defaults = el(styles, "w:docDefaults")
+
+      expect(attr(el(defaults, "w:rFonts"), "w:ascii")).toBe("Times New Roman")
+      expect(attr(el(defaults, "w:sz"), "w:val")).toBe("24")
+    })
+
+    it("writes the default paragraph style", () => {
+      const styles = renderDocx(doc()).xml("word/styles.xml")
+      const style = els(styles, "w:style").find((s) => attr(s, "w:styleId") === "default")!
+
+      expect(attr(style, "w:type")).toBe("paragraph")
+      expect(attr(el(style, "w:name"), "w:val")).toBe("RTF")
+      expect(children(style, "w:basedOn")).toHaveLength(0)
+    })
+
+    it("writes custom styles with their formatting", () => {
+      const styles = renderDocx(
+        doc((b) => {
+          b.withColor("red", { red: 255, green: 0, blue: 0 })
+          b.withFont("sans", { name: "Arial", family: "swiss" })
+          b.withStyle("base", { type: "paragraph", name: "Base", paragraphFormatting: { spaceAfter: pt(6), align: "center" } })
+          b.withStyle("derived", {
+            type: "paragraph",
+            name: "Derived",
+            baseStyleAlias: "base",
+            nextStyleAlias: "default",
+            characterFormatting: { bold: true, italic: true, fontSize: pt(16), colorAlias: "red", fontAlias: "sans", underline: true },
+          })
+        })
+      ).xml("word/styles.xml")
+      const byId = (id: string) => els(styles, "w:style").find((s) => attr(s, "w:styleId") === id)!
+      const base = byId("base")
+      const derived = byId("derived")
+
+      expect(attr(el(base, "w:name"), "w:val")).toBe("Base")
+      expect(attr(el(base, "w:spacing"), "w:after")).toBe("120")
+      expect(attr(el(base, "w:jc"), "w:val")).toBe("center")
+      expect(attr(el(derived, "w:basedOn"), "w:val")).toBe("base")
+      expect(attr(el(derived, "w:next"), "w:val")).toBe("default")
+      expect(childNames(el(derived, "w:rPr"))).toEqual(["rFonts", "sz", "szCs", "b", "i", "u", "color"])
+      expect(attr(el(derived, "w:color"), "w:val")).toBe("ff0000")
+      expect(attr(el(derived, "w:rFonts"), "w:ascii")).toBe("Arial")
+    })
+  })
+
+  describe("fontTable.xml", () => {
+    it("lists the registered fonts", () => {
+      const fonts = renderDocx(
+        doc((b) => {
+          b.withFont("mono", { name: "Courier New", family: "modern", pitch: "fixed", falt: "Courier" })
+        })
+      ).xml("word/fontTable.xml")
+      const entries = els(fonts, "w:font")
+      const mono = entries.find((f) => attr(f, "w:name") === "Courier New")!
+
+      expect(entries.map((f) => attr(f, "w:name"))).toEqual(["Times New Roman", "Courier New"])
+      expect(attr(el(mono, "w:family"), "w:val")).toBe("modern")
+      expect(attr(el(mono, "w:pitch"), "w:val")).toBe("fixed")
+      expect(attr(el(mono, "w:altName"), "w:val")).toBe("Courier")
+    })
+  })
+
+  describe("settings.xml", () => {
+    it("writes default settings", () => {
+      const settings = renderDocx(doc()).xml("word/settings.xml")
+
+      expect(attr(el(settings, "w:view"), "w:val")).toBe("print")
+      expect(attr(el(settings, "w:zoom"), "w:percent")).toBe("100%")
+      expect(attr(el(settings, "w:defaultTabStop"), "w:val")).toBe("720")
+      expect(els(settings, "w:evenAndOddHeaders")).toHaveLength(0)
+      expect(els(settings, "w:autoHyphenation")).toHaveLength(0)
+      expect(attr(el(el(settings, "w:footnotePr"), "w:numFmt"), "w:val")).toBe("decimal")
+    })
+
+    it("writes view, typography and page setup options", () => {
+      const settings = renderDocx(
+        doc((b) =>
+          b
+            .viewSettings({ viewKind: "outline", viewScale: 150, viewZoomKind: "bestFit" })
+            .typography({ tabWidth: inch(1), autoHyphenation: true, consecutiveHyphens: 2, hyphenationHotZone: pt(18), hyphenateCaps: false })
+            .pageSetup({ facingPages: true, marginMirror: true, footnoteNumbering: "lowerRoman", endnoteNumbering: "upperRoman", footnoteStartNumber: 3 })
+        )
+      ).xml("word/settings.xml")
+
+      expect(attr(el(settings, "w:view"), "w:val")).toBe("outline")
+      expect([attr(el(settings, "w:zoom"), "w:val"), attr(el(settings, "w:zoom"), "w:percent")]).toEqual(["bestFit", "150%"])
+      expect(attr(el(settings, "w:defaultTabStop"), "w:val")).toBe("1440")
+      expect(els(settings, "w:autoHyphenation")).toHaveLength(1)
+      expect(attr(el(settings, "w:consecutiveHyphenLimit"), "w:val")).toBe("2")
+      expect(attr(el(settings, "w:hyphenationZone"), "w:val")).toBe("360")
+      expect(els(settings, "w:doNotHyphenateCaps")).toHaveLength(1)
+      expect(els(settings, "w:evenAndOddHeaders")).toHaveLength(1)
+      expect(els(settings, "w:mirrorMargins")).toHaveLength(1)
+      expect(attr(el(el(settings, "w:footnotePr"), "w:numFmt"), "w:val")).toBe("lowerRoman")
+      expect(attr(el(el(settings, "w:footnotePr"), "w:numStart"), "w:val")).toBe("3")
+      expect(attr(el(el(settings, "w:endnotePr"), "w:numFmt"), "w:val")).toBe("upperRoman")
+    })
+  })
+
+  describe("known bugs", () => {
+    it.fails("bug: runs of a styled paragraph reference the paragraph style with w:rStyle", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withStyle("quote", { type: "paragraph", name: "Quote", paragraphFormatting: { leftIndent: inch(1) } })
+          b.withSection((s) => s.body.withParagraph((p) => p.style("quote").withText("quoted")))
+        })
+      )
+
+      expect(runProperties(docx, "quoted")).not.toContain("rStyle")
+    })
+
+    it.fails("bug: a paragraph using a style identical to another one references an undefined style id", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withStyle("first", { type: "paragraph", name: "Same", paragraphFormatting: { spaceAfter: pt(6) } })
+          b.withStyle("second", { type: "paragraph", name: "Same", paragraphFormatting: { spaceAfter: pt(6) } })
+          b.withSection((s) => s.body.withParagraph((p) => p.style("second").withText("text")))
+        })
+      )
+      const ids = els(docx.xml("word/styles.xml"), "w:style").map((s) => attr(s, "w:styleId"))
+
+      expect(ids).toContain(attr(el(pPr(docx, "text"), "w:pStyle"), "w:val"))
+    })
+
+    it.fails("bug: character styles are based on the default paragraph style", () => {
+      const styles = renderDocx(doc((b) => b.withStyle("emphasis", { type: "character", name: "Emphasis", characterFormatting: { italic: true } }))).xml(
+        "word/styles.xml"
+      )
+      const emphasis = els(styles, "w:style").find((s) => attr(s, "w:styleId") === "emphasis")!
+
+      expect(children(emphasis, "w:basedOn")).toHaveLength(0)
+    })
+
+    it.fails("bug: a document without sections has no section properties", () => {
+      const docx = renderDocx(doc())
+
+      expect(els(docx.xml("word/document.xml"), "w:sectPr")).toHaveLength(1)
+    })
+
+    it.fails("bug: the section of a single-section document lacks footnotePr when it has footnotes", () => {
+      const docx = renderDocx(section((s) => s.body.withText("text").withFootnote("1", "note").closeParagraph()))
+
+      expect(childNames(lastSectPr(docx))).toContain("footnotePr")
+    })
+
+    it.fails("bug: a continuous section break still forces a page break paragraph", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withSection((s) => s.body.withText("one").closeParagraph())
+          b.withSection((s) => {
+            s.with({ sectionBreak: "none" })
+            s.body.withText("two").closeParagraph()
+          })
+        })
+      )
+
+      expect(els(docx.xml("word/document.xml"), "w:pageBreakBefore")).toHaveLength(0)
+    })
+
+    it.fails("bug: horizontal scaling can produce a non-integer percentage", () => {
+      const docx = renderDocx(section((s) => s.body.withText({ horizontalScaling: 1.005 }, "scaled").closeParagraph()))
+
+      expect(attr(el(rPr(docx, "scaled"), "w:w"), "w:val")).toMatch(/^\d+%$/)
+    })
+
+    it.fails("bug: time fields render the date instead of the time", () => {
+      const docx = renderDocx(section((s) => s.body.withText({ special: "time" }).closeParagraph()))
+      const field = el(docx.xml("word/document.xml"), "w:fldSimple")
+
+      expect(attr(field, "w:instr")).toBe("TIME")
+      expect(paragraphText(field)).toContain("10:30")
+    })
+
+    it.fails("bug: a zero section gutter falls back to the page setup gutter", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.pageSetup({ gutter: mm(10) })
+          b.withSection((s) => {
+            s.gutter(0)
+            s.body.withText("x").closeParagraph()
+          })
+        })
+      )
+
+      expect(attr(el(lastSectPr(docx), "w:pgMar"), "w:gutter")).toBe("0")
+    })
+  })
+})

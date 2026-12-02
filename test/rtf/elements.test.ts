@@ -1,0 +1,778 @@
+import { describe, expect, it } from "vitest"
+
+import { inch, pt } from "../../lib"
+import { RTFCharacterFormatting, RTFParagraphFlag } from "../../lib/types"
+import { doc, FIXED_DATE, JPEG_PICTURE, PNG_PICTURE, section, useFixedTime } from "../helpers/fixtures"
+import { controlWords, findGroups, plainText, RTFGroup } from "../helpers/rtf"
+import { bodyOf, bodyWords, countWord, literalText, onlyGroup, rtfOf } from "./utils"
+
+useFixedTime()
+
+const COLORS = (b: { withColor: (alias: string, color: { red: number; green: number; blue: number }) => unknown }) => {
+  b.withColor("blue", { red: 0, green: 0, blue: 255 })
+  b.withColor("yellow", { red: 255, green: 255, blue: 0 })
+}
+
+/** Row groups of the document body (groups starting with \trowd) */
+const rows = (rtf: string): RTFGroup[] => findGroups(bodyOf(rtf), "trowd")
+
+/** Hex string of picture bytes */
+const hex = (data: Uint8Array) => Array.from(data, (byte) => byte.toString(16).padStart(2, "0")).join("")
+
+/** Dotted-time DTTM value as computed by the RTF spec for FIXED_DATE (Monday 2024-01-15 10:30 UTC) */
+const FIXED_DTTM = (1 << 29) | (124 << 20) | (1 << 16) | (15 << 11) | (10 << 6) | 30
+
+describe("paragraph formatting", () => {
+  it("starts every paragraph with \\pard\\plain and the default style formatting", () => {
+    const words = bodyWords(rtfOf(section((s) => s.body.withText("x"))))
+
+    expect(words).toEqual(expect.arrayContaining(["\\pard", "\\plain", "\\f0", "\\fs24"]))
+  })
+
+  it.each([
+    ["left", "\\ql"],
+    ["center", "\\qc"],
+    ["right", "\\qr"],
+    ["justify", "\\qj"],
+    ["distribute", "\\qd"],
+  ] as const)("writes %s alignment as %s", (align, word) => {
+    expect(bodyWords(rtfOf(section((s) => s.body.withParagraph((p) => p.align(align).withText("x")))))).toContain(word)
+  })
+
+  it("writes indentation, spacing and line spacing in twips", () => {
+    const words = bodyWords(
+      rtfOf(
+        section((s) =>
+          s.body.withParagraph((p) =>
+            p.indent(pt(10), pt(20), pt(30)).spaceBefore(pt(6)).spaceAfter(pt(9)).lineSpacing(pt(14)).lineSpacingRule("exact").withText("x")
+          )
+        )
+      )
+    )
+
+    expect(words).toEqual(expect.arrayContaining(["\\fi200", "\\li400", "\\ri600", "\\sb120", "\\sa180", "\\sl280", "\\slmult0"]))
+  })
+
+  it("writes borders with style, width, color and spacing", () => {
+    const rtf = rtfOf(
+      doc((b) => {
+        COLORS(b)
+        b.withSection((s) =>
+          s.body.withParagraph((p) =>
+            p
+              .border("top", { width: pt(1), style: "double", colorAlias: "blue", spacing: pt(2) })
+              .border("bottom")
+              .withText("x")
+          )
+        )
+      })
+    )
+
+    expect(rtf).toContain("\\brdrt\\brdrdb\\brdrw20\\brdrcf4\\brsp40")
+    expect(rtf).toContain("\\brdrb\\brdrs\\brdrw20")
+  })
+
+  it.each([
+    ["single", "\\brdrs"],
+    ["double", "\\brdrdb"],
+    ["dotted", "\\brdrdot"],
+    ["dashed", "\\brdrdash"],
+    ["triple", "\\brdrtriple"],
+    ["wave", "\\brdrwavy"],
+  ] as const)("writes %s borders as %s", (style, word) => {
+    expect(bodyWords(rtfOf(section((s) => s.body.withParagraph((p) => p.border("left", { style }).withText("x")))))).toEqual(
+      expect.arrayContaining(["\\brdrl", word])
+    )
+  })
+
+  it("writes the background color as \\cbpat", () => {
+    const rtf = rtfOf(doc((b) => (COLORS(b), b.withSection((s) => s.body.withParagraph((p) => p.backgroundColor("yellow").withText("x"))))))
+
+    expect(bodyWords(rtf)).toContain("\\cbpat5")
+  })
+
+  it.each([
+    ["keepLines", "\\keep"],
+    ["keepNext", "\\keepn"],
+    ["pageBreakBefore", "\\pagebb"],
+    ["suppressLineNumbers", "\\noline"],
+  ] as [RTFParagraphFlag, string][])("writes the %s flag as %s", (flag, word) => {
+    expect(bodyWords(rtfOf(section((s) => s.body.withParagraph((p) => p.flags(flag).withText("x")))))).toContain(word)
+  })
+
+  it("ends paragraphs with \\par except the last one of a section", () => {
+    const rtf = rtfOf(
+      section((s) => {
+        s.body.withText("one").closeParagraph()
+        s.body.withText("two").closeParagraph()
+      })
+    )
+
+    expect(countWord(bodyWords(rtf), "par")).toBe(1)
+    expect(plainText(rtf)).toBe("one\ntwo")
+  })
+
+  it("writes a column break as \\column", () => {
+    const rtf = rtfOf(
+      section((s) => {
+        s.columns(2)
+        s.body.withText("left").closeParagraph()
+        s.body.columnBreak()
+        s.body.withText("right").closeParagraph()
+      })
+    )
+
+    expect(bodyWords(rtf)).toContain("\\column")
+    expect(plainText(rtf)).toBe("left\n\nright")
+  })
+})
+
+describe("character formatting", () => {
+  it.each([
+    [{ bold: true }, "\\b"],
+    [{ italic: true }, "\\i"],
+    [{ underline: true }, "\\ul"],
+    [{ underline: "double" }, "\\uldb"],
+    [{ underline: "dotted" }, "\\uld"],
+    [{ underline: "dash" }, "\\uldash"],
+    [{ underline: "wave" }, "\\ulwave"],
+    [{ strikethrough: true }, "\\strike"],
+    [{ strikethrough: "double" }, "\\striked"],
+    [{ fontSize: pt(9) }, "\\fs18"],
+    [{ kerning: pt(8) }, "\\kerning16"],
+    [{ characterSpacing: pt(1) }, "\\expndtw20"],
+    [{ horizontalScaling: 1.5 }, "\\charscalex150"],
+    [{ colorAlias: "blue" }, "\\cf4"],
+    [{ highlightColorAlias: "yellow" }, "\\highlight5"],
+    [{ language: 1036 }, "\\lang1036"],
+    [{ flags: ["superscript"] }, "\\super"],
+    [{ flags: ["subscript"] }, "\\sub"],
+    [{ flags: ["smallCaps"] }, "\\scaps"],
+    [{ flags: ["allCaps"] }, "\\caps"],
+    [{ flags: ["hidden"] }, "\\v"],
+    [{ flags: ["noProof"] }, "\\noproof"],
+  ] as [Partial<RTFCharacterFormatting>, string][])("writes %o as %s", (formatting, word) => {
+    const rtf = rtfOf(doc((b) => (COLORS(b), b.withSection((s) => s.body.withText(formatting, "run")))))
+
+    expect(bodyWords(rtf)).toContain(word)
+    expect(plainText(rtf)).toBe("run")
+  })
+
+  it("wraps formatted runs in a group so formatting does not leak", () => {
+    const rtf = rtfOf(section((s) => s.body.withText("plain ", { bold: true, italic: true }, "strong", {}, " plain")))
+    const group = bodyOf(rtf).children.find((node) => node.kind === "group") as RTFGroup
+
+    expect(controlWords(group)).toEqual(["\\b", "\\i"])
+    expect(plainText(group)).toBe("strong")
+    expect(plainText(rtf)).toBe("plain strong plain")
+  })
+
+  it("references fonts by index", () => {
+    const rtf = rtfOf(
+      doc((b) => {
+        b.withFont("mono", { name: "Courier New", family: "modern" })
+        b.withSection((s) => s.body.withParagraph((p) => p.withChunk((c) => c.font("mono").text("code"))))
+      })
+    )
+
+    expect(rtf).toContain("{\\f1 code}")
+  })
+
+  it("references character styles with \\cs and applies their formatting", () => {
+    const rtf = rtfOf(
+      doc((b) => {
+        b.withStyle("strong", { type: "character", name: "Strong", characterFormatting: { bold: true } })
+        b.withSection((s) => s.body.withParagraph((p) => p.withChunk((c) => c.style("strong").text("styled")).withChunk((c) => c.text(" plain"))))
+      })
+    )
+
+    expect(rtf).toContain("{\\cs1\\b styled} plain")
+  })
+})
+
+describe("tables", () => {
+  const twoByTwo = () =>
+    section((s) =>
+      s.body.withTable((t) => {
+        t.withRow((r) => {
+          r.newCell().withText("a")
+          r.newCell().withText("b")
+        })
+        t.withRow((r) => {
+          r.newCell().withText("c")
+          r.newCell().withText("d")
+        })
+      })
+    )
+
+  it("writes each row as a \\trowd ... \\row group with one \\cellx and one \\cell per cell", () => {
+    const rtf = rtfOf(twoByTwo())
+    const groups = rows(rtf)
+
+    expect(groups).toHaveLength(2)
+    for (const row of groups) {
+      const words = controlWords(row)
+
+      expect(words[0]).toBe("\\trowd")
+      expect(words[words.length - 1]).toBe("\\row")
+      expect(countWord(words, "cellx")).toBe(2)
+      expect(countWord(words, "cell")).toBe(2)
+    }
+    expect(plainText(rtf)).toBe("a|b|\nc|d|\n")
+  })
+
+  it("splits the content width equally between flexible columns", () => {
+    const words = controlWords(rows(rtfOf(twoByTwo()))[0])
+
+    expect(words.filter((word) => word.startsWith("\\cellx"))).toEqual(["\\cellx4819", "\\cellx9638"])
+  })
+
+  it("honors fixed column widths, weights and the table width", () => {
+    const cellx = (f: Parameters<typeof section>[0]) => controlWords(rows(rtfOf(section(f)))[0]).filter((word) => word.startsWith("\\cellx"))
+    const row = (t: { withRow: (f: (r: { newCell: () => { withText: (s: string) => unknown } }) => void) => unknown }) =>
+      t.withRow((r) => {
+        r.newCell().withText("x")
+        r.newCell().withText("y")
+      })
+
+    expect(cellx((s) => s.body.withTable((t) => (t.column(0, inch(2)), row(t))))).toEqual(["\\cellx2880", "\\cellx9638"])
+    expect(cellx((s) => s.body.withTable((t) => (t.column(0, undefined, 1).column(1, undefined, 3), row(t))))).toEqual(["\\cellx2409", "\\cellx9637"])
+    expect(cellx((s) => s.body.withTable((t) => (t.width(inch(6)), row(t))))).toEqual(["\\cellx4320", "\\cellx8640"])
+  })
+
+  it("writes row properties: alignment, indents, height and flags", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withTable((t) => {
+          t.center().leftIndent(pt(10)).rightIndent(pt(20))
+          t.withHeaderRow((r) => r.newCell().withText("head"))
+          t.withRow((r) => r.height(pt(30)).flags("keepTogether", "lastRow").newCell().withText("body"))
+        })
+      )
+    )
+    const [header, body] = rows(rtf).map((row) => controlWords(row))
+
+    expect(header).toEqual(expect.arrayContaining(["\\trqc", "\\trleft200", "\\trright400", "\\trhdr"]))
+    expect(body).toEqual(expect.arrayContaining(["\\trqc", "\\trrh600", "\\trkeep", "\\lastrow"]))
+    expect(body).not.toContain("\\trhdr")
+  })
+
+  it.each([
+    ["left", "\\trql"],
+    ["right", "\\trqr"],
+  ] as const)("writes %s table alignment as %s", (align, word) => {
+    const rtf = rtfOf(section((s) => s.body.withTable((t) => t.align(align).withRow((r) => r.newCell().withText("x")))))
+
+    expect(controlWords(rows(rtf)[0])).toContain(word)
+  })
+
+  it("writes cell merges, vertical alignment, borders and background colors", () => {
+    const rtf = rtfOf(
+      doc((b) => {
+        COLORS(b)
+        b.withSection((s) =>
+          s.body.withTable((t) => {
+            t.backgroundColor("blue")
+            t.withRow((r) => {
+              r.newCell()
+                .hspan("first")
+                .vspan("first")
+                .top()
+                .border("top", { width: pt(2) })
+                .backgroundColor("yellow")
+                .withText("merged")
+              r.newCell().hspan("next").middle()
+              r.newCell().bottom()
+            })
+            t.withRow((r) => {
+              r.newCell().vspan("next")
+              r.newCell()
+              r.newCell()
+            })
+          })
+        )
+      })
+    )
+    const [first, second] = rows(rtf).map((row) => controlWords(row))
+
+    expect(first).toEqual(
+      expect.arrayContaining(["\\clmgf", "\\clvmgf", "\\clvertalt", "\\clbrdrt", "\\brdrw40", "\\clcbpat5", "\\clmrg", "\\clvertalc", "\\clvertalb"])
+    )
+    expect(countWord(first, "clcbpat")).toBe(3)
+    expect(first.filter((word) => word.startsWith("\\clcbpat"))).toEqual(["\\clcbpat5", "\\clcbpat4", "\\clcbpat4"])
+    expect(second).toContain("\\clvmrg")
+  })
+
+  it("applies table borders to the outer edges and inner lines", () => {
+    const rtf = rtfOf(twoByTwo())
+    const bordered = rtfOf(
+      section((s) =>
+        s.body.withTable((t) => {
+          t.border("all")
+          t.withRow((r) => (r.newCell().withText("a"), r.newCell().withText("b")))
+        })
+      )
+    )
+
+    expect(countWord(controlWords(rows(rtf)[0]), "clbrdrt")).toBe(0)
+    expect(controlWords(rows(bordered)[0])).toEqual(expect.arrayContaining(["\\clbrdrt", "\\clbrdrb", "\\clbrdrl", "\\clbrdrr", "\\brdrs", "\\brdrw20"]))
+    expect(countWord(controlWords(rows(bordered)[0]), "clbrdrl")).toBe(2)
+  })
+
+  it("writes cell padding from the cell or the table default", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withTable((t) => {
+          t.cellPadding({ left: pt(1), right: pt(1) })
+          t.withRow((r) => {
+            r.newCell()
+              .padding({ top: pt(2), bottom: pt(3) })
+              .withText("own")
+            r.newCell().withText("default")
+          })
+        })
+      )
+    )
+    const words = controlWords(rows(rtf)[0])
+
+    expect(words).toEqual(expect.arrayContaining(["\\clpadt40", "\\clpadb60", "\\clpadl20", "\\clpadr20"]))
+  })
+
+  it("writes several paragraphs, lists and formatting inside a cell", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withTable((t) =>
+          t.withRow((r) => {
+            r.newCell().withText("one").closeParagraph().withText({ bold: true }, "two")
+            r.newCell().withList((l) => l.withItem((i) => i.withText("item")))
+          })
+        )
+      )
+    )
+
+    expect(plainText(rtf)).toBe("one\ntwo|item|\n")
+    expect(controlWords(rows(rtf)[0])).toEqual(expect.arrayContaining(["\\b", "\\ls1", "\\ilvl0"]))
+  })
+
+  it("writes the header row of a simple table", () => {
+    const rtf = rtfOf(section((s) => s.body.withSimpleTable(["A", "B"], [["1", "2"]])))
+
+    expect(controlWords(rows(rtf)[0])).toContain("\\trhdr")
+    expect(plainText(rtf)).toBe("A|B|\n1|2|\n")
+  })
+})
+
+describe("pictures", () => {
+  it("embeds PNG pictures as hex with their pixel size", () => {
+    const rtf = rtfOf(section((s) => s.body.withPicture(PNG_PICTURE)))
+    const pict = onlyGroup(rtf, "pict")
+
+    expect(controlWords(pict)).toEqual(["\\pict", "\\pngblip", "\\picw10", "\\pich10"])
+    expect(literalText(pict)).toBe(hex(PNG_PICTURE.data))
+    expect(plainText(rtf)).toBe("")
+  })
+
+  it("embeds JPEG pictures with \\jpegblip", () => {
+    const pict = onlyGroup(rtfOf(section((s) => s.body.withPicture(JPEG_PICTURE))), "pict")
+
+    expect(controlWords(pict)).toEqual(["\\pict", "\\jpegblip", "\\picw1", "\\pich1"])
+    expect(literalText(pict)).toBe(hex(JPEG_PICTURE.data))
+  })
+
+  it("writes the display size in twips and crop values", () => {
+    const pict = onlyGroup(
+      rtfOf(
+        section((s) => s.body.withPicture(PNG_PICTURE, { displayWidth: pt(20), displayHeight: inch(1), cropTop: 1, cropBottom: 2, cropLeft: 3, cropRight: 4 }))
+      ),
+      "pict"
+    )
+
+    expect(controlWords(pict)).toEqual(expect.arrayContaining(["\\picwgoal400", "\\pichgoal1440", "\\piccropt1", "\\piccropb2", "\\piccropl3", "\\piccropr4"]))
+  })
+
+  it("keeps surrounding text in place", () => {
+    const rtf = rtfOf(section((s) => s.body.withText("before ").withPicture(PNG_PICTURE).withText({}, " after")))
+
+    expect(plainText(rtf)).toBe("before  after")
+    expect(findGroups(rtf, "pict")).toHaveLength(1)
+  })
+})
+
+describe("footnotes and endnotes", () => {
+  it("writes a footnote with an automatic mark in the text and in the note", () => {
+    const rtf = rtfOf(section((s) => s.body.withText("Text").withFootnote("", "A note").withText({}, " after")))
+    const footnote = onlyGroup(rtf, "footnote")
+
+    expect(controlWords(footnote)).toEqual(expect.arrayContaining(["\\footnote", "\\chftn", "\\tab"]))
+    expect(controlWords(footnote)).not.toContain("\\ftnalt")
+    expect(plainText(rtf)).toBe("Text after")
+    expect(plainText(rtf, { notes: true })).toContain("A note")
+  })
+
+  it("superscripts the reference mark with the footnote colors", () => {
+    const rtf = rtfOf(section((s) => s.body.withText("Text").withFootnote("", "A note")))
+    const reference = bodyOf(rtf).children.find((node) => node.kind === "group" && findGroups(node, "footnote").length > 0) as RTFGroup
+
+    expect(controlWords(reference).slice(0, 4)).toEqual(["\\super", "\\cf2", "\\cb3", "\\chftn"])
+  })
+
+  it("marks endnotes with \\ftnalt", () => {
+    const rtf = rtfOf(section((s) => s.body.withText("Text").withEndnote("", "An endnote")))
+
+    expect(controlWords(onlyGroup(rtf, "footnote"))).toContain("\\ftnalt")
+    expect(plainText(rtf, { notes: true })).toContain("An endnote")
+  })
+
+  it("uses a custom mark instead of \\chftn", () => {
+    const rtf = rtfOf(section((s) => s.body.withParagraph((p) => p.withChunk((c) => c.text("star").withFootnote((f) => f.customMark("*").withText("custom"))))))
+    const footnote = onlyGroup(rtf, "footnote")
+
+    expect(controlWords(footnote)).not.toContain("\\chftn")
+    expect(plainText(footnote, { notes: true })).toBe("*\tcustom\n")
+    expect(plainText(rtf)).toBe("star*")
+  })
+
+  it("supports several notes and formatting inside notes", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withParagraph((p) =>
+          p
+            .withText("one")
+            .withFootnote("", "first")
+            .withChunk((c) => c.text(" two").withFootnote((f) => f.withText({ italic: true }, "second")))
+        )
+      )
+    )
+    const notes = findGroups(rtf, "footnote")
+
+    expect(notes).toHaveLength(2)
+    expect(controlWords(notes[1])).toContain("\\i")
+    expect(plainText(rtf)).toBe("one two")
+  })
+})
+
+describe("comments", () => {
+  it("wraps the commented text in \\atrfstart/\\atrfend and writes the annotation", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withParagraph((p) =>
+          p.withChunk((c) => {
+            c.text("commented text")
+            c.comment.author("Jane Doe").timestamp(FIXED_DATE).withText("A comment")
+          })
+        )
+      )
+    )
+
+    expect(literalText(onlyGroup(rtf, "atrfstart"))).toBe("1")
+    expect(literalText(onlyGroup(rtf, "atrfend"))).toBe("1")
+    expect(literalText(onlyGroup(rtf, "atnid"))).toBe("JD")
+    expect(literalText(onlyGroup(rtf, "atnauthor"))).toBe("Jane Doe")
+    expect(bodyWords(rtf)).toContain("\\chatn")
+
+    const annotation = onlyGroup(rtf, "annotation")
+
+    expect(literalText(onlyGroup(annotation, "atndate"))).toBe(String(FIXED_DTTM))
+    expect(literalText(onlyGroup(annotation, "atnref"))).toBe("1")
+    expect(plainText(annotation, { notes: true })).toBe("A comment\n")
+    expect(plainText(rtf)).toBe("commented text")
+  })
+
+  it("defaults the author to the document author and the date to the creation date", () => {
+    const rtf = rtfOf(section((s) => s.body.withParagraph((p) => p.withChunk((c) => (c.text("x"), c.comment.withText("note"))))))
+
+    expect(literalText(onlyGroup(rtf, "atnauthor"))).toBe("Unknown")
+    expect(literalText(onlyGroup(rtf, "atnid"))).toBe("U")
+    expect(literalText(onlyGroup(rtf, "atndate"))).toBe(String(FIXED_DTTM))
+  })
+
+  it("escapes the author name", () => {
+    const rtf = rtfOf(section((s) => s.body.withParagraph((p) => p.withChunk((c) => (c.text("x"), c.comment.author("Zoë {Z}").withText("note"))))))
+
+    expect(plainText({ kind: "group", children: onlyGroup(rtf, "atnauthor").children.slice(2) })).toBe("Zoë {Z}")
+  })
+
+  it("can highlight only the first word", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withParagraph((p) =>
+          p.withChunk((c) => {
+            c.text("first word only")
+            c.comment.highlight("firstWord").withText("note")
+          })
+        )
+      )
+    )
+    const body = bodyOf(rtf).children
+    const start = body.findIndex((node) => node.kind === "group" && controlWords(node).includes("\\atrfstart"))
+    const end = body.findIndex((node) => node.kind === "group" && controlWords(node).includes("\\atrfend"))
+
+    expect(body.slice(start + 1, end)).toEqual([{ kind: "text", text: "first" }])
+    expect(plainText(rtf)).toBe("first word only")
+  })
+
+  it("numbers comments in order", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withParagraph((p) => {
+          p.withChunk((c) => (c.text("one"), c.comment.withText("first")))
+          p.withChunk((c) => (c.text(" two"), c.comment.withText("second")))
+        })
+      )
+    )
+
+    expect(findGroups(rtf, "atnref").map(literalText)).toEqual(["1", "2"])
+  })
+})
+
+describe("bookmarks and hyperlinks", () => {
+  it("wraps bookmarked text in \\bkmkstart/\\bkmkend", () => {
+    const rtf = rtfOf(section((s) => s.body.withHeading("Intro", 1, "intro")))
+    const body = bodyOf(rtf)
+
+    expect(literalText(onlyGroup(body, "bkmkstart"))).toBe("bk0")
+    expect(literalText(onlyGroup(body, "bkmkend"))).toBe("bk0")
+    expect(plainText(rtf)).toBe("Intro")
+  })
+
+  it("numbers bookmarks in registration order", () => {
+    const rtf = rtfOf(
+      section((s) => {
+        s.body.withHeading("One", 1, "one")
+        s.body.withHeading("Two", 1, "two")
+      })
+    )
+
+    expect(findGroups(rtf, "bkmkstart").map(literalText)).toEqual(["bk0", "bk1"])
+  })
+
+  it("writes external links as HYPERLINK fields", () => {
+    const rtf = rtfOf(section((s) => s.body.withText("see ").withExternalLink("https://example.com/?a=1&b=2", "site")))
+    const field = onlyGroup(rtf, "field")
+
+    expect(literalText(onlyGroup(field, "fldinst"))).toBe('HYPERLINK "https://example.com/?a=1&b=2"')
+    expect(plainText(onlyGroup(field, "fldrslt"))).toBe("site")
+    expect(plainText(rtf)).toBe("see site")
+  })
+
+  it("encodes email links as mailto URLs", () => {
+    const rtf = rtfOf(section((s) => s.body.withParagraph((p) => p.withChunk((c) => c.emailLink("a@example.com", "Hi there", "x&y").text("mail")))))
+
+    expect(literalText(onlyGroup(rtf, "fldinst"))).toBe('HYPERLINK "mailto:a@example.com?subject=Hi%20there&body=x%26y"')
+  })
+
+  it("applies link formatting to the run around the field", () => {
+    const rtf = rtfOf(
+      doc((b) => (COLORS(b), b.withSection((s) => s.body.withExternalLink("https://example.com", "site", { colorAlias: "blue", underline: true }))))
+    )
+
+    const run = bodyOf(rtf).children.find((node) => node.kind === "group" && findGroups(node, "field").length > 0) as RTFGroup
+
+    expect(controlWords(run).slice(0, 2)).toEqual(["\\cf4", "\\ul"])
+    expect(plainText(run)).toBe("site")
+  })
+})
+
+describe("lists", () => {
+  it("marks list items with \\listtext, \\ls and \\ilvl", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withList((l) => {
+          l.withItem((i) => i.withText("one"))
+          l.withItem((i) => i.withText("two"))
+        })
+      )
+    )
+    const words = bodyWords(rtf)
+
+    expect(findGroups(rtf, "listtext")).toHaveLength(2)
+    expect(countWord(words, "ls")).toBe(2)
+    expect(words).toEqual(expect.arrayContaining(["\\ls1", "\\ilvl0", "\\fi-360", "\\li720"]))
+    expect(plainText(rtf)).toBe("one\ntwo")
+  })
+
+  it("indents nested items by level", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withList((l) =>
+          l.withItem((i) => {
+            i.withText("parent")
+            i.withItem((j) => {
+              j.withText("child")
+              j.withItem((k) => k.withText("grandchild"))
+            })
+          })
+        )
+      )
+    )
+    const words = bodyWords(rtf)
+
+    expect(words).toEqual(expect.arrayContaining(["\\ilvl0", "\\li720", "\\ilvl1", "\\li1080", "\\ilvl2", "\\li1440"]))
+    expect(plainText(rtf)).toBe("parent\nchild\ngrandchild")
+  })
+
+  it("writes continuation paragraphs of an item without a list mark", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withList((l) =>
+          l.withItem((i) => {
+            i.withText("item")
+            i.withParagraph((p) => p.withText("continued"))
+          })
+        )
+      )
+    )
+
+    expect(findGroups(rtf, "listtext")).toHaveLength(1)
+    expect(countWord(bodyWords(rtf), "li")).toBe(2)
+    expect(plainText(rtf)).toBe("item\ncontinued")
+  })
+
+  it("references each list by its own override number", () => {
+    const rtf = rtfOf(
+      section((s) => {
+        s.body.withList((l) => l.withItem((i) => i.withText("a")))
+        s.body.withList((l) => l.withItem((i) => i.withText("b")))
+      })
+    )
+    const words = bodyWords(rtf)
+
+    expect(words).toContain("\\ls1")
+    expect(words).toContain("\\ls2")
+  })
+})
+
+describe("known bugs", () => {
+  it.fails("bug: bullet level text contains a literal 'b7 instead of a \\'b7 fallback", () => {
+    const rtf = rtfOf(section((s) => s.body.withList((l) => l.withItem((i) => i.withText("x")))))
+    const levelText = findGroups(rtf, "leveltext")[0]
+
+    expect(plainText(levelText)).toBe("\x01•;")
+  })
+
+  it.fails("bug: restartAfterLevel is written as \\levelrestart, which is not an RTF control word", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withList((l) => {
+          l.levels({ format: "decimal" }, { format: "decimal", restartAfterLevel: 0 })
+          l.withItem((i) => i.withText("x"))
+        })
+      )
+    )
+
+    expect(controlWords(onlyGroup(rtf, "listtable")).filter((word) => word.startsWith("\\levelrestart"))).toEqual([])
+  })
+
+  it.fails("bug: bookmark link field instruction is malformed (unescaped \\l switch and '#' prefix)", () => {
+    const rtf = rtfOf(
+      section((s) => {
+        s.body.withHeading("Intro", 1, "intro")
+        s.body.withBookmarkLink("intro", "go to intro")
+      })
+    )
+    const bookmark = literalText(onlyGroup(rtf, "bkmkstart"))
+
+    expect(literalText(onlyGroup(rtf, "fldinst"))).toContain(`\\l "${bookmark}"`)
+  })
+
+  it.fails("bug: external link URLs are not escaped", () => {
+    const url = "https://example.com/a{b}c\\d"
+    const rtf = rtfOf(section((s) => s.body.withExternalLink(url, "link")))
+
+    expect(literalText(onlyGroup(rtf, "fldinst"))).toBe(`HYPERLINK "${url}"`)
+  })
+
+  it.fails("bug: \\lang of a run leaks into the following runs", () => {
+    const rtf = rtfOf(section((s) => s.body.withParagraph((p) => p.withChunk((c) => c.language(1036).text("français")).withChunk((c) => c.text(" english")))))
+    const body = bodyOf(rtf).children
+    const lang = body.findIndex((node) => node.kind === "word" && node.name === "lang")
+    const english = body.findIndex((node) => node.kind === "text" && node.text.includes("english"))
+
+    expect(lang === -1 || english < lang).toBe(true)
+  })
+
+  it.fails("bug: \\cs of a character style without grouped formatting leaks into the following runs", () => {
+    const rtf = rtfOf(
+      doc((b) => {
+        b.withStyle("marker", { type: "character", name: "Marker" })
+        b.withSection((s) => s.body.withParagraph((p) => p.withChunk((c) => c.style("marker").text("styled")).withChunk((c) => c.text(" plain"))))
+      })
+    )
+    const body = bodyOf(rtf).children
+    const cs = body.findIndex((node) => node.kind === "word" && node.name === "cs")
+    const plain = body.findIndex((node) => node.kind === "text" && node.text.includes("plain"))
+
+    expect(cs === -1 || plain < cs).toBe(true)
+  })
+
+  it.fails("bug: \\atrfend is written without \\atrfstart for a first-word comment on a run without text", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withParagraph((p) =>
+          p.withChunk((c) => {
+            c.special("tab")
+            c.comment.highlight("firstWord").withText("note")
+          })
+        )
+      )
+    )
+
+    expect(findGroups(rtf, "atrfstart")).toHaveLength(findGroups(rtf, "atrfend").length)
+  })
+
+  it.fails("bug: paragraphs inside table cells are missing \\intbl", () => {
+    const rtf = rtfOf(section((s) => s.body.withTable((t) => t.withRow((r) => (r.newCell().withText("a"), r.newCell().withText("b"))))))
+    const words = controlWords(rows(rtf)[0])
+
+    expect(countWord(words, "intbl")).toBe(countWord(words, "pard"))
+  })
+
+  it.fails("bug: a row with fewer cells than the table has columns gets fewer \\cellx than \\cell", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withTable((t) => {
+          t.withRow((r) => (r.newCell().withText("a"), r.newCell().withText("b")))
+          t.withRow((r) => r.newCell().withText("c"))
+        })
+      )
+    )
+    const words = controlWords(rows(rtf)[1])
+
+    expect(countWord(words, "cellx")).toBe(countWord(words, "cell"))
+  })
+
+  it.fails("bug: cell padding is written without \\clpadf* units, so readers ignore it", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withTable((t) =>
+          t.withRow((r) =>
+            r
+              .newCell()
+              .padding({ left: pt(2) })
+              .withText("x")
+          )
+        )
+      )
+    )
+
+    expect(controlWords(rows(rtf)[0])).toEqual(expect.arrayContaining(["\\clpadl40", "\\clpadfl3"]))
+  })
+
+  it.fails("bug: table cellSpacing is written as \\trgaph (half the cell gap) instead of \\trspd*", () => {
+    const rtf = rtfOf(section((s) => s.body.withTable((t) => t.cellSpacing(pt(4)).withRow((r) => r.newCell().withText("x")))))
+
+    expect(controlWords(rows(rtf)[0]).some((word) => word.startsWith("\\trspd"))).toBe(true)
+  })
+
+  it.fails("bug: contextualSpacing is written as \\contextual instead of \\contextualspace", () => {
+    expect(bodyWords(rtfOf(section((s) => s.body.withParagraph((p) => p.flags("contextualSpacing").withText("x")))))).toContain("\\contextualspace")
+  })
+
+  it.fails("bug: suppressHyphenation is written as \\hyphnone instead of \\hyphpar0", () => {
+    expect(bodyWords(rtfOf(section((s) => s.body.withParagraph((p) => p.flags("suppressHyphenation").withText("x")))))).toContain("\\hyphpar0")
+  })
+
+  it.fails("bug: noWidowControl is written as \\nowidctl instead of \\nowidctlpar", () => {
+    expect(bodyWords(rtfOf(section((s) => s.body.withParagraph((p) => p.flags("noWidowControl").withText("x")))))).toContain("\\nowidctlpar")
+  })
+})

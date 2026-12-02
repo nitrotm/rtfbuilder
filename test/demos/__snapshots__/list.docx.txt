@@ -1,0 +1,2511 @@
+=== [Content_Types].xml ===
+Default jpeg = image/jpeg
+Default jpg = image/jpeg
+Default png = image/png
+Default rels = application/vnd.openxmlformats-package.relationships+xml
+Default xml = application/xml
+Override /_rels/.rels = application/vnd.openxmlformats-package.relationships+xml
+Override /docProps/app.xml = application/vnd.openxmlformats-officedocument.extended-properties+xml
+Override /docProps/core.xml = application/vnd.openxmlformats-package.core-properties+xml
+Override /docProps/custom.xml = application/vnd.openxmlformats-officedocument.custom-properties+xml
+Override /word/_rels/document.xml.rels = application/vnd.openxmlformats-package.relationships+xml
+Override /word/document.xml = application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml
+Override /word/fontTable.xml = application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml
+Override /word/numbering.xml = application/vnd.openxmlformats-officedocument.wordprocessingml.numbering+xml
+Override /word/settings.xml = application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml
+Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml
+
+=== _rels/.rels ===
+<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officedocument/2006/relationships/metadata/core-properties" Target="docProps/core.xml" />
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml" />
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties" Target="docProps/custom.xml" />
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml" />
+</Relationships>
+
+=== docProps/app.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">
+  <Template>
+  </Template>
+  <TotalTime>0</TotalTime>
+  <Application>rftbuilder/1.0</Application>
+  <AppVersion>1.0000</AppVersion>
+  <Pages>1</Pages>
+  <Words>0</Words>
+  <Characters>0</Characters>
+  <CharactersWithSpaces>0</CharactersWithSpaces>
+  <Paragraphs>0</Paragraphs>
+</Properties>
+
+=== docProps/core.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <dc:creator />
+  <dc:description />
+  <dc:language>en-US</dc:language>
+  <dc:subject />
+  <dc:title />
+  <cp:lastModifiedBy />
+  <cp:revision>0</cp:revision>
+  <cp:keywords />
+  <dcterms:created xsi:type="dcterms:W3CDTF">2024-01-15T10:30:00.000Z</dcterms:created>
+  <dcterms:modified xsi:type="dcterms:W3CDTF">2024-01-15T10:30:00.000Z</dcterms:modified>
+</cp:coreProperties>
+
+=== docProps/custom.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">
+</Properties>
+
+=== word/_rels/document.xml.rels ===
+<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml" />
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml" />
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml" />
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/numbering" Target="numbering.xml" />
+</Relationships>
+
+=== word/document.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="300" w:after="600" />
+        <w:jc w:val="center" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="52" />
+          <w:szCs w:val="52" />
+        </w:rPr>
+        <w:t>RTF Lists Demo</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>This document demonstrates various types of lists and list formatting options available in RTF.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="400" w:after="200" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="48" />
+          <w:szCs w:val="48" />
+        </w:rPr>
+        <w:t>1. Simple Bullet Lists</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>A basic bulleted list with default formatting:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="1" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>First item in the list</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="1" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Second item in the list</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="1" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Third item in the list</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="1" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Fourth item in the list</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="240" w:after="240" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>A bulleted list with formatted text:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="2" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Bold item</w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve"> with regular text</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="2" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Italic item</w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve"> with regular text</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="2" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">Item with </w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:color w:val="00008b" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>colored text</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="2" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">Item with </w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:color w:val="ff0000" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>multiple</w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve"> </w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+          <w:u w:val="single" />
+        </w:rPr>
+        <w:t>formats</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="400" w:after="200" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="48" />
+          <w:szCs w:val="48" />
+        </w:rPr>
+        <w:t>2. Nested Lists</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Lists can be nested to create hierarchical structures:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="3" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Top level item 1</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="1" />
+          <w:numId w:val="3" />
+        </w:numPr>
+        <w:ind w:start="1080" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Second level item 1.1</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="2" />
+          <w:numId w:val="3" />
+        </w:numPr>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Third level item 1.1.1</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="2" />
+          <w:numId w:val="3" />
+        </w:numPr>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Third level item 1.1.2</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="1" />
+          <w:numId w:val="3" />
+        </w:numPr>
+        <w:ind w:start="1080" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Second level item 1.2</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="3" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Top level item 2</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="1" />
+          <w:numId w:val="3" />
+        </w:numPr>
+        <w:ind w:start="1080" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Second level item 2.1</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="1" />
+          <w:numId w:val="3" />
+        </w:numPr>
+        <w:ind w:start="1080" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Second level item 2.2</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="2" />
+          <w:numId w:val="3" />
+        </w:numPr>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Third level item 2.2.1</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="3" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Top level item 3</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="400" w:after="200" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="48" />
+          <w:szCs w:val="48" />
+        </w:rPr>
+        <w:t>3. Mixed Content in List Items</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>List items can contain various types of content:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="4" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Item with a paragraph</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:ind w:start="720" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>This is a paragraph within a list item. It can contain multiple sentences and formatting. Lorem ipsum dolor sit amet, consectetur adipiscing elit.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="4" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Item with multiple paragraphs:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:ind w:start="720" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>First paragraph in the list item.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:ind w:start="720" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Second paragraph in the list item.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:ind w:start="720" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">Third paragraph with </w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:color w:val="008000" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>formatted text</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="4" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Item with a nested list and text:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:ind w:start="720" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Some explanatory text before the nested list.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="1" />
+          <w:numId w:val="4" />
+        </w:numPr>
+        <w:ind w:start="1080" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Nested item 1</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="1" />
+          <w:numId w:val="4" />
+        </w:numPr>
+        <w:ind w:start="1080" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Nested item 2</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="1" />
+          <w:numId w:val="4" />
+        </w:numPr>
+        <w:ind w:start="1080" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Nested item 3</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:ind w:start="720" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Some text after the nested list.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="400" w:after="200" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="48" />
+          <w:szCs w:val="48" />
+        </w:rPr>
+        <w:t>4. Complex Nested Structure</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>A more complex example showing multiple levels of nesting:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Project Planning</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="1" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1080" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Requirements Analysis</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="2" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Gather stakeholder requirements</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="2" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Document functional specifications</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="2" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Create use cases</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="2" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Review and approval</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="3" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1800" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Internal review</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="3" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1800" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Stakeholder review</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="3" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1800" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Sign-off</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="1" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1080" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Design Phase</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="2" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>System architecture</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="2" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Database design</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="2" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>User interface mockups</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="2" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>API specifications</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="1" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1080" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Implementation</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="2" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Backend development</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="3" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1800" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Database setup</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="3" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1800" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>API development</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="3" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1800" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Business logic</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="2" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Frontend development</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="3" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1800" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>UI components</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="3" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1800" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>State management</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="3" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1800" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Integration</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="1" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1080" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Testing</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="2" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Unit testing</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="2" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Integration testing</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="2" />
+          <w:numId w:val="5" />
+        </w:numPr>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>User acceptance testing</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="400" w:after="200" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="48" />
+          <w:szCs w:val="48" />
+        </w:rPr>
+        <w:t>5. Lists with Different Formatting Styles</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Lists with custom formatting and spacing:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Compact List:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="6" />
+        </w:numPr>
+        <w:spacing w:before="40" w:after="40" />
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Item 1 with minimal spacing</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="6" />
+        </w:numPr>
+        <w:spacing w:before="40" w:after="40" />
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Item 2 with minimal spacing</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="6" />
+        </w:numPr>
+        <w:spacing w:before="40" w:after="40" />
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Item 3 with minimal spacing</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Spaced List:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="7" />
+        </w:numPr>
+        <w:spacing w:before="160" w:after="160" />
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Item 1 with more spacing</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="7" />
+        </w:numPr>
+        <w:spacing w:before="160" w:after="160" />
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Item 2 with more spacing</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="7" />
+        </w:numPr>
+        <w:spacing w:before="160" w:after="160" />
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Item 3 with more spacing</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:before="400" w:after="200" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="48" />
+          <w:szCs w:val="48" />
+        </w:rPr>
+        <w:t>6. Lists with Long Content</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Lists can contain lengthy items with multiple lines of text:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="8" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>This is a very long list item that contains multiple sentences. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="8" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Another lengthy item with detailed information. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="8" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>A shorter item for contrast.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:numPr>
+          <w:ilvl w:val="0" />
+          <w:numId w:val="8" />
+        </w:numPr>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Final long item: Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</w:t>
+      </w:r>
+    </w:p>
+    <w:sectPr>
+      <w:pgSz w:w="11906" w:h="16838" w:orient="portrait" />
+      <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:gutter="0" w:header="708" w:footer="708" />
+    </w:sectPr>
+  </w:body>
+</w:document>
+
+=== word/fontTable.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:fonts xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:font w:name="Times New Roman">
+    <w:family w:val="roman" />
+    <w:pitch w:val="variable" />
+  </w:font>
+  <w:font w:name="Arial">
+    <w:family w:val="swiss" />
+  </w:font>
+  <w:font w:name="Times New Roman">
+    <w:family w:val="roman" />
+  </w:font>
+  <w:font w:name="Courier New">
+    <w:family w:val="modern" />
+  </w:font>
+</w:fonts>
+
+=== word/numbering.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:numbering xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:abstractNum w:abstractNumId="1">
+    <w:lvl w:ilvl="0">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="1">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="◦" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1080" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="2">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="▪" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="3">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="▫" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1800" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="4">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2160" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="5">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2520" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="6">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2880" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="7">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="3240" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="8">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="3600" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+  </w:abstractNum>
+  <w:abstractNum w:abstractNumId="2">
+    <w:lvl w:ilvl="0">
+      <w:start w:val="1" />
+      <w:numFmt w:val="decimal" />
+      <w:lvlText w:val="%1." />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="1">
+      <w:start w:val="1" />
+      <w:numFmt w:val="decimal" />
+      <w:lvlText w:val="%2." />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1080" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="2">
+      <w:start w:val="1" />
+      <w:numFmt w:val="decimal" />
+      <w:lvlText w:val="%3." />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="3">
+      <w:start w:val="1" />
+      <w:numFmt w:val="decimal" />
+      <w:lvlText w:val="%4." />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1800" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="4">
+      <w:start w:val="1" />
+      <w:numFmt w:val="decimal" />
+      <w:lvlText w:val="%5." />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2160" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="5">
+      <w:start w:val="1" />
+      <w:numFmt w:val="decimal" />
+      <w:lvlText w:val="%6." />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2520" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="6">
+      <w:start w:val="1" />
+      <w:numFmt w:val="decimal" />
+      <w:lvlText w:val="%7." />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2880" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="7">
+      <w:start w:val="1" />
+      <w:numFmt w:val="decimal" />
+      <w:lvlText w:val="%8." />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="3240" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="8">
+      <w:start w:val="1" />
+      <w:numFmt w:val="decimal" />
+      <w:lvlText w:val="%9." />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="3600" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+  </w:abstractNum>
+  <w:abstractNum w:abstractNumId="3">
+    <w:lvl w:ilvl="0">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="1">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="◦" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1080" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="2">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="▪" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="3">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="▫" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1800" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="4">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2160" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="5">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2520" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="6">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2880" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="7">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="3240" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="8">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="3600" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+  </w:abstractNum>
+  <w:abstractNum w:abstractNumId="4">
+    <w:lvl w:ilvl="0">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="1">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="◦" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1080" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="2">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="▪" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="3">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="▫" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1800" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="4">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2160" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="5">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2520" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="6">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2880" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="7">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="3240" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="8">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="3600" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+  </w:abstractNum>
+  <w:abstractNum w:abstractNumId="5">
+    <w:lvl w:ilvl="0">
+      <w:start w:val="1" />
+      <w:numFmt w:val="decimal" />
+      <w:lvlText w:val="%1." />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="1">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="◦" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1080" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="2">
+      <w:start w:val="1" />
+      <w:numFmt w:val="decimal" />
+      <w:lvlText w:val="%3." />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="3">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="▫" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1800" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="4">
+      <w:start w:val="1" />
+      <w:numFmt w:val="decimal" />
+      <w:lvlText w:val="%5." />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2160" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+  </w:abstractNum>
+  <w:abstractNum w:abstractNumId="6">
+    <w:lvl w:ilvl="0">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="1">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="◦" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1080" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="2">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="▪" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="3">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="▫" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1800" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="4">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2160" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="5">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2520" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="6">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2880" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="7">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="3240" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="8">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="3600" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+  </w:abstractNum>
+  <w:abstractNum w:abstractNumId="7">
+    <w:lvl w:ilvl="0">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="1">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="◦" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1080" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="2">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="▪" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="3">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="▫" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1800" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="4">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2160" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="5">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2520" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="6">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2880" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="7">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="3240" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="8">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="3600" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+  </w:abstractNum>
+  <w:abstractNum w:abstractNumId="8">
+    <w:lvl w:ilvl="0">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="720" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="1">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="◦" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1080" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="2">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="▪" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1440" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="3">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="▫" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="1800" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="4">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2160" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="5">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2520" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="6">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="2880" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="7">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="3240" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+    <w:lvl w:ilvl="8">
+      <w:start w:val="1" />
+      <w:numFmt w:val="bullet" />
+      <w:lvlText w:val="•" />
+      <w:lvlJc w:val="start" />
+      <w:pPr>
+        <w:tabs>
+          <w:tab w:val="num" w:pos="0" />
+        </w:tabs>
+        <w:ind w:start="3600" w:hanging="360" />
+      </w:pPr>
+    </w:lvl>
+  </w:abstractNum>
+  <w:num w:numId="1">
+    <w:abstractNumId w:val="1" />
+  </w:num>
+  <w:num w:numId="2">
+    <w:abstractNumId w:val="2" />
+  </w:num>
+  <w:num w:numId="3">
+    <w:abstractNumId w:val="3" />
+  </w:num>
+  <w:num w:numId="4">
+    <w:abstractNumId w:val="4" />
+  </w:num>
+  <w:num w:numId="5">
+    <w:abstractNumId w:val="5" />
+  </w:num>
+  <w:num w:numId="6">
+    <w:abstractNumId w:val="6" />
+  </w:num>
+  <w:num w:numId="7">
+    <w:abstractNumId w:val="7" />
+  </w:num>
+  <w:num w:numId="8">
+    <w:abstractNumId w:val="8" />
+  </w:num>
+</w:numbering>
+
+=== word/settings.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:view w:val="print" />
+  <w:zoom w:percent="100%" />
+  <w:defaultTabStop w:val="720" />
+  <w:footnotePr>
+    <w:pos w:val="pageBottom" />
+    <w:numFmt w:val="decimal" />
+    <w:numStart w:val="1" />
+    <w:numRestart w:val="continuous" />
+  </w:footnotePr>
+  <w:endnotePr>
+    <w:pos w:val="docEnd" />
+    <w:numFmt w:val="decimal" />
+    <w:numStart w:val="1" />
+    <w:numRestart w:val="continuous" />
+  </w:endnotePr>
+  <w:compat>
+    <w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="12" />
+  </w:compat>
+</w:settings>
+
+=== word/styles.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults>
+    <w:rPrDefault>
+      <w:rPr>
+        <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+        <w:kern w:val="2" />
+        <w:sz w:val="24" />
+        <w:szCs w:val="24" />
+        <w:lang w:val="en-US" />
+      </w:rPr>
+    </w:rPrDefault>
+    <w:pPrDefault>
+      <w:pPr>
+        <w:suppressAutoHyphens />
+      </w:pPr>
+    </w:pPrDefault>
+  </w:docDefaults>
+  <w:style w:type="paragraph" w:styleId="default">
+    <w:name w:val="RTF" />
+    <w:next w:val="default" />
+    <w:qFormat />
+    <w:rPr>
+      <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+      <w:sz w:val="24" />
+      <w:szCs w:val="24" />
+    </w:rPr>
+  </w:style>
+</w:styles>
