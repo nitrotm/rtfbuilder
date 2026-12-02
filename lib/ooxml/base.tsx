@@ -89,6 +89,11 @@ export type OOXMLDocumentModel = RichTextDocumentModel & {
   mediaCount: number
 }
 
+/** Style id of a style alias (identical styles share one registry entry, written under the name of that entry) */
+export function styleId(model: OOXMLDocumentModel, alias: string): string {
+  return model.styleRegistry.get(alias).name
+}
+
 /** Convert RTFColor to hex string */
 export function convertColorToHex(color: Partial<RTFColor>): string {
   return [

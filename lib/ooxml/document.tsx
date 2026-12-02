@@ -11,6 +11,7 @@ import {
   OOXMLDocumentModel,
   RELATIONSHIPS_OFFICE_DOCUMENT_NS,
   SectionGeometry,
+  styleId,
   WORDPROCESSINGML_MAIN_NS,
   XML_STANDALONE_HEADER,
 } from "./base"
@@ -129,12 +130,12 @@ export function generateStyles(model: OOXMLDocumentModel): string {
     // Add style name
     styleChildren.push(<w:name w:val={style.name || styleEntry.name} />)
     if (style.baseStyleAlias !== undefined) {
-      styleChildren.push(<w:basedOn w:val={style.baseStyleAlias} />)
+      styleChildren.push(<w:basedOn w:val={styleId(model, style.baseStyleAlias)} />)
     } else if ((style.type || "paragraph") === "paragraph" && styleEntry.name !== DEFAULT_PARAGRAPH_STYLE_ALIAS) {
       // paragraph styles inherit from the default paragraph style (character styles cannot be based on a paragraph style)
       styleChildren.push(<w:basedOn w:val={DEFAULT_PARAGRAPH_STYLE_ALIAS} />)
     }
-    styleChildren.push(<w:next w:val={style.nextStyleAlias || styleEntry.name} />)
+    styleChildren.push(<w:next w:val={style.nextStyleAlias !== undefined ? styleId(model, style.nextStyleAlias) : styleEntry.name} />)
 
     // Add qFormat for quick styles (assuming all styles are quick styles for now)
     styleChildren.push(<w:qFormat />)

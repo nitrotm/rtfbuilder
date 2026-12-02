@@ -10,6 +10,7 @@ import {
   SectionGeometry,
   DRAWINGML_WORDPROCESSING_NS,
   OOXMLRelationship,
+  styleId,
 } from "./base"
 
 function spacePreserve(text: string): string | undefined {
@@ -59,7 +60,7 @@ export function generateCharacterStyles(
   const styleName = element?.formatting?.styleAlias
 
   if (styleName !== undefined) {
-    formattingChildren.push(<w:rStyle w:val={styleName} />)
+    formattingChildren.push(<w:rStyle w:val={styleId(model, styleName)} />)
   }
 
   const flags = formatting.flags || []

@@ -2,7 +2,7 @@ import { DEFAULT_PARAGRAPH_STYLE_ALIAS, DEFAULT_TAB_WIDTH } from "../document"
 import { RTFCharacterFormatting, RTFParagraphElement, RTFParagraphFormatting } from "../types"
 import { RTFRegistry, toTwip } from "../utils"
 
-import { convertBorderProps, convertColorToHex, OOXMLDocumentModel, OOXMLRelationship, SectionGeometry } from "./base"
+import { convertBorderProps, convertColorToHex, OOXMLDocumentModel, OOXMLRelationship, SectionGeometry, styleId } from "./base"
 import { generateCharacterElement, generateCharacterStyles } from "./character"
 
 /** Generate paragraph from RTFParagraphElement */
@@ -22,7 +22,7 @@ export function generateParagraph(
     formatting = { ...(style.item.paragraphFormatting || {}), ...formatting, styleAlias: undefined }
     characterFormatting = { ...(style.item.characterFormatting || {}), ...characterFormatting, styleAlias: undefined }
   }
-  formattingChildren.push(<w:pStyle w:val={element.formatting.styleAlias || DEFAULT_PARAGRAPH_STYLE_ALIAS} />)
+  formattingChildren.push(<w:pStyle w:val={styleId(model, element.formatting.styleAlias || DEFAULT_PARAGRAPH_STYLE_ALIAS)} />)
 
   const flags = formatting.flags || []
   let firstLineIndent = formatting.firstLineIndent !== undefined ? toTwip(formatting.firstLineIndent) : undefined

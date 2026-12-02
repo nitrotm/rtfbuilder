@@ -594,7 +594,7 @@ describe("ooxml document.xml", () => {
       expect(runProperties(docx, "quoted")).not.toContain("rStyle")
     })
 
-    it.fails("bug: a paragraph using a style identical to another one references an undefined style id", () => {
+    it("references the registered style id when a paragraph uses a style identical to another one", () => {
       const docx = renderDocx(
         doc((b) => {
           b.withStyle("first", { type: "paragraph", name: "Same", paragraphFormatting: { spaceAfter: pt(6) } })
