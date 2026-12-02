@@ -18,7 +18,7 @@ import {
 /** Generate section content from RTFSection */
 export function generateSection(model: OOXMLDocumentModel, section: RTFSection, index: number): JSX.IntrinsicElements[] {
   const content: JSX.IntrinsicElements[] = []
-  const [properties, geometry] = generateSectionProperties(model, section, index)
+  const geometry = generateSectionGeometry(model, section)
 
   content.push(...generateElements(model, model.relationshipRegistries["document.xml"], geometry, section.content))
 
@@ -27,7 +27,9 @@ export function generateSection(model: OOXMLDocumentModel, section: RTFSection, 
     content.push(<w:p></w:p>)
   }
 
-  // Add section properties at the end
+  // Add section properties at the end (generated after the content, as they depend on the footnotes it contains)
+  const properties = generateSectionProperties(model, section, index, geometry)
+
   if (index < model.sections.length - 1) {
     content.push(
       <w:p>
@@ -40,9 +42,8 @@ export function generateSection(model: OOXMLDocumentModel, section: RTFSection, 
   return content
 }
 
-/** Generate section properties */
-function generateSectionProperties(model: OOXMLDocumentModel, section: RTFSection, index: number): [JSX.IntrinsicElements, SectionGeometry] {
-  const sectPrChildren: JSX.IntrinsicElements[] = []
+/** Compute the page geometry of a section */
+function generateSectionGeometry(model: OOXMLDocumentModel, section: RTFSection): SectionGeometry {
   const formatting = section.formatting
   const pageWidth: number = toTwip(
     formatting.pageWidth ?? (formatting.landscape !== model.pageSetup.landscape ? model.pageSetup.paperHeight : model.pageSetup.paperWidth)
@@ -55,7 +56,7 @@ function generateSectionProperties(model: OOXMLDocumentModel, section: RTFSectio
   const marginTop: number = toTwip(formatting.margin?.top ?? model.pageSetup.margin?.top)
   const marginBottom: number = toTwip(formatting.margin?.bottom ?? model.pageSetup.margin?.bottom)
   const gutter = toTwip(section.formatting.gutter || model.pageSetup.gutter)
-  const geometry: SectionGeometry = {
+  return {
     pageWidth,
     pageHeight,
     marginLeft,
@@ -66,6 +67,13 @@ function generateSectionProperties(model: OOXMLDocumentModel, section: RTFSectio
     contentWidth: pageWidth - marginLeft - marginRight - gutter,
     contentHeight: pageHeight - marginTop - marginBottom,
   }
+}
+
+/** Generate section properties */
+function generateSectionProperties(model: OOXMLDocumentModel, section: RTFSection, index: number, geometry: SectionGeometry): JSX.IntrinsicElements {
+  const sectPrChildren: JSX.IntrinsicElements[] = []
+  const formatting = section.formatting
+  const { pageWidth, pageHeight, marginLeft, marginRight, marginTop, marginBottom, gutter } = geometry
 
   // Headers and footers
   function registerHeader(kind: "first" | "even" | "default", content: RTFElement[]): string {
@@ -236,5 +244,5 @@ function generateSectionProperties(model: OOXMLDocumentModel, section: RTFSectio
     sectPrChildren.push(<w:titlePg />)
   }
 
-  return [<w:sectPr>{sectPrChildren}</w:sectPr>, geometry]
+  return <w:sectPr>{sectPrChildren}</w:sectPr>
 }

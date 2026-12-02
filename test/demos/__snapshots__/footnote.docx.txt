@@ -440,6 +440,12 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       </w:r>
     </w:p>
     <w:sectPr>
+      <w:footnotePr>
+        <w:numFmt w:val="lowerLetter" />
+      </w:footnotePr>
+      <w:endnotePr>
+        <w:numFmt w:val="upperRoman" />
+      </w:endnotePr>
       <w:pgSz w:w="11906" w:h="16838" w:orient="portrait" />
       <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:gutter="0" w:header="708" w:footer="708" />
     </w:sectPr>

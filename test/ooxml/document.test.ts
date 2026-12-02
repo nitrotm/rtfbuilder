@@ -622,7 +622,7 @@ describe("ooxml document.xml", () => {
       expect(els(docx.xml("word/document.xml"), "w:sectPr")).toHaveLength(1)
     })
 
-    it.fails("bug: the section of a single-section document lacks footnotePr when it has footnotes", () => {
+    it("writes footnotePr in the section of a single-section document with footnotes", () => {
       const docx = renderDocx(section((s) => s.body.withText("text").withFootnote("1", "note").closeParagraph()))
 
       expect(childNames(lastSectPr(docx))).toContain("footnotePr")
