@@ -209,11 +209,6 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     </w:p>
     <w:p>
       <w:pPr>
-        <w:pageBreakBefore />
-      </w:pPr>
-    </w:p>
-    <w:p>
-      <w:pPr>
         <w:pStyle w:val="default" />
         <w:spacing w:before="400" w:after="200" />
       </w:pPr>
@@ -357,11 +352,6 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     </w:p>
     <w:p>
       <w:pPr>
-        <w:pageBreakBefore />
-      </w:pPr>
-    </w:p>
-    <w:p>
-      <w:pPr>
         <w:pStyle w:val="default" />
         <w:spacing w:before="400" w:after="200" />
       </w:pPr>
@@ -464,11 +454,6 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           <w:pgSz w:w="11906" w:h="16838" w:orient="portrait" />
           <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:gutter="0" w:header="708" w:footer="708" />
         </w:sectPr>
-      </w:pPr>
-    </w:p>
-    <w:p>
-      <w:pPr>
-        <w:pageBreakBefore />
       </w:pPr>
     </w:p>
     <w:p>
@@ -637,11 +622,6 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           <w:pgSz w:w="11906" w:h="16838" w:orient="portrait" />
           <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:gutter="0" w:header="708" w:footer="708" />
         </w:sectPr>
-      </w:pPr>
-    </w:p>
-    <w:p>
-      <w:pPr>
-        <w:pageBreakBefore />
       </w:pPr>
     </w:p>
     <w:p>

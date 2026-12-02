@@ -628,7 +628,7 @@ describe("ooxml document.xml", () => {
       expect(childNames(lastSectPr(docx))).toContain("footnotePr")
     })
 
-    it.fails("bug: a continuous section break still forces a page break paragraph", () => {
+    it("does not force a page break before a section with a continuous section break", () => {
       const docx = renderDocx(
         doc((b) => {
           b.withSection((s) => s.body.withText("one").closeParagraph())

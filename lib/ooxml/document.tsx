@@ -56,18 +56,8 @@ export function generateDocument(model: OOXMLDocumentModel): string {
   const bodyContent: JSX.IntrinsicElements[] = []
 
   // Generate all sections
+  // Each section ends with its properties, whose section break type (a new page by default) starts the section
   for (const [index, section] of model.sections.entries()) {
-    if (index > 0) {
-      bodyContent.push(
-        <w:p>
-          <w:pPr>
-            <w:pageBreakBefore />
-          </w:pPr>
-        </w:p>
-      )
-    }
-
-    // Generate the section content
     bodyContent.push(...generateSection(model, section, index))
   }
 
