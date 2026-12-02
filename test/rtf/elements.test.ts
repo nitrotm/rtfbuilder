@@ -113,6 +113,54 @@ describe("paragraph formatting", () => {
     expect(plainText(rtf)).toBe("one\ntwo")
   })
 
+  it("writes custom tab stops with their alignment and leader before their position", () => {
+    const words = bodyWords(
+      rtfOf(
+        section((s) =>
+          s.body.withParagraph((p) =>
+            p
+              .tabStop(pt(10))
+              .tabStop(pt(20), { align: "center", leader: "hyphen" })
+              .tabStop(pt(30), { align: "right", leader: "dot" })
+              .tabStop(pt(40), { align: "decimal", leader: "underscore" })
+              .tabStop(pt(50), { leader: "middleDot" })
+              .tabStop(pt(60), { leader: "heavy" })
+              .withText("a", { special: "tab" }, "b")
+          )
+        )
+      )
+    )
+    const tabs = words.slice(words.indexOf("\\tx200"), words.indexOf("\\tx1200") + 1)
+
+    expect(tabs).toEqual([
+      "\\tx200",
+      "\\tqc",
+      "\\tlhyph",
+      "\\tx400",
+      "\\tqr",
+      "\\tldot",
+      "\\tx600",
+      "\\tqdec",
+      "\\tlul",
+      "\\tx800",
+      "\\tlmdot",
+      "\\tx1000",
+      "\\tlth",
+      "\\tx1200",
+    ])
+  })
+
+  it("writes the tab stops of a paragraph style in the stylesheet", () => {
+    const rtf = rtfOf(
+      doc((b) => {
+        b.withStyle("footer", { type: "paragraph", paragraphFormatting: { tabs: [{ position: pt(100), align: "right" }] } })
+        b.withSection((s) => s.body.withParagraph((p) => p.style("footer").withText("x")))
+      })
+    )
+
+    expect(controlWords(onlyGroup(rtf, "stylesheet"))).toEqual(expect.arrayContaining(["\\tqr", "\\tx2000"]))
+  })
+
   it("writes the outline level of a paragraph as \\outlinelevel", () => {
     expect(bodyWords(rtfOf(section((s) => s.body.withParagraph((p) => p.outlineLevel(4).withText("x")))))).toContain("\\outlinelevel4")
   })

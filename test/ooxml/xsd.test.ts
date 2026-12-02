@@ -172,6 +172,20 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
     expect(xsdProblems(docx)).toEqual([])
   })
 
+  it("validates custom tab stops in paragraphs and styles", () => {
+    const docx = renderDocx(
+      doc((b) => {
+        b.withStyle("footer", { type: "paragraph", paragraphFormatting: { tabs: [{ position: pt(100), align: "center" }] } })
+        b.withSection((s) => {
+          s.footer.withParagraph((p) => p.style("footer").tabStop(pt(400), { align: "right", leader: "heavy" }).withText("a", { special: "tab" }, "b"))
+          s.body.withParagraph((p) => p.tabStop(pt(50), { leader: "hyphen" }).tabStop(pt(80), { align: "decimal", leader: "underscore" }).withText("x"))
+        })
+      })
+    )
+
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
   it("validates headings of every level and outline levels", () => {
     const docx = renderDocx(
       section((s) => {

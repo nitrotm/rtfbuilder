@@ -600,6 +600,38 @@ describe("ooxml document.xml", () => {
     })
   })
 
+  describe("tab stops", () => {
+    it("writes custom tab stops after the shading, with logical alignments and leaders", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withColor("grey", { red: 200, green: 200, blue: 200 })
+          b.withSection((s) =>
+            s.body.withParagraph((p) =>
+              p
+                .backgroundColor("grey")
+                .flags("suppressHyphenation")
+                .tabStop(pt(30), { align: "right", leader: "dot" })
+                .tabStop(pt(10))
+                .tabStop(pt(20), { align: "center", leader: "none" })
+                .tabStop(pt(40), { align: "decimal", leader: "middleDot" })
+                .withText("x")
+            )
+          )
+        })
+      )
+      const pPr = el(paragraph(docx, "x"), "w:pPr")
+      const tabs = els(el(pPr, "w:tabs"), "w:tab").map((tab) => [attr(tab, "w:val"), attr(tab, "w:leader"), attr(tab, "w:pos")])
+
+      expect(childNames(pPr).slice(1, 4)).toEqual(["shd", "tabs", "suppressAutoHyphens"])
+      expect(tabs).toEqual([
+        ["start", null, "200"],
+        ["center", null, "400"],
+        ["end", "dot", "600"],
+        ["decimal", "middleDot", "800"],
+      ])
+    })
+  })
+
   describe("headings", () => {
     it("writes the outline level of a paragraph after its alignment", () => {
       const docx = renderDocx(section((s) => s.body.withParagraph((p) => p.center().outlineLevel(3).withText("x"))))

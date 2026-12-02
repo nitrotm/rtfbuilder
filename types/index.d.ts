@@ -126,7 +126,7 @@ declare global {
       "w:szCs": { "w:val"?: number }
       "w:instrText": { "xml:space"?: string; children?: any }
       "w:t": { "xml:space"?: string; children?: any }
-      "w:tab": {} | { "w:val": string; "w:pos": number }
+      "w:tab": {} | { "w:val": string; "w:leader"?: string; "w:pos": number }
       "w:tbl": { children?: any }
       "w:tblBorders": { children?: any }
       "w:tblCellMar": { children?: any }

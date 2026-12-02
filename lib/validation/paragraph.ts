@@ -1,5 +1,6 @@
 import { RichTextDocumentModel } from "../document"
 import { RTFParagraphElement, RTFParagraphFormatting } from "../types"
+import { toTwip } from "../utils"
 
 import { validateRTFBorders, validateRTFSize } from "./base"
 import { validateCharacter } from "./character"
@@ -26,6 +27,28 @@ export function validateParagraphFormatting(model: RichTextDocumentModel, format
   validateRTFSize(formatting.rightIndent, "rightIndent", true, true)
   validateRTFSize(formatting.spaceBefore, "spaceBefore", true)
   validateRTFSize(formatting.spaceAfter, "spaceAfter", true)
+
+  // Custom tab stops
+  if (formatting.tabs !== undefined) {
+    const positions = new Set<number>()
+
+    formatting.tabs.forEach((tab, index) => {
+      if (tab.position === undefined) {
+        throw new Error(`tabs[${index}].position is required`)
+      }
+      validateRTFSize(tab.position, `tabs[${index}].position`)
+      if (tab.align !== undefined && !["left", "center", "right", "decimal"].includes(tab.align)) {
+        throw new Error(`Tab stop alignment must be "left", "center", "right" or "decimal", got ${tab.align}`)
+      }
+      if (tab.leader !== undefined && !["none", "dot", "middleDot", "hyphen", "underscore", "heavy"].includes(tab.leader)) {
+        throw new Error(`Tab stop leader must be "none", "dot", "middleDot", "hyphen", "underscore" or "heavy", got ${tab.leader}`)
+      }
+      if (positions.has(toTwip(tab.position))) {
+        throw new Error(`Tab stops must have distinct positions, got ${toTwip(tab.position)} twips twice`)
+      }
+      positions.add(toTwip(tab.position))
+    })
+  }
 
   // Style & effects
   validateRTFBorders(model, formatting.borders, "borders")

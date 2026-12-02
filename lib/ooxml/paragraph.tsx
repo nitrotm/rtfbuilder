@@ -1,5 +1,5 @@
 import { DEFAULT_PARAGRAPH_STYLE_ALIAS, DEFAULT_TAB_WIDTH, resolveParagraphFormatting } from "../document"
-import { RTFParagraphElement, RTFParagraphFormatting } from "../types"
+import { RTFParagraphElement, RTFParagraphFormatting, RTFTabStop } from "../types"
 import { RTFRegistry, toTwip } from "../utils"
 
 import { convertBorderProps, convertColorToHex, numberingId, OOXMLDocumentModel, OOXMLRelationship, SectionGeometry, styleId } from "./base"
@@ -65,6 +65,21 @@ export function generateParagraphProperties(
   }
   if (formatting.backgroundColorAlias !== undefined) {
     children.push(<w:shd w:val="clear" w:fill={convertColorToHex(model.colorRegistry.get(formatting.backgroundColorAlias).item)} />)
+  }
+  if (formatting.tabs !== undefined && formatting.tabs.length > 0) {
+    const alignMap: Record<NonNullable<RTFTabStop["align"]>, string> = { left: "start", center: "center", right: "end", decimal: "decimal" }
+
+    children.push(
+      <w:tabs>
+        {formatting.tabs.map((tab) => (
+          <w:tab
+            w:val={alignMap[tab.align || "left"]}
+            w:leader={tab.leader !== undefined && tab.leader !== "none" ? tab.leader : undefined}
+            w:pos={toTwip(tab.position)}
+          />
+        ))}
+      </w:tabs>
+    )
   }
   if (flags.includes("suppressHyphenation")) {
     children.push(<w:suppressAutoHyphens />)

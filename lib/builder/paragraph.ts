@@ -7,11 +7,12 @@ import {
   RTFPictureData,
   RTFPictureFormatting,
   RTFSize,
+  RTFTabStop,
 } from "../types"
 
 import { RTFBuilder, RTFSpecialContent } from "./base"
 import { CharacterBuilder } from "./character"
-import { pt } from "../utils"
+import { pt, toTwip } from "../utils"
 
 export class ParagraphBuilder extends RTFBuilder<RTFParagraphElement> {
   private readonly _children: CharacterBuilder[] = []
@@ -226,6 +227,13 @@ export class ParagraphBuilder extends RTFBuilder<RTFParagraphElement> {
   flags(...flags: RTFParagraphFlag[]): this {
     this._formatting.flags ||= []
     this._formatting.flags.push(...flags)
+    return this
+  }
+  /** Add a custom tab stop (the stops stay ordered by position) */
+  tabStop(position: RTFSize, options: Omit<RTFTabStop, "position"> = {}): this {
+    const tabs = [...(this._formatting.tabs || []), { position, ...options }]
+
+    this._formatting.tabs = tabs.sort((a, b) => toTwip(a.position) - toTwip(b.position))
     return this
   }
   /** Outline level 0-8 (as heading 1-9) */

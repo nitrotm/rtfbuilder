@@ -1,5 +1,5 @@
 import { RichTextDocumentModel, DEFAULT_TAB_WIDTH, resolveParagraphFormatting } from "../document"
-import { RTFParagraphElement, RTFParagraphFlag, RTFParagraphFormatting } from "../types"
+import { RTFParagraphElement, RTFParagraphFlag, RTFParagraphFormatting, RTFTabStop } from "../types"
 import { toTwip } from "../utils"
 
 import { escapeRTFText, generateBorderStyle, SectionGeometry } from "./base"
@@ -69,6 +69,21 @@ export function generateParagraphFormatting(model: RichTextDocumentModel, format
         parts.push(`\\sl${lineSpacing}\\slmult1`)
         break
     }
+  }
+
+  // Custom tab stops: alignment and leader, then position
+  for (const tab of formatting.tabs || []) {
+    const alignMap: Record<NonNullable<RTFTabStop["align"]>, string> = { left: "", center: "\\tqc", right: "\\tqr", decimal: "\\tqdec" }
+    const leaderMap: Record<NonNullable<RTFTabStop["leader"]>, string> = {
+      none: "",
+      dot: "\\tldot",
+      middleDot: "\\tlmdot",
+      hyphen: "\\tlhyph",
+      underscore: "\\tlul",
+      heavy: "\\tlth",
+    }
+
+    parts.push(`${alignMap[tab.align || "left"]}${leaderMap[tab.leader || "none"]}\\tx${toTwip(tab.position)}`)
   }
 
   // Paragraph borders

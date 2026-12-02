@@ -50,7 +50,14 @@ builder.withSection((section) => {
 
   // Header and Footer for other pages in section 1
   section.header.withText({ italic: true }, "Section 1 Header - Page ", { special: "pageNumber" })
-  section.footer.withText("Section 1 Footer - Page ", { special: "pageNumber" }, " of ", { special: "totalPages" })
+  // Footer with a left, a centered and a right part, aligned with tab stops at the center and at the right margin
+  section.footer.withParagraph((p) => {
+    p.tabStop(section.computedContentWidth / 2, { align: "center" })
+    p.tabStop(section.computedContentWidth, { align: "right", leader: "dot" })
+    p.withText("RTF Sections Demo", { special: "tab" }, "Section 1", { special: "tab" }, "Page ", { special: "pageNumber" }, " of ", {
+      special: "totalPages",
+    })
+  })
 
   section.body.withTitle("Section 1: Basic Section with first page Headers and Footers").closeParagraph()
 

@@ -30,7 +30,7 @@ Then, there is plenty of room for improvements and additional features; contribu
 - [x] A renderer for OOXML (but only for cross-compatible features with RTF)
 - [ ] Implementation of additional RTF constructs
   - [x] comments
-  - [ ] custom tab markers
+  - [x] custom tab markers
   - [ ] picture/shape with text flow
   - [ ] positioned frame
 
@@ -212,6 +212,18 @@ section.header.withParagraph((p) => {
 });
 section.footer.withParagraph((p) => {
   p.withText({ fontSize: pt(10) }, "Page ", { special: "pageNumber" });
+});
+```
+
+#### Tab stops
+
+Custom tab stops align text at fixed positions, e.g. a footer with left, centered and right parts:
+
+```typescript
+section.footer.withParagraph((p) => {
+  p.tabStop(section.computedContentWidth / 2, { align: "center" });
+  p.tabStop(section.computedContentWidth, { align: "right", leader: "dot" }); // also "decimal"; leaders "hyphen", "underscore"...
+  p.withText("Report", { special: "tab" }, "Draft", { special: "tab" }, "Page ", { special: "pageNumber" });
 });
 ```
 

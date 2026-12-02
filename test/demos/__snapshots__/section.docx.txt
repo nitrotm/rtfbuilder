@@ -2134,6 +2134,10 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
   <w:p>
     <w:pPr>
       <w:pStyle w:val="default" />
+      <w:tabs>
+        <w:tab w:val="center" w:pos="4513" />
+        <w:tab w:val="end" w:leader="dot" w:pos="9026" />
+      </w:tabs>
     </w:pPr>
     <w:r>
       <w:rPr>
@@ -2141,7 +2145,11 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         <w:sz w:val="24" />
         <w:szCs w:val="24" />
       </w:rPr>
-      <w:t xml:space="preserve">Section 1 Footer - Page </w:t>
+      <w:t>RTF Sections Demo</w:t>
+      <w:tab />
+      <w:t>Section 1</w:t>
+      <w:tab />
+      <w:t xml:space="preserve">Page </w:t>
     </w:r>
     <w:r>
       <w:rPr>

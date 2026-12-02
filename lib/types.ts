@@ -296,6 +296,13 @@ export type RTFCharacterElement = {
   content: RTFCharacterContentElement[]
 }
 
+/** Custom tab stop - \txN after its alignment (\tqc \tqr \tqdec) and leader (\tldot \tlmdot \tlhyph \tlul \tlth) */
+export type RTFTabStop = {
+  position: RTFSize // \txN - position from the left margin
+  align?: "left" | "center" | "right" | "decimal" // text alignment at the stop (default: left)
+  leader?: "none" | "dot" | "middleDot" | "hyphen" | "underscore" | "heavy" // characters filling the space before the stop (default: none)
+}
+
 /** Paragraph flags: \keep \keepn \pagebb \noline \nosupersub \contextualspace \hyphpar \nowidctlpar */
 export type RTFParagraphFlag =
   "keepLines" | "keepNext" | "pageBreakBefore" | "suppressLineNumbers" | "contextualSpacing" | "suppressHyphenation" | "noWidowControl"
@@ -319,6 +326,7 @@ export type RTFParagraphFormatting = {
   rightIndent: RTFSize // \riN
   spaceBefore: RTFSize // \sbN
   spaceAfter: RTFSize // \saN
+  tabs: RTFTabStop[] // custom tab stops, ordered by position
 
   // Style & effects
   borders: Partial<RTFBorders> // table borders

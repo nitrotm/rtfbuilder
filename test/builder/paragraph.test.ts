@@ -282,6 +282,15 @@ describe("ParagraphBuilder", () => {
       })
     })
 
+    it("keeps tab stops ordered by position", () => {
+      const p = paragraph((p) => p.tabStop(pt(200), { align: "right", leader: "dot" }).tabStop(pt(100), { align: "center" }))
+
+      expect(p.formatting.tabs).toEqual([
+        { position: pt(100), align: "center" },
+        { position: pt(200), align: "right", leader: "dot" },
+      ])
+    })
+
     it("sets an outline level on any paragraph", () => {
       expect(paragraph((p) => p.outlineLevel(3)).formatting.outlineLevel).toBe(3)
     })
