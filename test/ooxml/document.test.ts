@@ -266,7 +266,7 @@ describe("ooxml document.xml", () => {
       const docx = renderDocx(
         section((s) => {
           s.body.withParagraph((p) => p.spaceBefore(pt(6)).spaceAfter(pt(12)).lineSpacing(pt(18)).withText("spacing"))
-          s.body.withParagraph((p) => p.lineSpacing(pt(18)).lineSpacingRule("auto").withText("auto"))
+          s.body.withParagraph((p) => p.lineSpacingMultiple(1.5).withText("auto"))
           s.body.withParagraph((p) => p.leftIndent(inch(1)).firstLineIndent(inch(0.5)).rightIndent(inch(0.25)).withText("indent"))
           s.body.withParagraph((p) => p.leftIndent(inch(1)).firstLineIndent(inch(-0.5)).withText("hanging"))
         })
@@ -279,7 +279,7 @@ describe("ooxml document.xml", () => {
         "120",
         "240",
         "360",
-        "exact",
+        "atLeast",
       ])
       expect(attr(el(pPr(docx, "auto"), "w:spacing"), "w:lineRule")).toBe("auto")
       expect([attr(indent, "w:start"), attr(indent, "w:firstLine"), attr(indent, "w:end"), attr(indent, "w:hanging")]).toEqual(["1440", "720", "360", null])
@@ -705,6 +705,27 @@ describe("ooxml document.xml", () => {
       )
 
       expect(attr(el(lastSectPr(docx), "w:pgMar"), "w:gutter")).toBe("0")
+    })
+
+    it("writes line spacing rules with the same meaning as rtf: at least (default), exact, multiple of single (auto)", () => {
+      const docx = renderDocx(
+        section((s) => {
+          s.body.withParagraph((p) => p.lineSpacing(pt(14)).withText("default"))
+          s.body.withParagraph((p) => p.lineSpacing(pt(14)).lineSpacingRule("atLeast").withText("atLeast"))
+          s.body.withParagraph((p) => p.lineSpacing(pt(14)).lineSpacingRule("exact").withText("exact"))
+          s.body.withParagraph((p) => p.lineSpacingMultiple(2).withText("double"))
+        })
+      )
+      const spacing = (text: string) => {
+        const element = el(pPr(docx, text), "w:spacing")
+
+        return [attr(element, "w:line"), attr(element, "w:lineRule")]
+      }
+
+      expect(spacing("default")).toEqual(["280", "atLeast"])
+      expect(spacing("atLeast")).toEqual(["280", "atLeast"])
+      expect(spacing("exact")).toEqual(["280", "exact"])
+      expect(spacing("double")).toEqual(["480", "auto"])
     })
   })
 })

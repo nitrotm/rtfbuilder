@@ -5,6 +5,17 @@ import { RTFRegistry, toTwip } from "../utils"
 import { convertBorderProps, convertColorToHex, OOXMLDocumentModel, OOXMLRelationship, SectionGeometry, styleId } from "./base"
 import { generateCharacterElement, generateCharacterStyles } from "./character"
 
+/** w:spacing line attributes of the line spacing (the rules mean the same as in RTF, "atLeast" by default) */
+export function lineSpacingAttributes(formatting: Partial<RTFParagraphFormatting>): { "w:line"?: number; "w:lineRule"?: string } {
+  if (formatting.lineSpacing === undefined) {
+    return {}
+  }
+  return {
+    "w:line": Math.abs(toTwip(formatting.lineSpacing)),
+    "w:lineRule": formatting.lineSpacingRule || "atLeast",
+  }
+}
+
 /** Generate paragraph from RTFParagraphElement */
 export function generateParagraph(
   model: OOXMLDocumentModel,
@@ -94,10 +105,7 @@ export function generateParagraph(
   if (formatting.spaceAfter !== undefined) {
     spacingAttrs["w:after"] = toTwip(formatting.spaceAfter)
   }
-  if (formatting.lineSpacing !== undefined) {
-    spacingAttrs["w:line"] = toTwip(formatting.lineSpacing)
-    spacingAttrs["w:lineRule"] = formatting.lineSpacingRule || "exact"
-  }
+  Object.assign(spacingAttrs, lineSpacingAttributes(formatting))
   if (Object.keys(spacingAttrs).length > 0) {
     formattingChildren.push(<w:spacing {...spacingAttrs} />)
   }

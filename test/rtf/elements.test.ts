@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { inch, pt } from "../../lib"
+import { ParagraphBuilder } from "../../lib/builder/paragraph"
 import { RTFCharacterFormatting, RTFParagraphFlag } from "../../lib/types"
 import { doc, FIXED_DATE, JPEG_PICTURE, PNG_PICTURE, section, useFixedTime } from "../helpers/fixtures"
 import { controlWords, findGroups, plainText, RTFGroup } from "../helpers/rtf"
@@ -42,11 +43,7 @@ describe("paragraph formatting", () => {
   it("writes indentation, spacing and line spacing in twips", () => {
     const words = bodyWords(
       rtfOf(
-        section((s) =>
-          s.body.withParagraph((p) =>
-            p.indent(pt(10), pt(20), pt(30)).spaceBefore(pt(6)).spaceAfter(pt(9)).lineSpacing(pt(14)).lineSpacingRule("exact").withText("x")
-          )
-        )
+        section((s) => s.body.withParagraph((p) => p.indent(pt(10), pt(20), pt(30)).spaceBefore(pt(6)).spaceAfter(pt(9)).lineSpacing(pt(14)).withText("x")))
       )
     )
 
@@ -793,5 +790,27 @@ describe("regressions", () => {
 
   it("writes noWidowControl as \\nowidctlpar", () => {
     expect(bodyWords(rtfOf(section((s) => s.body.withParagraph((p) => p.flags("noWidowControl").withText("x")))))).toContain("\\nowidctlpar")
+  })
+
+  it("writes line spacing rules with the same meaning as docx: at least (default), exact (negative \\sl), multiple (\\slmult1)", () => {
+    const spacing = (f: (p: ParagraphBuilder) => ParagraphBuilder) =>
+      bodyWords(rtfOf(section((s) => s.body.withParagraph((p) => f(p).withText("x"))))).filter((word) => /^\\sl(mult)?-?\d/.test(word))
+
+    expect(spacing((p) => p.lineSpacing(pt(14)))).toEqual(["\\sl280", "\\slmult0"])
+    expect(spacing((p) => p.lineSpacing(pt(14)).lineSpacingRule("atLeast"))).toEqual(["\\sl280", "\\slmult0"])
+    expect(spacing((p) => p.lineSpacing(pt(14)).lineSpacingRule("exact"))).toEqual(["\\sl-280", "\\slmult0"])
+    expect(spacing((p) => p.lineSpacingMultiple(1.5))).toEqual(["\\sl360", "\\slmult1"])
+  })
+
+  it("writes the line spacing rule of a paragraph style in the stylesheet like in paragraphs", () => {
+    const rtf = rtfOf(
+      doc((b) => {
+        b.withStyle("tight", { type: "paragraph", paragraphFormatting: { lineSpacing: pt(10), lineSpacingRule: "exact" } })
+        b.withSection((s) => s.body.withParagraph((p) => p.style("tight").withText("x")))
+      })
+    )
+
+    expect(controlWords(onlyGroup(rtf, "stylesheet"))).toEqual(expect.arrayContaining(["\\sl-200", "\\slmult0"]))
+    expect(bodyWords(rtf)).toEqual(expect.arrayContaining(["\\sl-200", "\\slmult0"]))
   })
 })

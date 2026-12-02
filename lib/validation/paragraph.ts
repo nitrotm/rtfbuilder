@@ -13,6 +13,14 @@ export function validateParagraphFormatting(model: RichTextDocumentModel, format
     throw new Error(`Style "${formatting.styleAlias}" not found.`)
   }
   validateRTFSize(formatting.lineSpacing, "lineSpacing", true)
+  if (formatting.lineSpacingRule !== undefined && !["atLeast", "exact", "auto"].includes(formatting.lineSpacingRule)) {
+    throw new Error(`Line spacing rule must be "atLeast", "exact" or "auto", got ${formatting.lineSpacingRule}`)
+  }
+  if (formatting.lineSpacingRule === "auto" && formatting.lineSpacing !== undefined && typeof formatting.lineSpacing !== "number") {
+    throw new Error(
+      `With the "auto" rule, lineSpacing is in 240ths of a line, not a length (use lineSpacingMultiple), got ${formatting.lineSpacing.value} ${formatting.lineSpacing.unit}`
+    )
+  }
   validateRTFSize(formatting.firstLineIndent, "firstLineIndent", true, true)
   validateRTFSize(formatting.leftIndent, "leftIndent", true, true)
   validateRTFSize(formatting.rightIndent, "rightIndent", true, true)

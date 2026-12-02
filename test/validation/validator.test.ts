@@ -379,6 +379,23 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
       expect(() => validate(builder)).not.toThrow()
     })
 
+    it("accepts the three line spacing rules and rejects a length with the multiple-of-single rule", () => {
+      expect(() => validate(chunk((p) => p.lineSpacing(pt(12)).lineSpacingRule("atLeast").withText("x")))).not.toThrow()
+      expect(() => validate(chunk((p) => p.lineSpacing(pt(12)).lineSpacingRule("exact").withText("x")))).not.toThrow()
+      expect(() => validate(chunk((p) => p.lineSpacingMultiple(1.5).withText("x")))).not.toThrow()
+      expect(() => validate(chunk((p) => p.lineSpacing(pt(12)).lineSpacingRule("auto").withText("x")))).toThrow(/240ths of a line/)
+      expect(() =>
+        validate(
+          chunk((p) =>
+            p
+              .lineSpacing(240)
+              .lineSpacingRule("multiple" as never)
+              .withText("x")
+          )
+        )
+      ).toThrow(/Line spacing rule/)
+    })
+
     it("rejects a NaN color component", () => {
       expect(() => validate(doc((b) => b.withColor("x", { red: NaN, green: 0, blue: 0 })))).toThrow(/Color component/)
     })

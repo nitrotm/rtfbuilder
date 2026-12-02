@@ -48,8 +48,22 @@ export function generateParagraphFormatting(model: RichTextDocumentModel, format
   if (formatting.rightIndent !== undefined) parts.push(`\\ri${toTwip(formatting.rightIndent)}`)
   if (formatting.spaceBefore !== undefined) parts.push(`\\sb${toTwip(formatting.spaceBefore)}`)
   if (formatting.spaceAfter !== undefined) parts.push(`\\sa${toTwip(formatting.spaceAfter)}`)
-  if (formatting.lineSpacing !== undefined) parts.push(`\\sl${toTwip(formatting.lineSpacing)}`)
-  if (formatting.lineSpacingRule === "exact") parts.push("\\slmult0")
+  if (formatting.lineSpacing !== undefined) {
+    // a positive \sl is a minimum height, a negative one an exact height, and \slmult1 makes it a multiple of single spacing
+    const lineSpacing = Math.abs(toTwip(formatting.lineSpacing))
+
+    switch (formatting.lineSpacingRule || "atLeast") {
+      case "atLeast":
+        parts.push(`\\sl${lineSpacing}\\slmult0`)
+        break
+      case "exact":
+        parts.push(`\\sl-${lineSpacing}\\slmult0`)
+        break
+      case "auto":
+        parts.push(`\\sl${lineSpacing}\\slmult1`)
+        break
+    }
+  }
 
   // Paragraph borders
   if (formatting.borders !== undefined) {

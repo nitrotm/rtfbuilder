@@ -138,8 +138,15 @@ export class ParagraphBuilder extends RTFBuilder<RTFParagraphElement> {
     return this
   }
 
-  lineSpacingRule(rule: "exact" | "auto"): this {
+  lineSpacingRule(rule: RTFParagraphFormatting["lineSpacingRule"]): this {
     this._formatting.lineSpacingRule = rule
+    return this
+  }
+
+  /** Line spacing as a multiple of single line spacing (1.5 = one and a half lines) */
+  lineSpacingMultiple(multiple: number): this {
+    this._formatting.lineSpacing = Math.round(multiple * 240)
+    this._formatting.lineSpacingRule = "auto"
     return this
   }
 

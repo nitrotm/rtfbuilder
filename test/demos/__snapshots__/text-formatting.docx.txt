@@ -1243,7 +1243,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     <w:p>
       <w:pPr>
         <w:pStyle w:val="default" />
-        <w:spacing w:line="240" w:lineRule="exact" />
+        <w:spacing w:line="240" w:lineRule="auto" />
       </w:pPr>
       <w:r>
         <w:rPr>
@@ -1257,7 +1257,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     <w:p>
       <w:pPr>
         <w:pStyle w:val="default" />
-        <w:spacing w:line="360" w:lineRule="exact" />
+        <w:spacing w:line="360" w:lineRule="auto" />
       </w:pPr>
       <w:r>
         <w:rPr>
@@ -1271,7 +1271,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     <w:p>
       <w:pPr>
         <w:pStyle w:val="default" />
-        <w:spacing w:line="480" w:lineRule="exact" />
+        <w:spacing w:line="480" w:lineRule="auto" />
       </w:pPr>
       <w:r>
         <w:rPr>
@@ -1280,6 +1280,34 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           <w:szCs w:val="24" />
         </w:rPr>
         <w:t>Double line spacing. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:line="400" w:lineRule="atLeast" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>At least 20pt line spacing. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+        <w:spacing w:line="260" w:lineRule="exact" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Exactly 13pt line spacing. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation.</w:t>
       </w:r>
     </w:p>
     <w:p>
@@ -1695,7 +1723,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           <w:right w:val="single" w:sz="8" w:color="404040" />
         </w:pBdr>
         <w:shd w:val="clear" w:fill="f0f0f0" />
-        <w:spacing w:before="240" w:after="120" w:line="360" w:lineRule="exact" />
+        <w:spacing w:before="240" w:after="120" w:line="360" w:lineRule="atLeast" />
         <w:ind w:start="720" w:end="360" />
         <w:jc w:val="both" />
       </w:pPr>

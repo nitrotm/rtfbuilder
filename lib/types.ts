@@ -306,8 +306,14 @@ export type RTFParagraphFormatting = {
   align: "left" | "center" | "right" | "justify" | "distribute" // \ql, \qc, \qr, \qj, \qd
 
   // Spacing & indentation
-  lineSpacing: RTFSize // \slN
-  lineSpacingRule: "exact" | "auto" // \slmult0, \slmult1
+  lineSpacing: RTFSize // \slN - line height, or with the "auto" rule a plain number in 240ths of a single line (360 = 1.5 lines)
+  /**
+   * Meaning of lineSpacing (the same in RTF and DOCX):
+   * - "atLeast" (default): lines are at least lineSpacing high (\slN\slmult0, w:lineRule="atLeast")
+   * - "exact": lines are exactly lineSpacing high (\sl-N\slmult0, w:lineRule="exact")
+   * - "auto": multiple of single line spacing, lineSpacing in 240ths of a line (\slN\slmult1, w:lineRule="auto")
+   */
+  lineSpacingRule: "atLeast" | "exact" | "auto"
   firstLineIndent: RTFSize // \fiN
   leftIndent: RTFSize // \liN
   rightIndent: RTFSize // \riN

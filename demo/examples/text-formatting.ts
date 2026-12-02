@@ -307,21 +307,33 @@ builder.withSection((section) => {
   section.body.withHeading("7. Line Spacing", 1)
   section.body.withText("Different line spacing options:").closeParagraph()
   section.body.withParagraph((p) => {
-    p.lineSpacing(pt(12))
+    p.lineSpacingMultiple(1)
     p.withText(
       "Single line spacing. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation."
     )
   })
   section.body.withParagraph((p) => {
-    p.lineSpacing(pt(18))
+    p.lineSpacingMultiple(1.5)
     p.withText(
       "1.5 line spacing. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation."
     )
   })
   section.body.withParagraph((p) => {
-    p.lineSpacing(pt(24))
+    p.lineSpacingMultiple(2)
     p.withText(
       "Double line spacing. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation."
+    )
+  })
+  section.body.withParagraph((p) => {
+    p.lineSpacing(pt(20)).lineSpacingRule("atLeast")
+    p.withText(
+      "At least 20pt line spacing. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation."
+    )
+  })
+  section.body.withParagraph((p) => {
+    p.lineSpacing(pt(13)).lineSpacingRule("exact")
+    p.withText(
+      "Exactly 13pt line spacing. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation."
     )
   })
 
