@@ -53,7 +53,7 @@ export class FootnoteBuilder extends RTFBuilder<RTFFootnoteElement> {
     }
     return {
       type: "footnote",
-      customMark: this._customMark,
+      customMark: this._customMark || undefined,
       endnote: this._endnote,
       content,
     }

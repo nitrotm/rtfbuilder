@@ -227,13 +227,20 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
       ["a picture without data", chunk((p) => p.withPicture({ ...PNG_PICTURE, data: new Uint8Array() })), /Picture cannot be empty/],
       ["a zero display width", chunk((p) => p.withPicture(PNG_PICTURE, { displayWidth: 0 })), /displayWidth must be finite and positive/],
       ["a negative crop", chunk((p) => p.withPicture(PNG_PICTURE, { cropTop: -1 })), /Picture cropTop must be non-negative, got -1/],
-      [
-        "an empty footnote mark",
-        chunk((p) => p.withChunk((c) => c.text("x").withFootnote((f) => f.customMark("").withText("n")))),
-        /Footnote custom mark cannot be empty/,
-      ],
     ])("%s", (_, builder, error) => {
       expect(() => validate(builder)).toThrow(error)
+    })
+
+    it("an empty footnote mark", () => {
+      // the builder turns customMark("") into automatic numbering, so build the model directly
+      const footnote = { type: "footnote" as const, customMark: "", content: { type: "paragraph" as const, formatting: {}, content: [] } }
+
+      expect(() =>
+        validated().sections({
+          formatting: {},
+          content: [{ type: "paragraph", formatting: {}, content: [{ type: "character", formatting: {}, content: [footnote] }] }],
+        })
+      ).toThrow(/Footnote custom mark cannot be empty/)
     })
 
     it("an unknown content type", () => {

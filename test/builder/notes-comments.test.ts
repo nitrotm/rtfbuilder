@@ -137,7 +137,7 @@ describe("known bugs", () => {
     expect(built.content.map((x) => x.type)).toEqual(["text"])
   })
 
-  it.fails("bug: customMark('') produces an empty custom mark that the validator rejects", () => {
+  it("customMark('') falls back to automatic numbering", () => {
     const footnote = footnoteOf((c) => c.text("anchor").withFootnote((f) => f.customMark("").withText("note")))
 
     expect(footnote.customMark).toBeUndefined()
