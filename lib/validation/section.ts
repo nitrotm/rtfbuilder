@@ -1,7 +1,7 @@
 import { RichTextDocumentModel } from "../document"
 import { RTFSection, RTFSectionFormatting } from "../types"
 
-import { validateElements, validateRTFRect, validateRTFSize } from "./base"
+import { validateElements, validateRTFBorders, validateRTFRect, validateRTFSize } from "./base"
 
 /**
  * Validate section formatting properties
@@ -29,6 +29,38 @@ export function validateSectionFormatting(model: RichTextDocumentModel, formatti
     }
   }
   validateRTFSize(formatting.columnSpacing, "columnSpacing", true)
+  if (formatting.columnWidths !== undefined) {
+    if (formatting.columnCount !== undefined && formatting.columnWidths.length !== formatting.columnCount) {
+      throw new Error(`Column widths must be given for each of the ${formatting.columnCount} columns, got ${formatting.columnWidths.length}`)
+    }
+    formatting.columnWidths.forEach((column, index) => {
+      if (column.width === undefined) {
+        throw new Error(`columnWidths[${index}].width is required`)
+      }
+      validateRTFSize(column.width, `columnWidths[${index}].width`)
+      validateRTFSize(column.spacing, `columnWidths[${index}].spacing`, true)
+    })
+  }
+
+  // Validate line numbering and page borders
+  if (formatting.lineNumbering !== undefined) {
+    const numbering = formatting.lineNumbering
+
+    if (!Number.isInteger(numbering.countBy) || numbering.countBy < 1) {
+      throw new Error(`Line numbering countBy must be a positive integer, got ${numbering.countBy}`)
+    }
+    if (numbering.start !== undefined && (!Number.isInteger(numbering.start) || numbering.start < 1)) {
+      throw new Error(`Line numbering start must be a positive integer, got ${numbering.start}`)
+    }
+    validateRTFSize(numbering.distance, "lineNumbering.distance", true)
+    if (numbering.restart !== undefined && !["page", "section", "continuous"].includes(numbering.restart)) {
+      throw new Error(`Line numbering restart must be "page", "section" or "continuous", got ${numbering.restart}`)
+    }
+  }
+  validateRTFBorders(model, formatting.pageBorders, "pageBorders")
+  if (formatting.pageBorderOffsetFrom !== undefined && !["text", "page"].includes(formatting.pageBorderOffsetFrom)) {
+    throw new Error(`Page border offset must be measured from "text" or "page", got ${formatting.pageBorderOffsetFrom}`)
+  }
 
   // Validate page numbering
   if (formatting.pageNumberStart !== undefined) {

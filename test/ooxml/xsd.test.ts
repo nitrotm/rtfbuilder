@@ -372,6 +372,22 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
       expect(attr(el(docx.xml("word/document.xml"), "w:vAlign"), "w:val")).toBe("center")
     })
 
+    it("writes page borders, line numbering and columns of different widths in schema order", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s
+            .columns([pt(100), pt(200), pt(100)])
+            .lineNumbering({ countBy: 1, start: 1, restart: "page" })
+            .pageBorder("all", { style: "double", width: pt(1), spacing: pt(4) }, "text")
+            .with({ pageNumberFormat: "decimal", valign: "center" })
+            .body.withText("x")
+            .closeParagraph()
+        )
+      )
+
+      expect(xsdProblems(docx)).toEqual([])
+    })
+
     it("writes page numbering before the columns of a section", () => {
       const docx = renderDocx(section((s) => s.columns(2).with({ pageNumberFormat: "decimal" }).body.withText("x").closeParagraph()))
 

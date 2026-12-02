@@ -65,6 +65,29 @@ describe("SectionBuilder", () => {
 
       expect(formatting).toEqual({ columnCount: 3, sectionBreak: "oddPage", pageNumberStart: 5 })
     })
+
+    it("sets columns of different widths, line numbering and page borders", () => {
+      const border = { width: pt(1) }
+      const formatting = firstSection(
+        section((s) =>
+          s
+            .columns([pt(100), pt(200), pt(300)], pt(10))
+            .lineBetweenColumns()
+            .lineNumbering({ countBy: 2 })
+            .pageBorder("all", border)
+            .pageBorder("top", { width: pt(3) }, "text")
+        )
+      ).formatting
+
+      expect(formatting).toEqual({
+        columnCount: 3,
+        columnWidths: [{ width: pt(100), spacing: pt(10) }, { width: pt(200), spacing: pt(10) }, { width: pt(300) }],
+        lineBetweenColumns: true,
+        lineNumbering: { countBy: 2 },
+        pageBorders: { top: { width: pt(3) }, right: border, bottom: border, left: border },
+        pageBorderOffsetFrom: "text",
+      })
+    })
   })
 
   describe("content areas", () => {

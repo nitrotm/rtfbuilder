@@ -1,8 +1,8 @@
 import { resolveSectionFormatting, RichTextDocumentModel } from "../document"
-import { RTFSection, RTFSectionFormatting } from "../types"
+import { RTFLineNumbering, RTFSection, RTFSectionFormatting } from "../types"
 import { toTwip } from "../utils"
 
-import { generateElements, SectionGeometry } from "./base"
+import { generateBorderStyle, generateElements, SectionGeometry } from "./base"
 
 /** Generate section formatting control words */
 export function generateSectionFormatting(model: RichTextDocumentModel, formatting: Partial<RTFSectionFormatting> = {}): [string, SectionGeometry] {
@@ -67,7 +67,7 @@ export function generateSectionFormatting(model: RichTextDocumentModel, formatti
     parts.push(alignMap[formatting.valign])
   }
 
-  // Column layout
+  // Column layout (with the width of each column and the space after it, when they differ)
   if (formatting.columnCount !== undefined) {
     parts.push(`\\cols${formatting.columnCount}`)
     if (formatting.columnSpacing !== undefined) {
@@ -76,6 +76,32 @@ export function generateSectionFormatting(model: RichTextDocumentModel, formatti
     if (formatting.lineBetweenColumns) {
       parts.push("\\linebetcol")
     }
+    formatting.columnWidths?.forEach((column, index) => {
+      parts.push(`\\colno${index + 1}\\colw${toTwip(column.width)}`)
+      if (column.spacing !== undefined) parts.push(`\\colsr${toTwip(column.spacing)}`)
+    })
+  }
+
+  // Line numbering
+  if (formatting.lineNumbering !== undefined) {
+    const numbering = formatting.lineNumbering
+    const restartMap: Record<NonNullable<RTFLineNumbering["restart"]>, string> = { page: "\\lineppage", section: "\\linerestart", continuous: "\\linecont" }
+
+    parts.push(`\\linemod${numbering.countBy}`)
+    if (numbering.distance !== undefined) parts.push(`\\linex${toTwip(numbering.distance)}`)
+    if (numbering.start !== undefined) parts.push(`\\linestarts${numbering.start}`)
+    if (numbering.restart !== undefined) parts.push(restartMap[numbering.restart])
+  }
+
+  // Page borders (\pgbrdropt8 measures their spacing from the text)
+  if (formatting.pageBorders !== undefined) {
+    const borders = formatting.pageBorders
+
+    if (borders.top !== undefined) parts.push("\\pgbrdrt", generateBorderStyle(model, borders.top))
+    if (borders.bottom !== undefined) parts.push("\\pgbrdrb", generateBorderStyle(model, borders.bottom))
+    if (borders.left !== undefined) parts.push("\\pgbrdrl", generateBorderStyle(model, borders.left))
+    if (borders.right !== undefined) parts.push("\\pgbrdrr", generateBorderStyle(model, borders.right))
+    if (formatting.pageBorderOffsetFrom === "text") parts.push("\\pgbrdropt8")
   }
 
   // Page numbering

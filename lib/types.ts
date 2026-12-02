@@ -474,6 +474,20 @@ export type RTFTableElement = { type: "table"; formatting: Partial<RTFTableForma
 // Sections
 // ============================================================================
 
+/** Line numbering of a section - \linemodN \linexN \linestartsN with \lineppage \linerestart \linecont */
+export type RTFLineNumbering = {
+  countBy: number // number every countBy lines (1 numbers every line)
+  start?: number // first line number (default: 1)
+  distance?: RTFSize // distance between the numbers and the text
+  restart?: "page" | "section" | "continuous" // restart the numbers at each page, at each section, or never
+}
+
+/** Width of a column of a section, and the space after it - \colwN \colsrN */
+export type RTFColumnWidth = {
+  width: RTFSize
+  spacing?: RTFSize // space to the next column (default: columnSpacing)
+}
+
 /** Section-level settings */
 export type RTFSectionFormatting = {
   styleAlias: string // \dsN - section style number
@@ -495,6 +509,12 @@ export type RTFSectionFormatting = {
   columnCount: number // \colsN - number of columns (default: 1)
   columnSpacing: RTFSize // \colsxN - space between columns (default: 720 twips)
   lineBetweenColumns: boolean // \linebetcol - draw line between columns
+  columnWidths: RTFColumnWidth[] // \colnoN \colwN \colsrN - width of each column, for columns of different widths
+
+  // Line numbering and page borders
+  lineNumbering: RTFLineNumbering
+  pageBorders: Partial<RTFBorders> // \pgbrdrt \pgbrdrl \pgbrdrb \pgbrdrr - borders around the pages of the section
+  pageBorderOffsetFrom: "text" | "page" // border spacing measured from the text or from the page edge (default: page)
 
   // Page numbering
   pageNumberStart: number // \pgnstartsN - starting page number (default: 1)

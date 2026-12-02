@@ -65,7 +65,10 @@ declare global {
       "w:br": { "w:type"?: string }
       "w:caps": { "w:val"?: boolean }
       "w:color": { "w:val"?: string }
-      "w:cols": { "w:num"?: number; "w:sep"?: boolean; "w:space"?: number; "w:equalWidth"?: boolean }
+      "w:cols": { "w:num"?: number; "w:sep"?: boolean; "w:space"?: number; "w:equalWidth"?: boolean; children?: any }
+      "w:col": { "w:w": number; "w:space"?: number }
+      "w:lnNumType": { "w:countBy"?: number; "w:start"?: number; "w:distance"?: number; "w:restart"?: string }
+      "w:pgBorders": { "w:offsetFrom"?: string; "w:zOrder"?: string; "w:display"?: string; children?: any }
       "w:contextualSpacing": { "w:val"?: boolean }
       "w:dstrike": { "w:val"?: boolean }
       "w:drawing": { children?: any }

@@ -416,6 +416,73 @@ describe("document settings", () => {
 })
 
 describe("sections", () => {
+  it("writes columns of different widths, line numbering and page borders", () => {
+    const words = bodyWords(
+      rtfOf(
+        doc((b) => {
+          b.withColor("red", { red: 255, green: 0, blue: 0 })
+          b.withSection((s) =>
+            s
+              .columns([pt(100), pt(200), pt(150)], pt(10))
+              .lineNumbering({ countBy: 5, start: 3, distance: pt(12), restart: "page" })
+              .pageBorder("all", { style: "double", width: pt(1), colorAlias: "red", spacing: pt(4) }, "text")
+              .body.withText("x")
+          )
+        })
+      )
+    )
+    const section = words.slice(words.indexOf("\\cols3"), words.indexOf("\\pard"))
+
+    expect(section).toEqual([
+      "\\cols3",
+      "\\colno1",
+      "\\colw2000",
+      "\\colsr200",
+      "\\colno2",
+      "\\colw4000",
+      "\\colsr200",
+      "\\colno3",
+      "\\colw3000",
+      "\\linemod5",
+      "\\linex240",
+      "\\linestarts3",
+      "\\lineppage",
+      "\\pgbrdrt",
+      "\\brdrdb",
+      "\\brdrw20",
+      "\\brdrcf4",
+      "\\brsp80",
+      "\\pgbrdrb",
+      "\\brdrdb",
+      "\\brdrw20",
+      "\\brdrcf4",
+      "\\brsp80",
+      "\\pgbrdrl",
+      "\\brdrdb",
+      "\\brdrw20",
+      "\\brdrcf4",
+      "\\brsp80",
+      "\\pgbrdrr",
+      "\\brdrdb",
+      "\\brdrw20",
+      "\\brdrcf4",
+      "\\brsp80",
+      "\\pgbrdropt8",
+    ])
+  })
+
+  it("writes the line numbering of a section style in its stylesheet entry", () => {
+    const rtf = rtfOf(
+      doc((b) => {
+        b.withStyle("numbered", { type: "section", sectionFormatting: { lineNumbering: { countBy: 1, restart: "continuous" } } })
+        b.withSection((s) => s.style("numbered").body.withText("x"))
+      })
+    )
+
+    expect(controlWords(onlyGroup(rtf, "stylesheet"))).toEqual(expect.arrayContaining(["\\linemod1", "\\linecont"]))
+    expect(bodyWords(rtf)).toEqual(expect.arrayContaining(["\\linemod1", "\\linecont"]))
+  })
+
   it("starts each section with \\sectd and separates sections with \\sect", () => {
     const rtf = rtfOf(
       doc((b) => {

@@ -260,4 +260,24 @@ builder.withSection((section) => {
   }
 })
 
+// ==============================
+// Section 5: Line Numbers, Page Borders and Columns of Different Widths
+// ==============================
+builder.withSection((section) => {
+  section.with({ sectionBreak: "nextPage" })
+  section.lineNumbering({ countBy: 5, distance: pt(12), restart: "section" })
+  section.pageBorder("all", { style: "double", width: pt(1.5), colorAlias: "blue", spacing: pt(12) }, "text")
+  section.columns([inch(2), inch(4)], pt(18)).lineBetweenColumns()
+
+  section.body.withTitle("Section 5: Line Numbers and Page Borders")
+  for (let i = 1; i <= 6; i++) {
+    section.body
+      .withText(
+        `Paragraph ${i}: every fifth line is numbered in the margin, the page has a double blue border, and the narrow column on the left is separated from the wide one by a line. `,
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+      )
+      .closeParagraph()
+  }
+})
+
 export default builder

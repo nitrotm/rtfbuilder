@@ -440,6 +440,38 @@ describe("ooxml document.xml", () => {
   })
 
   describe("sections", () => {
+    it("writes page borders and line numbering after the margins, and columns of different widths", () => {
+      const sectPr = lastSectPr(
+        renderDocx(
+          section((s) =>
+            s
+              .columns([pt(100), pt(200)], pt(10))
+              .lineBetweenColumns()
+              .lineNumbering({ countBy: 5, start: 3, distance: pt(12), restart: "section" })
+              .pageBorder("top", { style: "single", width: pt(1), spacing: pt(4) })
+              .pageBorder("bottom", { style: "dotted" }, "text")
+              .with({ pageNumberFormat: "lowerRoman" })
+              .body.withText("x")
+              .closeParagraph()
+          )
+        )
+      )
+      const borders = el(sectPr, "w:pgBorders")
+      const lnNumType = el(sectPr, "w:lnNumType")
+      const cols = el(sectPr, "w:cols")
+
+      expect(childNames(sectPr).slice(childNames(sectPr).indexOf("pgMar"))).toEqual(["pgMar", "pgBorders", "lnNumType", "pgNumType", "cols"])
+      expect(attr(borders, "w:offsetFrom")).toBe("text")
+      expect(childNames(borders)).toEqual(["top", "bottom"])
+      expect(["w:val", "w:sz", "w:space"].map((name) => attr(el(borders, "w:top"), name))).toEqual(["single", "8", "4"])
+      expect(["w:countBy", "w:start", "w:distance", "w:restart"].map((name) => attr(lnNumType, name))).toEqual(["5", "2", "240", "newSection"])
+      expect(["w:num", "w:equalWidth", "w:sep"].map((name) => attr(cols, name))).toEqual(["2", "false", "true"])
+      expect(children(cols, "w:col").map((col) => [attr(col, "w:w"), attr(col, "w:space")])).toEqual([
+        ["2000", "200"],
+        ["4000", null],
+      ])
+    })
+
     it("writes the page size and margins of the page setup", () => {
       const sectPr = lastSectPr(renderDocx(section((s) => s.body.withText("x").closeParagraph())))
       const pgSz = el(sectPr, "w:pgSz")

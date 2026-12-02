@@ -1,9 +1,10 @@
 import { resolveSectionFormatting } from "../document"
-import { RTFElement, RTFPageSetup, RTFSection, RTFSectionFormatting } from "../types"
+import { RTFElement, RTFLineNumbering, RTFPageSetup, RTFSection, RTFSectionFormatting } from "../types"
 import { toTwip } from "../utils"
 
 import {
   CONTENT_TYPE_FOOTER,
+  convertBorderProps,
   CONTENT_TYPE_HEADER,
   createRelationshipRegistry,
   generateElements,
@@ -203,6 +204,35 @@ function generateSectionProperties(model: OOXMLDocumentModel, section: RTFSectio
     />
   )
 
+  // Page borders, spaced from the page edge unless asked from the text
+  if (formatting.pageBorders !== undefined) {
+    const borders = formatting.pageBorders
+
+    sectPrChildren.push(
+      <w:pgBorders w:offsetFrom={formatting.pageBorderOffsetFrom ?? "page"}>
+        {borders.top && <w:top {...convertBorderProps(model, borders.top)} />}
+        {borders.left && <w:left {...convertBorderProps(model, borders.left)} />}
+        {borders.bottom && <w:bottom {...convertBorderProps(model, borders.bottom)} />}
+        {borders.right && <w:right {...convertBorderProps(model, borders.right)} />}
+      </w:pgBorders>
+    )
+  }
+
+  // Line numbering (w:start is the number before the first line, as Word writes it)
+  if (formatting.lineNumbering !== undefined) {
+    const numbering = formatting.lineNumbering
+    const restartMap: Record<NonNullable<RTFLineNumbering["restart"]>, string> = { page: "newPage", section: "newSection", continuous: "continuous" }
+
+    sectPrChildren.push(
+      <w:lnNumType
+        w:countBy={numbering.countBy}
+        w:start={numbering.start !== undefined ? numbering.start - 1 : undefined}
+        w:distance={numbering.distance !== undefined ? toTwip(numbering.distance) : undefined}
+        w:restart={numbering.restart !== undefined ? restartMap[numbering.restart] : undefined}
+      />
+    )
+  }
+
   // Page numbering (w:start restarts the numbering, at 1 unless pageNumberStart says otherwise)
   const pageNumberStart = formatting.pageNumberRestart ? (formatting.pageNumberStart ?? 1) : undefined
 
@@ -220,10 +250,17 @@ function generateSectionProperties(model: OOXMLDocumentModel, section: RTFSectio
     )
   }
 
-  // Columns (spaced by 720 twips by default, like rtf)
+  // Columns (spaced by 720 twips by default, like rtf), with the width of each column when they differ
   if ((formatting.columnCount || 1) > 1) {
+    const space = toTwip(formatting.columnSpacing, 720)
+    const widths = formatting.columnWidths
+
     sectPrChildren.push(
-      <w:cols w:num={formatting.columnCount} w:space={toTwip(formatting.columnSpacing, 720)} w:equalWidth w:sep={formatting.lineBetweenColumns} />
+      <w:cols w:num={formatting.columnCount} w:space={space} w:equalWidth={widths === undefined} w:sep={formatting.lineBetweenColumns}>
+        {widths?.map((column, index) => (
+          <w:col w:w={toTwip(column.width)} w:space={index < widths.length - 1 ? toTwip(column.spacing, space) : undefined} />
+        ))}
+      </w:cols>
     )
   }
 

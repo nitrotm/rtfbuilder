@@ -249,6 +249,16 @@ section.body.withText(
 section.footer.withText("Page ", { special: "pageNumber" }, " of ", { special: "sectionPages" });
 ```
 
+#### Section layout
+
+```typescript
+builder.withSection((section) => {
+  section.columns([inch(2), inch(4)], pt(18)).lineBetweenColumns(); // or columns(2) for equal columns
+  section.lineNumbering({ countBy: 5, distance: pt(12), restart: "page" }); // or "section", "continuous"
+  section.pageBorder("all", { style: "double", width: pt(1), spacing: pt(12) }, "text"); // spacing from the text
+});
+```
+
 #### Headers and Footers
 
 ```typescript

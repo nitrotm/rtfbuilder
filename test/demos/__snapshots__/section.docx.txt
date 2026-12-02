@@ -1859,13 +1859,134 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         <w:t>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</w:t>
       </w:r>
     </w:p>
+    <w:p>
+      <w:pPr>
+        <w:sectPr>
+          <w:headerReference w:type="even" r:id="rId10" />
+          <w:headerReference w:type="default" r:id="rId9" />
+          <w:footerReference w:type="even" r:id="rId12" />
+          <w:footerReference w:type="default" r:id="rId11" />
+          <w:pgSz w:w="11906" w:h="16838" w:orient="portrait" />
+          <w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:gutter="0" w:header="708" w:footer="708" />
+        </w:sectPr>
+      </w:pPr>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="Title" />
+        <w:keepNext />
+        <w:spacing w:before="300" w:after="600" />
+        <w:jc w:val="center" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="52" />
+          <w:szCs w:val="52" />
+        </w:rPr>
+        <w:t>Section 5: Line Numbers and Page Borders</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">Paragraph 1: every fifth line is numbered in the margin, the page has a double blue border, and the narrow column on the left is separated from the wide one by a line. </w:t>
+        <w:t>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">Paragraph 2: every fifth line is numbered in the margin, the page has a double blue border, and the narrow column on the left is separated from the wide one by a line. </w:t>
+        <w:t>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">Paragraph 3: every fifth line is numbered in the margin, the page has a double blue border, and the narrow column on the left is separated from the wide one by a line. </w:t>
+        <w:t>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">Paragraph 4: every fifth line is numbered in the margin, the page has a double blue border, and the narrow column on the left is separated from the wide one by a line. </w:t>
+        <w:t>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">Paragraph 5: every fifth line is numbered in the margin, the page has a double blue border, and the narrow column on the left is separated from the wide one by a line. </w:t>
+        <w:t>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">Paragraph 6: every fifth line is numbered in the margin, the page has a double blue border, and the narrow column on the left is separated from the wide one by a line. </w:t>
+        <w:t>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.</w:t>
+      </w:r>
+    </w:p>
     <w:sectPr>
-      <w:headerReference w:type="even" r:id="rId10" />
-      <w:headerReference w:type="default" r:id="rId9" />
-      <w:footerReference w:type="even" r:id="rId12" />
-      <w:footerReference w:type="default" r:id="rId11" />
+      <w:type w:val="nextPage" />
       <w:pgSz w:w="11906" w:h="16838" w:orient="portrait" />
       <w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:gutter="0" w:header="708" w:footer="708" />
+      <w:pgBorders w:offsetFrom="text">
+        <w:top w:val="double" w:sz="12" w:space="12" w:color="00008b" />
+        <w:left w:val="double" w:sz="12" w:space="12" w:color="00008b" />
+        <w:bottom w:val="double" w:sz="12" w:space="12" w:color="00008b" />
+        <w:right w:val="double" w:sz="12" w:space="12" w:color="00008b" />
+      </w:pgBorders>
+      <w:lnNumType w:countBy="5" w:distance="240" w:restart="newSection" />
+      <w:cols w:num="2" w:space="720" w:equalWidth="false" w:sep="true">
+        <w:col w:w="2880" w:space="360" />
+        <w:col w:w="5760" />
+      </w:cols>
     </w:sectPr>
   </w:body>
 </w:document>

@@ -1,8 +1,10 @@
 import {
+  RTFBorder,
   RTFCharacterFormatting,
   RTFColumnBreakElement,
   RTFContainerElement,
   RTFElement,
+  RTFLineNumbering,
   RTFPictureData,
   RTFPictureFormatting,
   RTFRect,
@@ -12,7 +14,7 @@ import {
   RTFTableOfContentsElement,
 } from "../types"
 import { tocStyleAlias } from "../fields"
-import { toTwip } from "../utils"
+import { pt, toTwip } from "../utils"
 
 import { RichTextDocumentBuilder } from "."
 import { RTFBuilder, RTFTextItem } from "./base"
@@ -352,13 +354,45 @@ export class SectionBuilder {
     return this
   }
 
-  columns(count: number): this {
-    this._formatting.columnCount = count
+  /** Number of columns of equal width, or the width of each column (separated by spacing, or the column spacing) */
+  columns(countOrWidths: number | RTFSize[], spacing?: RTFSize): this {
+    if (typeof countOrWidths === "number") {
+      this._formatting.columnCount = countOrWidths
+    } else {
+      this._formatting.columnCount = countOrWidths.length
+      this._formatting.columnWidths = countOrWidths.map((width, index) =>
+        spacing !== undefined && index < countOrWidths.length - 1 ? { width, spacing } : { width }
+      )
+    }
     return this
   }
 
   columnSpacing(size: RTFSize): this {
     this._formatting.columnSpacing = size
+    return this
+  }
+
+  lineBetweenColumns(on: boolean = true): this {
+    this._formatting.lineBetweenColumns = on
+    return this
+  }
+
+  /** Number the lines of the section (every countBy lines, from start, restarting at each page by default in readers) */
+  lineNumbering(numbering: RTFLineNumbering): this {
+    this._formatting.lineNumbering = numbering
+    return this
+  }
+
+  /** Border around the pages of the section: one side or all, spaced from the page edge or from the text (offsetFrom) */
+  pageBorder(side: "top" | "right" | "bottom" | "left" | "all", value: Partial<RTFBorder> = { width: pt(1) }, offsetFrom?: "text" | "page"): this {
+    const borders = (this._formatting.pageBorders ||= {})
+
+    for (const name of side === "all" ? (["top", "right", "bottom", "left"] as const) : [side]) {
+      borders[name] = value
+    }
+    if (offsetFrom !== undefined) {
+      this._formatting.pageBorderOffsetFrom = offsetFrom
+    }
     return this
   }
 

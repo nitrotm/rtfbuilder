@@ -341,6 +341,21 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
       ["an unknown section style", section((s) => s.style("nope")), /Section style "nope" not found/],
       ["a zero page width", section((s) => s.pageWidth(0)), /pageWidth must be finite and positive/],
       [
+        "column widths for fewer columns",
+        section((s) => s.columns([pt(100), pt(100)]).columns(3)),
+        /Column widths must be given for each of the 3 columns, got 2/,
+      ],
+      ["a zero column width of a section", section((s) => s.columns([pt(100), 0])), /columnWidths\[1\].width must be finite and positive/],
+      ["line numbering by 0", section((s) => s.lineNumbering({ countBy: 0 })), /Line numbering countBy must be a positive integer, got 0/],
+      ["line numbering from 0", section((s) => s.lineNumbering({ countBy: 1, start: 0 })), /Line numbering start must be a positive integer, got 0/],
+      ["an unknown line numbering restart", section((s) => s.lineNumbering({ countBy: 1, restart: "never" as never })), /Line numbering restart must be/],
+      ["an unknown page border color", section((s) => s.pageBorder("all", { colorAlias: "nope" })), /pageBorders.top.color "nope" not found/],
+      [
+        "an unknown page border offset",
+        section((s) => s.pageBorder("top", {}, "margin" as never)),
+        /Page border offset must be measured from "text" or "page"/,
+      ],
+      [
         "a header row flagged as last row",
         section((s) => s.body.withTable((t) => t.withHeaderRow((r) => r.flags("lastRow").newCell().withText("x")))),
         /cannot be both a repeating header and the last row/,
