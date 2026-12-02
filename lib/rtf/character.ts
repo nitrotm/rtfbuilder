@@ -90,9 +90,11 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
 
   // Comment start
   const commentIndex = element.comment !== undefined ? model.commentRegistry.index(element.comment.alias) : -1
+  // a run without text has no first word: its comment covers the whole run
+  const highlightFirstWord = element.comment?.highlight === "firstWord" && element.content.some((item) => item.type === "text")
   let commentEnded = false
 
-  if (element.comment !== undefined && element.comment.highlight === "all") {
+  if (element.comment !== undefined && !highlightFirstWord) {
     parts.push(`{\\*\\atrfstart ${commentIndex}}`)
     needSpace = false
   }
@@ -122,7 +124,7 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
         if (needSpace) {
           parts.push(" ")
         }
-        if (element.comment !== undefined && element.comment.highlight === "firstWord" && !commentEnded) {
+        if (highlightFirstWord && !commentEnded) {
           const match = item.text.match(/^([ \t\r\n.,:;!?|-]*)([^ \t\r\n.,:;!?|-][^ \t\r\n,:;!?|]*)(\s.*)$/)
           const prefix = match ? match[1] : ""
           const first = match ? match[2] : item.text

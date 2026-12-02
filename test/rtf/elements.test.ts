@@ -706,7 +706,7 @@ describe("known bugs", () => {
     expect(cs === -1 || plain < cs).toBe(true)
   })
 
-  it.fails("bug: \\atrfend is written without \\atrfstart for a first-word comment on a run without text", () => {
+  it("balances \\atrfstart and \\atrfend for a first-word comment on a run without text", () => {
     const rtf = rtfOf(
       section((s) =>
         s.body.withParagraph((p) =>
