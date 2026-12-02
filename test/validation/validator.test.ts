@@ -148,6 +148,11 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
       ["an empty style name", (b) => b.withStyle("s", { type: "paragraph", name: "" }), /Style name cannot be empty/],
       ["a style name with a backslash", (b) => b.withStyle("s", { type: "paragraph", name: "a\\b" }), /Style name contains invalid RTF characters/],
       ["a style using an unknown font", (b) => b.withStyle("s", { type: "character", characterFormatting: { fontAlias: "nope" } }), /Font "nope" not found/],
+      [
+        "a style using an unknown character style",
+        (b) => b.withStyle("s", { type: "paragraph", characterFormatting: { styleAlias: "nope" } }),
+        /Style "nope" not found/,
+      ],
       ["a style with negative spacing", (b) => b.withStyle("s", { type: "paragraph", paragraphFormatting: { spaceAfter: -1 } }), /spaceAfter must be finite/],
       ["a style with 0 columns", (b) => b.withStyle("s", { type: "section", sectionFormatting: { columnCount: 0 } }), /Column count must be between 1-45/],
     ])("%s", (_, f, error) => {
@@ -364,7 +369,7 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
       expect(() => validate(builder)).not.toThrow()
     })
 
-    it.fails("bug: a style cannot use a character style defined later in the same batch", () => {
+    it("accepts a style using a character style defined later in the same batch", () => {
       const builder = doc((b) => {
         b.withStyle("para", { type: "paragraph", characterFormatting: { styleAlias: "strong" } })
         b.withStyle("strong", { type: "character", characterFormatting: { bold: true } })

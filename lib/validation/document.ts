@@ -329,15 +329,25 @@ export function validateStyleEntry(model: RichTextDocumentModel, _alias: string,
     throw new Error(`Next style alias "${value.nextStyleAlias}" not found.`)
   }
 
-  // Formatting validation (if provided)
+  // Formatting validation (if provided); styles defined in the same batch may be referenced
+  const withoutPendingStyle = <T extends { styleAlias?: string }>(formatting: T): T => {
+    if (formatting.styleAlias === undefined || model.styleRegistry.has(formatting.styleAlias) || !pendingStyleAliases.includes(formatting.styleAlias)) {
+      return formatting
+    }
+
+    const { styleAlias: _styleAlias, ...rest } = formatting
+
+    return rest as T
+  }
+
   if (value.characterFormatting !== undefined) {
-    validateCharacterFormatting(model, value.characterFormatting)
+    validateCharacterFormatting(model, withoutPendingStyle(value.characterFormatting))
   }
   if (value.paragraphFormatting !== undefined) {
-    validateParagraphFormatting(model, value.paragraphFormatting)
+    validateParagraphFormatting(model, withoutPendingStyle(value.paragraphFormatting))
   }
   if (value.sectionFormatting !== undefined) {
-    validateSectionFormatting(model, value.sectionFormatting)
+    validateSectionFormatting(model, withoutPendingStyle(value.sectionFormatting))
   }
 }
 
