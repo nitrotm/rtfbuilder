@@ -92,9 +92,10 @@ export class OOXMLDocument extends AbstractRichTextDocument<Uint8Array<ArrayBuff
     const settings_xml = generateSettings(model)
     const fontTable_xml = generateFontTable(model)
     const numbering_xml = generateNumbering(model)
+    // comments are generated before the notes, as they may contain footnotes and endnotes
+    const comments_xml = generateComments(model)
     const footnotes_xml = generateFootnotes(model)
     const endnotes_xml = generateEndnotes(model)
-    const comments_xml = generateComments(model)
 
     model.packageRelationshipRegistry.register({
       type: RELATIONSHIP_TYPE_CORE_PROPERTIES,

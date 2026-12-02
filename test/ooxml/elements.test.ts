@@ -633,7 +633,7 @@ describe("ooxml elements", () => {
       expect([extent.getAttribute("cx"), extent.getAttribute("cy")]).toEqual(["914400", "457200"])
     })
 
-    it.fails("bug: the footnote of a comment is not written to footnotes.xml", () => {
+    it("writes the footnote of a comment to footnotes.xml", () => {
       const docx = renderDocx(
         section((s) =>
           s.body.withParagraph((p) =>
@@ -648,6 +648,23 @@ describe("ooxml elements", () => {
       const notes = docx.has("word/footnotes.xml") ? els(docx.xml("word/footnotes.xml"), "w:footnote") : []
 
       expect(notes.map((n) => [attr(n, "w:id"), paragraphText(n)])).toContainEqual([id, "note in comment"])
+    })
+
+    it("writes the endnote of a comment to endnotes.xml", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withParagraph((p) =>
+            p.withChunk((c) => {
+              c.text("commented")
+              c.comment.withText("remark").withEndnote("i", "endnote in comment")
+            })
+          )
+        )
+      )
+      const id = attr(el(docx.xml("word/comments.xml"), "w:endnoteReference"), "w:id")!
+
+      expect(paragraphText(note(docx, "endnote", id))).toBe("endnote in comment")
+      expect(packageProblems(docx)).toEqual([])
     })
 
     it.fails("bug: the custom mark of a footnote is missing from the footnote body", () => {
