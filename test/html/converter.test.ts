@@ -165,6 +165,14 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
     expect(text(paragraphs(model)[0])).toBe("a b c")
   })
 
+  it("collapses whitespace across inline elements", async () => {
+    const model = await convert(dom, "<p> a <b> b </b> c <i>x</i> <i>y</i> </p><p>one<br/> two</p><p>cl<cite> source </cite></p>")
+    const [first, second, third] = paragraphs(model)
+
+    expect([text(first), text(second), text(third)]).toEqual(["a b c x y", "one\ntwo", "cl"])
+    expect(third.content.find((chunk) => chunk.comment !== undefined)!.comment!.content.map(text)).toEqual(["source"])
+  })
+
   it("maps inline formatting elements to character formatting", async () => {
     const model = await convert(dom, "<p><b>B</b><strong>S</strong><i>I</i><em>E</em><u>U</u><s>X</s><sub>1</sub><sup>2</sup></p>")
     const result = chunks(paragraphs(model)[0]).map((chunk) => [chunkText(chunk), chunk.formatting])
@@ -329,19 +337,19 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
   })
 
   describe("known bugs", () => {
-    it.fails("bug: spaces around inline elements are lost", async () => {
+    it("keeps spaces around inline elements", async () => {
       const model = await convert(dom, "<p>a <b>b</b> c</p>")
 
       expect(text(paragraphs(model)[0])).toBe("a b c")
     })
 
-    it.fails("bug: leading and trailing whitespace of a paragraph is kept", async () => {
+    it("trims leading and trailing whitespace of a paragraph", async () => {
       const model = await convert(dom, "<p>\n  Hello world\n</p>")
 
       expect(text(paragraphs(model)[0])).toBe("Hello world")
     })
 
-    it.fails("bug: trailing whitespace of a list item is kept", async () => {
+    it("trims trailing whitespace of a list item", async () => {
       const model = await convert(dom, "<ul><li>one </li></ul>")
 
       expect(text(paragraphs(model)[0])).toBe("one")

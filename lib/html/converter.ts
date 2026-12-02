@@ -28,6 +28,9 @@ export const HTML_STYLE_HYPERLINK = "hyperlink"
 const ELEMENT_NODE = 1
 const TEXT_NODE = 3
 
+/** Whether the content written to a paragraph so far ends with white space (unset: nothing written yet) */
+const endsWithSpace = new WeakMap<ParagraphBuilder, boolean>()
+
 export async function createBuilderFromSimpleHtml(source: Document): Promise<RichTextDocumentBuilder> {
   const body = source.getElementsByTagName("body").item(0)
   const builder = new RichTextDocumentBuilder()
@@ -192,7 +195,8 @@ async function visitListItemElement(el: HTMLLIElement, item: ListItemBuilder) {
       { styleAlias: HTML_STYLE_LIST },
       {
         trimBefore,
-        trimAfter: i < children.length - 1 && (children[i + 1].nodeType !== ELEMENT_NODE || !["ul", "ol"].includes(children[i + 1].nodeName.toLowerCase())),
+        // the item text ends at the end of the item or before a nested list
+        trimAfter: i === children.length - 1 || (children[i + 1].nodeType === ELEMENT_NODE && ["ul", "ol"].includes(children[i + 1].nodeName.toLowerCase())),
       }
     )
     trimBefore = false
@@ -291,14 +295,17 @@ async function visitParagraphElement(
           options.comment.newParagraph()
         } else {
           paragraph.withText({ special: "lineBreak" })
+          endsWithSpace.set(paragraph, true)
         }
         return
       case "img":
         paragraph.withPicture(await createPictureDataFromImage(node as HTMLImageElement, "jpeg"))
+        endsWithSpace.set(paragraph, false)
         return
       case "cite":
         if (paragraph.empty) {
           paragraph.withText(el.getAttribute("data-mark") || "†")
+          endsWithSpace.set(paragraph, false)
         }
         childComment = paragraph.lastChunk.comment.highlight("firstWord")
         childParagraph = childComment.lastParagraph.with({ styleAlias: HTML_STYLE_COMMENT })
@@ -307,6 +314,8 @@ async function visitParagraphElement(
         break
     }
 
+    // white space is trimmed at the start and end of a block: a comment starts a new one
+    const block = childComment !== options.comment
     let i = 0
 
     for (const child of iterator(node.childNodes)) {
@@ -314,17 +323,22 @@ async function visitParagraphElement(
         bookmarkAlias: childBookmarkAlias,
         externalUrl: childExternalUrl,
         comment: childComment,
-        trimBefore: options.trimBefore && i > 0,
-        trimAfter: options.trimAfter && i < node.childNodes.length - 1,
+        trimBefore: (block || options.trimBefore) && i === 0,
+        trimAfter: (block || options.trimAfter) && i === node.childNodes.length - 1,
       })
       i += 1
     }
   } else if (node.nodeType === TEXT_NODE) {
-    const content = normalizeText(node.textContent || "", options.trimBefore, options.trimAfter)
+    let content = normalizeText(node.textContent || "", options.trimBefore, options.trimAfter)
 
+    // collapse white space across text nodes, and drop it at the start of a paragraph
+    if (content.startsWith(" ") && (endsWithSpace.get(childParagraph) ?? true)) {
+      content = content.substring(1)
+    }
     if (content.length === 0) {
       return
     }
+    endsWithSpace.set(childParagraph, content.endsWith(" "))
     if (options.bookmarkAlias) {
       childParagraph.newChunk().bookmark(options.bookmarkAlias)
     }
