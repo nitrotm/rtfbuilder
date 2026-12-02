@@ -109,7 +109,13 @@ builder.withSection((section) => {
         "."
       )
     )
-    .text(" and multiple paragraphs.")
+    .text(" and multiple paragraphs")
+    .withFootnote((f) => {
+      f.withText("The first paragraph of the note starts with its mark.")
+      f.withParagraph((p) => p.withText("A second paragraph continues the note."))
+      f.withParagraph((p) => p.withText("A third paragraph, ", { italic: true }, "in italics", {}, ", ends it."))
+    })
+    .text(".")
 })
 
 export default builder

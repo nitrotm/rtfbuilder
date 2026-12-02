@@ -197,6 +197,28 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
     expect(xsdProblems(docx)).toEqual([])
   })
 
+  it("validates notes of several paragraphs", () => {
+    const docx = renderDocx(
+      section((s) =>
+        s.body.withParagraph((p) =>
+          p.withChunk((c) =>
+            c
+              .text("a")
+              .withFootnote((f) => f.withText("one").withParagraph((np) => np.withText("two")))
+              .withEndnote((f) =>
+                f
+                  .customMark("*")
+                  .withText("end")
+                  .withParagraph((np) => np.withText("more"))
+              )
+          )
+        )
+      )
+    )
+
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
   it("validates nested tables", () => {
     const docx = renderDocx(
       section((s) =>

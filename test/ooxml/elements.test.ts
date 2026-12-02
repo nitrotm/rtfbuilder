@@ -438,6 +438,29 @@ describe("ooxml elements", () => {
   })
 
   describe("footnotes and endnotes", () => {
+    it("writes notes of several paragraphs, with the note mark in the first one", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withParagraph((p) =>
+            p.withChunk((c) =>
+              c
+                .text("a")
+                .withFootnote((f) => f.withText("one").withParagraph((np) => np.withText("two")))
+                .withEndnote((f) => f.withText("end one").withParagraph((np) => np.withText("end two")))
+            )
+          )
+        )
+      )
+      const footnote = note(docx, "footnote", "2")
+      const endnote = note(docx, "endnote", "2")
+
+      expect(children(footnote, "w:p").map(paragraphText)).toEqual(["one", "two"])
+      expect(children(footnote, "w:p").map((p) => els(p, "w:footnoteRef").length)).toEqual([1, 0])
+      expect(children(endnote, "w:p").map(paragraphText)).toEqual(["end one", "end two"])
+      expect(children(endnote, "w:p").map((p) => els(p, "w:endnoteRef").length)).toEqual([1, 0])
+      expect(packageProblems(docx)).toEqual([])
+    })
+
     it("writes separators and numbers footnotes from 2", () => {
       const docx = renderDocx(
         section((s) => s.body.withText("a").withFootnote("1", "first note").withText(" b").withFootnote("2", "second note").closeParagraph())

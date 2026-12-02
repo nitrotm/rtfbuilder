@@ -440,7 +440,24 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           <w:sz w:val="24" />
           <w:szCs w:val="24" />
         </w:rPr>
-        <w:t xml:space="preserve"> and multiple paragraphs.</w:t>
+        <w:t xml:space="preserve"> and multiple paragraphs</w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+          <w:vertAlign w:val="superscript" />
+        </w:rPr>
+        <w:footnoteReference w:id="10" w:customMarkFollows="false" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>.</w:t>
       </w:r>
     </w:p>
     <w:sectPr>
@@ -875,6 +892,75 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           <w:szCs w:val="24" />
         </w:rPr>
         <w:t>.</w:t>
+      </w:r>
+    </w:p>
+  </w:footnote>
+  <w:footnote w:id="10">
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:footnoteRef />
+      </w:r>
+      <w:r>
+        <w:tab />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>The first paragraph of the note starts with its mark.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>A second paragraph continues the note.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">A third paragraph, </w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>in italics</w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>, ends it.</w:t>
       </w:r>
     </w:p>
   </w:footnote>

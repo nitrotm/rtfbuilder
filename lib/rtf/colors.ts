@@ -1,4 +1,4 @@
-import { RichTextDocumentModel } from "../document"
+import { footnoteContent, RichTextDocumentModel } from "../document"
 import { RTFCharacterFormatting, RTFColumnBreakElement, RTFElement, RTFHighlightColor } from "../types"
 import { HIGHLIGHT_COLORS } from "../utils"
 
@@ -24,7 +24,7 @@ export function computeHighlightColors(model: RichTextDocumentModel): RTFHighlig
             visitFormatting(chunk.formatting)
             for (const item of chunk.content) {
               if (item.type === "footnote") {
-                visitElements([item.content])
+                visitElements(footnoteContent(item))
               }
             }
           }

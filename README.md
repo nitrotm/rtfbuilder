@@ -225,6 +225,16 @@ section.body.withTable((table) => {
 
 ```typescript
 section.body.withFootnote("Text with footnote", "This is a footnote");
+
+// notes of several paragraphs
+section.body.withParagraph((p) =>
+  p.withChunk((c) =>
+    c.text("Text").withFootnote((f) => {
+      f.withText("First paragraph of the note.");
+      f.withParagraph((np) => np.withText("Second paragraph."));
+    }),
+  ),
+);
 ```
 
 #### Hyperlinks and bookmarks

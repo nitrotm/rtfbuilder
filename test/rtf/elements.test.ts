@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest"
 import { inch, pt } from "../../lib"
 import { ParagraphBuilder } from "../../lib/builder/paragraph"
 import { SectionContentBuilder } from "../../lib/builder/section"
+import { RTFDocument } from "../../lib/rtf"
 import { RTFCharacterFormatting, RTFParagraphFlag } from "../../lib/types"
 import { doc, FIXED_DATE, JPEG_PICTURE, PNG_PICTURE, section, useFixedTime } from "../helpers/fixtures"
 import { controlWords, findGroups, groupDestination, plainText, RTFGroup } from "../helpers/rtf"
@@ -542,6 +543,43 @@ describe("footnotes and endnotes", () => {
     const reference = bodyOf(rtf).children.find((node) => node.kind === "group" && findGroups(node, "footnote").length > 0) as RTFGroup
 
     expect(controlWords(reference).slice(0, 4)).toEqual(["\\super", "\\cf2", "\\cb3", "\\chftn"])
+  })
+
+  it("writes notes of several paragraphs, with the mark in the first one", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withParagraph((p) =>
+          p.withChunk((c) =>
+            c.text("Text").withFootnote((f) => {
+              f.withText("First paragraph.")
+              f.withParagraph((np) => np.withText("Second paragraph."))
+              f.closeParagraph().withText("Third paragraph.")
+            })
+          )
+        )
+      )
+    )
+    const footnote = onlyGroup(rtf, "footnote")
+
+    expect(countWord(controlWords(footnote), "chftn")).toBe(1)
+    expect(countWord(controlWords(footnote), "par")).toBe(2)
+    expect(plainText(footnote, { notes: true })).toBe("\tFirst paragraph.\nSecond paragraph.\nThird paragraph.")
+  })
+
+  it("still writes notes whose content is a single paragraph", () => {
+    const note = {
+      type: "footnote" as const,
+      content: {
+        type: "paragraph" as const,
+        formatting: { footnoteMark: true as const },
+        content: [{ type: "character" as const, formatting: {}, content: [{ type: "text" as const, text: "old" }] }],
+      },
+    }
+    const rtf = new RTFDocument()
+      .sections({ formatting: {}, content: [{ type: "paragraph", formatting: {}, content: [{ type: "character", formatting: {}, content: [note] }] }] })
+      .render()
+
+    expect(plainText(onlyGroup(rtf, "footnote"), { notes: true })).toBe("\told")
   })
 
   it("marks endnotes with \\ftnalt", () => {

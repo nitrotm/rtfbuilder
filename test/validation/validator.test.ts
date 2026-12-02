@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest"
 
-import { inch, mm, pt, RichTextDocumentBuilder } from "../../lib"
+import { inch, mm, pt, RichTextDocumentBuilder, RTFFootnoteElement } from "../../lib"
 import { ParagraphBuilder } from "../../lib/builder/paragraph"
 import { RTFDocument } from "../../lib/rtf"
 import { RTF_DOCUMENT_VALIDATOR } from "../../lib/validation"
@@ -277,6 +277,24 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
       ["a negative crop", chunk((p) => p.withPicture(PNG_PICTURE, { cropTop: -1 })), /Picture cropTop must be non-negative, got -1/],
     ])("%s", (_, builder, error) => {
       expect(() => validate(builder)).toThrow(error)
+    })
+
+    it("a footnote without content, or starting with a table", () => {
+      const paragraphWith = (content: RTFFootnoteElement["content"]) => ({
+        formatting: {},
+        content: [
+          {
+            type: "paragraph" as const,
+            formatting: {},
+            content: [{ type: "character" as const, formatting: {}, content: [{ type: "footnote" as const, content }] }],
+          },
+        ],
+      })
+
+      expect(() => validated().sections(paragraphWith([]))).toThrow(/Footnote must have content/)
+      expect(() => validated().sections(paragraphWith([{ type: "table", formatting: {}, columns: [], rows: [] }]))).toThrow(
+        /Footnote content must start with a paragraph, got table/
+      )
     })
 
     it("an empty footnote mark", () => {

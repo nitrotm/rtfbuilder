@@ -197,7 +197,7 @@ export type RTFFootnoteElement = {
   type: "footnote"
   customMark?: string // Custom mark like *, †, ‡, etc.
   endnote?: boolean // \ftnalt
-  content: RTFParagraphElement // Content of the footnote
+  content: RTFParagraphElement | RTFElement[] // Content of the footnote, starting with the paragraph of its mark (a single paragraph is accepted)
 }
 
 /** Picture element with image data and formatting - \pict */

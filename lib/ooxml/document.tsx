@@ -1,4 +1,4 @@
-import { DEFAULT_FONT_ALIAS, DEFAULT_PARAGRAPH_STYLE_ALIAS, DEFAULT_TAB_WIDTH, resolveSectionFormatting } from "../document"
+import { DEFAULT_FONT_ALIAS, DEFAULT_PARAGRAPH_STYLE_ALIAS, DEFAULT_TAB_WIDTH, footnoteContent, resolveSectionFormatting } from "../document"
 import { fieldResults } from "../fields"
 
 import { OOXMLGenerationOptions } from "."
@@ -9,6 +9,7 @@ import {
   DCMI_TYPE_NS,
   generateElements,
   OOXMLDocumentModel,
+  OOXMLRelationship,
   RELATIONSHIPS_OFFICE_DOCUMENT_NS,
   SectionGeometry,
   styleId,
@@ -16,8 +17,8 @@ import {
   XML_STANDALONE_HEADER,
 } from "./base"
 import { generateSection } from "./section"
-import { RTFFont, RTFListLevel, RTFPageSetup, RTFViewSettings } from "../types"
-import { listLevelText, pt, toHalfPoint, toTwip } from "../utils"
+import { RTFFont, RTFFootnoteElement, RTFListLevel, RTFPageSetup, RTFViewSettings } from "../types"
+import { listLevelText, pt, RTFRegistry, toHalfPoint, toTwip } from "../utils"
 import { generateCharacterStyles } from "./character"
 import { generateParagraph, generateParagraphProperties } from "./paragraph"
 
@@ -436,6 +437,24 @@ export function generateNumbering(model: OOXMLDocumentModel): string {
   )
 }
 
+/** Content of a footnote or endnote: its first paragraph starts with the note mark, the other elements follow */
+function generateNoteContent(
+  model: OOXMLDocumentModel,
+  relationshipRegistry: RTFRegistry<OOXMLRelationship>,
+  geometry: SectionGeometry,
+  item: RTFFootnoteElement
+): JSX.IntrinsicElements[] {
+  const [first, ...rest] = footnoteContent(item)
+
+  if (first?.type !== "paragraph") {
+    return generateElements(model, relationshipRegistry, geometry, footnoteContent(item))
+  }
+  return [
+    generateParagraph(model, relationshipRegistry, geometry, first, { endnote: item.endnote === true }),
+    ...generateElements(model, relationshipRegistry, geometry, rest),
+  ]
+}
+
 /** Generate footnotes */
 export function generateFootnotes(model: OOXMLDocumentModel): string {
   const children: JSX.IntrinsicElements[] = []
@@ -471,9 +490,7 @@ export function generateFootnotes(model: OOXMLDocumentModel): string {
     </w:footnote>
   )
   for (const entry of model.footnoteRegistry.entries()) {
-    children.push(
-      <w:footnote w:id={entry.index}>{generateParagraph(model, model.relationshipRegistries["footnotes.xml"], geometry, entry.item.content)}</w:footnote>
-    )
+    children.push(<w:footnote w:id={entry.index}>{generateNoteContent(model, model.relationshipRegistries["footnotes.xml"], geometry, entry.item)}</w:footnote>)
   }
   return (
     XML_STANDALONE_HEADER +
@@ -520,11 +537,7 @@ export function generateEndnotes(model: OOXMLDocumentModel): string {
     </w:endnote>
   )
   for (const entry of model.endnoteRegistry.entries()) {
-    children.push(
-      <w:endnote w:id={entry.index}>
-        {generateParagraph(model, model.relationshipRegistries["endnotes.xml"], geometry, entry.item.content, { endnote: true })}
-      </w:endnote>
-    )
+    children.push(<w:endnote w:id={entry.index}>{generateNoteContent(model, model.relationshipRegistries["endnotes.xml"], geometry, entry.item)}</w:endnote>)
   }
   return (
     XML_STANDALONE_HEADER +

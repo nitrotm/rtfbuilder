@@ -1,4 +1,4 @@
-import { RichTextDocumentModel } from "../document"
+import { footnoteContent, RichTextDocumentModel } from "../document"
 import {
   RTFCharacterContentElement,
   RTFCharacterElement,
@@ -12,8 +12,7 @@ import {
 } from "../types"
 import { HIGHLIGHT_COLORS } from "../utils"
 
-import { validateRTFSize } from "./base"
-import { validateParagraph } from "./paragraph"
+import { validateElements, validateRTFSize } from "./base"
 
 /**
  * Validate text formatting properties
@@ -229,12 +228,16 @@ function validateFootnote(model: RichTextDocumentModel, item: RTFFootnoteElement
     throw new Error("Footnote custom mark cannot be empty if provided")
   }
 
-  // Validate footnote content (must be a paragraph)
-  if (!item.content) {
+  // Validate footnote content (elements starting with the paragraph of the note mark)
+  const content = item.content ? footnoteContent(item) : []
+
+  if (content.length === 0) {
     throw new Error("Footnote must have content")
   }
-
-  validateParagraph(model, item.content)
+  if (content[0].type !== "paragraph") {
+    throw new Error(`Footnote content must start with a paragraph, got ${content[0].type}`)
+  }
+  validateElements(model, content)
 }
 
 /**

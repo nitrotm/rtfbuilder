@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { pt } from "../../lib"
 import { CharacterBuilder } from "../../lib/builder/character"
 import { FIXED_DATE, JPEG_PICTURE, section } from "../helpers/fixtures"
-import { asParagraph, buildModel, paragraphText } from "./model"
+import { asParagraph, buildModel, noteParagraph, paragraphText } from "./model"
 
 /** Build the chunks of a single paragraph made of the chunks configured by `f` */
 function chunks(...fs: ((c: CharacterBuilder) => void)[]) {
@@ -108,14 +108,14 @@ describe("CharacterBuilder", () => {
       if (footnote.type !== "footnote") throw new Error("expected footnote")
       expect(footnote.endnote).toBe(false)
       expect(footnote.customMark).toBeUndefined()
-      expect(footnote.content.formatting).toEqual({ footnoteMark: true })
-      expect(paragraphText(footnote.content)).toBe("note")
+      expect(noteParagraph(footnote).formatting).toEqual({ footnoteMark: true })
+      expect(paragraphText(noteParagraph(footnote))).toBe("note")
     })
 
     it("adds an endnote with a custom mark", () => {
       const c = chunk((c) => c.text("anchor").withEndnote((f) => f.customMark("*").withText("end")))
 
-      expect(c.content[1]).toMatchObject({ type: "footnote", endnote: true, customMark: "*", content: { formatting: { footnoteMark: "*" } } })
+      expect(c.content[1]).toMatchObject({ type: "footnote", endnote: true, customMark: "*", content: [{ formatting: { footnoteMark: "*" } }] })
     })
   })
 

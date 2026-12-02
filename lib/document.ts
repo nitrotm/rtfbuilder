@@ -11,6 +11,7 @@ import {
   RTFElement,
   RTFDocumentInfo,
   RTFFont,
+  RTFFootnoteElement,
   RTFList,
   RTFPageSetup,
   RTFParagraphElement,
@@ -130,6 +131,11 @@ export function walkBodyParagraphs(model: RichTextDocumentModel, visit: (paragra
   }
 
   model.sections.forEach((section, sectionIndex) => walk(section.content, sectionIndex))
+}
+
+/** Content of a footnote or endnote as elements (its content may be a single paragraph) */
+export function footnoteContent(item: RTFFootnoteElement): RTFElement[] {
+  return Array.isArray(item.content) ? item.content : [item.content]
 }
 
 /** Interface for document validators */

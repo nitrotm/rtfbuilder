@@ -1,11 +1,14 @@
-import { RTFFootnoteElement, RTFPictureData, RTFPictureFormatting } from "../types"
+import { RTFFootnoteElement, RTFParagraphElement, RTFPictureData, RTFPictureFormatting } from "../types"
 
 import { RTFBuilder, RTFTextItem } from "./base"
 import { CharacterBuilder } from "./character"
 import { ParagraphBuilder } from "./paragraph"
 
 export class FootnoteBuilder extends RTFBuilder<RTFFootnoteElement> {
+  /** First paragraph of the note, the one with its mark */
   readonly paragraph: ParagraphBuilder = new ParagraphBuilder(this)
+  private readonly _children: ParagraphBuilder[] = [this.paragraph]
+  private _lastParagraph: ParagraphBuilder = this.paragraph
   private _customMark?: string
 
   constructor(
@@ -16,11 +19,36 @@ export class FootnoteBuilder extends RTFBuilder<RTFFootnoteElement> {
   }
 
   get empty(): boolean {
-    return this.paragraph.empty
+    return !this._children.some((x) => !x.empty)
+  }
+  get children(): ParagraphBuilder[] {
+    return this._children
+  }
+  /** Paragraph receiving withText and newChunk: the first paragraph, then the last one added */
+  get lastParagraph(): ParagraphBuilder {
+    return this._lastParagraph
+  }
+
+  /** New paragraph of the note, after the previous ones */
+  newParagraph(): ParagraphBuilder {
+    const builder = new ParagraphBuilder(this)
+
+    this._children.push(builder)
+    this._lastParagraph = builder
+    return builder
+  }
+  withParagraph(f: (builder: ParagraphBuilder) => void): this {
+    f(this.newParagraph())
+    return this
+  }
+  /** End the current paragraph: the next withText starts a new one */
+  closeParagraph(): this {
+    this._lastParagraph = this.newParagraph().lazy()
+    return this
   }
 
   newChunk(): CharacterBuilder {
-    return this.paragraph.newChunk()
+    return this.lastParagraph.newChunk()
   }
   withChunk(f: (builder: CharacterBuilder) => void): this {
     f(this.newChunk())
@@ -28,11 +56,11 @@ export class FootnoteBuilder extends RTFBuilder<RTFFootnoteElement> {
   }
 
   withText(...items: RTFTextItem[]): this {
-    this.paragraph.withText(...items)
+    this.lastParagraph.withText(...items)
     return this
   }
   withPicture(picture: RTFPictureData, formatting: Partial<RTFPictureFormatting> = {}): this {
-    this.paragraph.withPicture(picture, formatting)
+    this.lastParagraph.withPicture(picture, formatting)
     return this
   }
 
@@ -41,14 +69,20 @@ export class FootnoteBuilder extends RTFBuilder<RTFFootnoteElement> {
     return this
   }
 
+  /** The note: its paragraphs, the first one with the note mark */
   build(): RTFFootnoteElement | null {
     if (this.empty) {
       return null
     }
 
-    const content = this.paragraph.with({ footnoteMark: this._customMark || true }).build()
+    // the mark starts the first paragraph with content
+    const paragraphs = this._children.filter((x) => !x.empty)
 
-    if (!content) {
+    paragraphs[0].with({ footnoteMark: this._customMark || true })
+
+    const content = paragraphs.map((x) => x.build()).filter((x): x is RTFParagraphElement => x !== null)
+
+    if (content.length === 0) {
       return null
     }
     return {

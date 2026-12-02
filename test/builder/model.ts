@@ -1,6 +1,6 @@
 import { RichTextDocumentBuilder } from "../../lib"
-import { AbstractRichTextDocument, RichTextDocumentModel, RichTextDocumentOptions } from "../../lib/document"
-import { RTFCharacterElement, RTFElement, RTFParagraphElement, RTFTableElement } from "../../lib/types"
+import { AbstractRichTextDocument, footnoteContent, RichTextDocumentModel, RichTextDocumentOptions } from "../../lib/document"
+import { RTFCharacterElement, RTFElement, RTFFootnoteElement, RTFParagraphElement, RTFTableElement } from "../../lib/types"
 import { RTF_DOCUMENT_VALIDATOR } from "../../lib/validation"
 
 /** Document whose "rendering" is its internal model, to assert on what a builder produces */
@@ -48,4 +48,9 @@ export function chunkText(chunk: RTFCharacterElement): string {
 /** Text of a paragraph (text items only) */
 export function paragraphText(paragraph: RTFParagraphElement): string {
   return paragraph.content.map(chunkText).join("")
+}
+
+/** First paragraph of a footnote or endnote (the paragraph with its mark) */
+export function noteParagraph(footnote: RTFFootnoteElement): RTFParagraphElement {
+  return asParagraph(footnoteContent(footnote)[0])
 }

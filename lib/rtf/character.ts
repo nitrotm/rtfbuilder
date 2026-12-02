@@ -1,4 +1,4 @@
-import { RichTextDocumentModel, FOOTNOTE_BACKGROUND_COLOR_ALIAS, FOOTNOTE_COLOR_ALIAS } from "../document"
+import { RichTextDocumentModel, FOOTNOTE_BACKGROUND_COLOR_ALIAS, FOOTNOTE_COLOR_ALIAS, footnoteContent } from "../document"
 import { fieldInstruction, fieldResult, isDanglingField } from "../fields"
 import { RTFCharacterElement, RTFCharacterFlag, RTFCharacterFormatting, RTFFootnoteElement, RTFPictureElement, RTFPictureType } from "../types"
 import { bookmarkName, DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, escapeFieldArgument, formatFieldDateTime, pictureLayout, toHalfPoint, toTwip } from "../utils"
@@ -301,7 +301,7 @@ export function generateFootnoteContent(model: RichTextDocumentModel, geometry: 
   parts.push("\\tab")
 
   // Add the footnote content (the footnote group ends its paragraph)
-  const data = generateElements(model, { ...geometry, tableDepth: undefined }, [item.content], "", true)
+  const data = generateElements(model, { ...geometry, tableDepth: undefined }, footnoteContent(item), "", true)
 
   parts.push(" ")
   parts.push(data)

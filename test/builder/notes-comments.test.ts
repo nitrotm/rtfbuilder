@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest"
 
 import { pt } from "../../lib"
 import { CharacterBuilder } from "../../lib/builder/character"
-import { RTFFootnoteElement } from "../../lib/types"
+import { RTFElement, RTFFootnoteElement } from "../../lib/types"
 import { FIXED_DATE, PNG_PICTURE, section } from "../helpers/fixtures"
-import { asParagraph, buildModel, chunkText, paragraphText } from "./model"
+import { asParagraph, buildModel, chunkText, noteParagraph, paragraphText } from "./model"
 
 /** Build the first chunk of a paragraph made of one chunk configured by `f` */
 function chunk(f: (c: CharacterBuilder) => void) {
@@ -34,10 +34,10 @@ describe("FootnoteBuilder", () => {
     )
 
     expect(footnote.endnote).toBe(false)
-    expect(footnote.content.formatting).toEqual({ footnoteMark: true })
-    expect(footnote.content.content.map(chunkText)).toEqual(["see ", "source", ""])
-    expect(footnote.content.content[1].formatting).toEqual({ italic: true })
-    expect(footnote.content.content[2].content[0]).toMatchObject({ type: "picture", picture: PNG_PICTURE })
+    expect(noteParagraph(footnote).formatting).toEqual({ footnoteMark: true })
+    expect(noteParagraph(footnote).content.map(chunkText)).toEqual(["see ", "source", ""])
+    expect(noteParagraph(footnote).content[1].formatting).toEqual({ italic: true })
+    expect(noteParagraph(footnote).content[2].content[0]).toMatchObject({ type: "picture", picture: PNG_PICTURE })
   })
 
   it("builds endnotes", () => {
@@ -48,7 +48,26 @@ describe("FootnoteBuilder", () => {
     const footnote = footnoteOf((c) => c.text("anchor").withFootnote((f) => f.customMark("†").withText("dagger")))
 
     expect(footnote.customMark).toBe("†")
-    expect(footnote.content.formatting.footnoteMark).toBe("†")
+    expect(noteParagraph(footnote).formatting.footnoteMark).toBe("†")
+  })
+
+  it("builds notes of several paragraphs, with the mark on the first paragraph with content", () => {
+    const footnote = footnoteOf((c) =>
+      c.text("anchor").withFootnote((f) => {
+        f.withText("one")
+        f.withParagraph((p) => p.withText("two"))
+        f.closeParagraph()
+        f.closeParagraph().withText("three")
+      })
+    )
+    const content = footnote.content as RTFElement[]
+
+    expect(content.map((p) => paragraphText(asParagraph(p)))).toEqual(["one", "two", "three"])
+    expect(content.map((p) => asParagraph(p).formatting.footnoteMark)).toEqual([true, undefined, undefined])
+
+    const late = footnoteOf((c) => c.text("anchor").withFootnote((f) => f.newParagraph().withText("late")))
+
+    expect((late.content as RTFElement[]).map((p) => asParagraph(p).formatting)).toEqual([{ footnoteMark: true }])
   })
 
   it("exposes its paragraph and emptiness", () => {

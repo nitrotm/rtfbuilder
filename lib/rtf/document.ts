@@ -1,4 +1,4 @@
-import { DEFAULT_TAB_WIDTH, RichTextDocumentModel } from "../document"
+import { DEFAULT_TAB_WIDTH, footnoteContent, RichTextDocumentModel } from "../document"
 import {
   RTFCharset,
   RTFColumnBreakElement,
@@ -470,7 +470,7 @@ function computeStatistics(model: RichTextDocumentModel): Partial<RTFDocumentSta
                 charCount += t.replace(/\s/g, "").length
                 wordCount += t.split(/\s+/).filter((w) => w.length > 0).length
               } else if (text.type === "footnote") {
-                countContent([text.content])
+                countContent(footnoteContent(text))
               } else if (text.type === "pageBreak") {
                 pageCount++
               }

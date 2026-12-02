@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest"
 import { mm, pt, RichTextDocumentBuilder, RTFElement } from "../../lib"
 import { ParagraphBuilder } from "../../lib/builder/paragraph"
 import { PNG_PICTURE, section } from "../helpers/fixtures"
-import { asParagraph, body, buildModel, chunkText, paragraphText } from "./model"
+import { asParagraph, body, buildModel, chunkText, noteParagraph, paragraphText } from "./model"
 
 /** Build a single paragraph configured by `f` (via withParagraph) */
 function paragraph(f: (p: ParagraphBuilder) => void) {
@@ -213,8 +213,8 @@ describe("ParagraphBuilder", () => {
       expect(text).toEqual({ type: "text", text: "anchor" })
       expect(footnote).toMatchObject({ type: "footnote", endnote: false, customMark: undefined })
       if (footnote.type !== "footnote") throw new Error("expected footnote")
-      expect(paragraphText(footnote.content)).toBe("note text")
-      expect(footnote.content.formatting.footnoteMark).toBe(true)
+      expect(paragraphText(noteParagraph(footnote))).toBe("note text")
+      expect(noteParagraph(footnote).formatting.footnoteMark).toBe(true)
     })
 
     it("adds an endnote after its anchor text", () => {
