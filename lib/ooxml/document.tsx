@@ -21,8 +21,9 @@ import { pt, toHalfPoint, toTwip } from "../utils"
 import { generateParagraph } from "./paragraph"
 
 /** Generate core properties */
-export function generateCoreProps(_model: OOXMLDocumentModel, options: Partial<OOXMLGenerationOptions>): string {
+export function generateCoreProps(model: OOXMLDocumentModel, options: Partial<OOXMLGenerationOptions>): string {
   const now = new Date().toISOString()
+  const info = model.info
 
   return (
     XML_STANDALONE_HEADER +
@@ -34,14 +35,15 @@ export function generateCoreProps(_model: OOXMLDocumentModel, options: Partial<O
         xmlns:dcmitype={DCMI_TYPE_NS}
         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       >
-        <dc:creator>{options.creator}</dc:creator>
-        <dc:description>{options.description}</dc:description>
+        <dc:creator>{options.creator ?? info.author}</dc:creator>
+        <dc:description>{options.description ?? info.doccomm ?? info.comment}</dc:description>
         <dc:language>en-US</dc:language>
-        <dc:subject>{options.subject}</dc:subject>
-        <dc:title>{options.title}</dc:title>
-        <cp:lastModifiedBy />
+        <dc:subject>{options.subject ?? info.subject}</dc:subject>
+        <dc:title>{options.title ?? info.title}</dc:title>
+        {info.category && <cp:category>{info.category}</cp:category>}
+        <cp:lastModifiedBy>{info.operator}</cp:lastModifiedBy>
         <cp:revision>0</cp:revision>
-        <cp:keywords>{options.keywords}</cp:keywords>
+        <cp:keywords>{options.keywords ?? info.keywords}</cp:keywords>
         <dcterms:created xsi:type="dcterms:W3CDTF">{now}</dcterms:created>
         <dcterms:modified xsi:type="dcterms:W3CDTF">{now}</dcterms:modified>
       </cp:coreProperties>

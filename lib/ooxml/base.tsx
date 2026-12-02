@@ -157,11 +157,16 @@ export function generateRelationships(registry: RTFRegistry<OOXMLRelationship>) 
 }
 
 /** Application properties */
-export function generateApplicationProperties(_model: OOXMLDocumentModel) {
+export function generateApplicationProperties(model: OOXMLDocumentModel) {
+  const optional = (name: string, value: string | undefined) => (value ? [`<${name}>${encodeXmlAttribute(value)}</${name}>`] : [])
+
   return [
     XML_STANDALONE_HEADER,
     `<Properties xmlns="${EXTENDED_PROPERTIES_NS}" xmlns:vt="${DOC_PROPS_VTYPES_NS}">`,
     "<Template></Template>",
+    ...optional("Manager", model.info.manager),
+    ...optional("Company", model.info.company),
+    ...optional("HyperlinkBase", model.info.hlinkbase),
     "<TotalTime>0</TotalTime>",
     "<Application>rftbuilder/1.0</Application>",
     "<AppVersion>1.0000</AppVersion>",

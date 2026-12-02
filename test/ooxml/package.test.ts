@@ -500,10 +500,44 @@ describe("ooxml package", () => {
   })
 
   describe("known bugs", () => {
-    it.fails("bug: core.xml ignores the document info set on the builder", () => {
-      const core = renderDocx(doc((b) => b.info({ title: "Info title", author: "Info author" }))).xml("docProps/core.xml")
+    it("writes the document info set on the builder to core.xml and app.xml", () => {
+      const docx = renderDocx(
+        doc((b) =>
+          b.info({
+            title: "Info title",
+            author: "Info author",
+            subject: "Info subject",
+            keywords: "k1 k2",
+            doccomm: "Info comments",
+            category: "Info category",
+            operator: "Info operator",
+            manager: "Info manager",
+            company: "A & B",
+            hlinkbase: "https://example.com/",
+          })
+        )
+      )
+      const core = docx.xml("docProps/core.xml")
+      const app = docx.xml("docProps/app.xml").documentElement
+      const appText = (name: string) => Array.from(app.getElementsByTagName(name)).map((e) => e.textContent)
 
       expect(el(core, "dc:title").textContent).toBe("Info title")
+      expect(el(core, "dc:creator").textContent).toBe("Info author")
+      expect(el(core, "dc:subject").textContent).toBe("Info subject")
+      expect(el(core, "cp:keywords").textContent).toBe("k1 k2")
+      expect(el(core, "dc:description").textContent).toBe("Info comments")
+      expect(el(core, "cp:category").textContent).toBe("Info category")
+      expect(el(core, "cp:lastModifiedBy").textContent).toBe("Info operator")
+      expect([appText("Manager"), appText("Company"), appText("HyperlinkBase")]).toEqual([["Info manager"], ["A & B"], ["https://example.com/"]])
+    })
+
+    it("prefers the generation options over the document info in core.xml", () => {
+      const core = renderDocx(
+        doc((b) => b.info({ title: "Info title", author: "Info author" })),
+        { title: "Option title", creator: "Option creator" }
+      ).xml("docProps/core.xml")
+
+      expect([el(core, "dc:title").textContent, el(core, "dc:creator").textContent]).toEqual(["Option title", "Option creator"])
     })
 
     it.fails("bug: core.xml created date ignores the document creation date", () => {

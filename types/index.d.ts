@@ -15,6 +15,7 @@ declare global {
       "dc:language": { children?: any }
       "dc:title": { children?: any }
       "dc:subject": { children?: any }
+      "cp:category": { children?: any }
       "cp:lastModifiedBy": { children?: any }
       "cp:revision": { children?: any }
       "cp:keywords": { children?: any }
