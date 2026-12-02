@@ -656,7 +656,7 @@ describe("ooxml document.xml", () => {
       expect(paragraphText(field)).toContain("10:30")
     })
 
-    it.fails("bug: a zero section gutter falls back to the page setup gutter", () => {
+    it("keeps a zero section gutter instead of the page setup gutter", () => {
       const docx = renderDocx(
         doc((b) => {
           b.pageSetup({ gutter: mm(10) })

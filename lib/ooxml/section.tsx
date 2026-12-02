@@ -55,7 +55,7 @@ function generateSectionGeometry(model: OOXMLDocumentModel, section: RTFSection)
   const marginRight: number = toTwip(formatting.margin?.right ?? model.pageSetup.margin?.right)
   const marginTop: number = toTwip(formatting.margin?.top ?? model.pageSetup.margin?.top)
   const marginBottom: number = toTwip(formatting.margin?.bottom ?? model.pageSetup.margin?.bottom)
-  const gutter = toTwip(section.formatting.gutter || model.pageSetup.gutter)
+  const gutter = toTwip(section.formatting.gutter ?? model.pageSetup.gutter)
   return {
     pageWidth,
     pageHeight,
