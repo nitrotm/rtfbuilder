@@ -201,7 +201,7 @@ describe("SectionBuilder", () => {
       ).toBe(11906)
     })
 
-    it.fails("bug: computedPageHeight reads the section page width", () => {
+    it("computedPageHeight uses the section page height", () => {
       const s = doc().newSection().pageWidth(mm(100)).pageHeight(mm(200))
 
       expect(s.computedPageHeight).toBe(11339)

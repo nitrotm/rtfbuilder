@@ -241,7 +241,7 @@ export class SectionBuilder {
   }
 
   get computedPageHeight(): number {
-    return toTwip(this._formatting.pageWidth, this.swapsOrientation ? this.document.computedPageWidth : this.document.computedPageHeight)
+    return toTwip(this._formatting.pageHeight, this.swapsOrientation ? this.document.computedPageWidth : this.document.computedPageHeight)
   }
   get computedMarginTop(): number {
     return toTwip(this._formatting.margin?.top, this.document.computedMarginTop)
