@@ -168,7 +168,7 @@ export function generateApplicationProperties(model: OOXMLDocumentModel) {
     ...optional("Company", model.info.company),
     ...optional("HyperlinkBase", model.info.hlinkbase),
     "<TotalTime>0</TotalTime>",
-    "<Application>rftbuilder/1.0</Application>",
+    "<Application>rtfbuilder/1.0</Application>",
     "<AppVersion>1.0000</AppVersion>",
     "<Pages>1</Pages>",
     "<Words>0</Words>",

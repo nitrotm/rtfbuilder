@@ -42,7 +42,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
   <Template>
   </Template>
   <TotalTime>0</TotalTime>
-  <Application>rftbuilder/1.0</Application>
+  <Application>rtfbuilder/1.0</Application>
   <AppVersion>1.0000</AppVersion>
   <Pages>1</Pages>
   <Words>0</Words>

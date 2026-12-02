@@ -554,7 +554,7 @@ describe("ooxml package", () => {
       expect(el(core, "dcterms:created").textContent).toBe("2020-02-03T04:05:06.000Z")
     })
 
-    it.fails("bug: app.xml names the application 'rftbuilder'", () => {
+    it("names the application rtfbuilder in app.xml", () => {
       const app = renderDocx(doc()).text("docProps/app.xml")
 
       expect(app).toMatch(/<Application>rtfbuilder/)
