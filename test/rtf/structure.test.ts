@@ -678,7 +678,7 @@ describe("known bugs", () => {
     expect(bodyWords(rtf)).toContain("\\cols2")
   })
 
-  it.fails("bug: section marginMirror is not written as \\margmirsxn", () => {
+  it("writes section marginMirror as \\margmirsxn", () => {
     expect(bodyWords(rtfOf(section((s) => s.with({ marginMirror: true }).body.withText("x"))))).toContain("\\margmirsxn")
   })
 

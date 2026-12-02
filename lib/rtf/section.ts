@@ -41,6 +41,7 @@ export function generateSectionFormatting(model: RichTextDocumentModel, formatti
   parts.push(`\\margrsxn${marginRight}`)
   parts.push(`\\margtsxn${marginTop}`)
   parts.push(`\\margbsxn${marginBottom}`)
+  if (formatting.marginMirror) parts.push("\\margmirsxn")
 
   // Gutter
   const gutter: number = toTwip(formatting.gutter ?? model.pageSetup.gutter)
