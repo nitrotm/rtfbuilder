@@ -629,13 +629,13 @@ describe("headers and footers", () => {
 })
 
 describe("known bugs", () => {
-  it.fails("bug: nextPage section break is written as \\sbknextpage instead of \\sbkpage", () => {
+  it("writes a nextPage section break as \\sbkpage", () => {
     const words = bodyWords(rtfOf(section((s) => s.with({ sectionBreak: "nextPage" }).body.withText("x"))))
 
     expect(words).toContain("\\sbkpage")
   })
 
-  it.fails("bug: a 'none' section break writes nothing instead of \\sbknone", () => {
+  it("writes a 'none' section break as \\sbknone", () => {
     const words = bodyWords(rtfOf(section((s) => s.with({ sectionBreak: "none" }).body.withText("x"))))
 
     expect(words).toContain("\\sbknone")

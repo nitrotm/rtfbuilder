@@ -12,10 +12,10 @@ export function generateSectionFormatting(model: RichTextDocumentModel, formatti
   if (formatting.sectionBreak) {
     const breakMap: Record<RTFSectionFormatting["sectionBreak"], string> = {
       column: "\\sbkcol",
-      nextPage: "\\sbknextpage",
+      nextPage: "\\sbkpage",
       evenPage: "\\sbkeven",
       oddPage: "\\sbkodd",
-      none: "",
+      none: "\\sbknone",
     }
 
     parts.push(breakMap[formatting.sectionBreak])
