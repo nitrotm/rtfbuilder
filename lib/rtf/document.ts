@@ -56,10 +56,10 @@ export function generateFontTable(model: RichTextDocumentModel): string {
     }
 
     // Font alternate name
-    if (font.falt !== undefined) parts.push(`{\\*\\falt ${font.falt}}`)
+    if (font.falt !== undefined) parts.push(`{\\*\\falt ${escapeRTFText(font.falt)}}`)
 
     // Font name
-    parts.push(` ${font.name || entry.name};}`)
+    parts.push(` ${escapeRTFText(font.name || entry.name)};}`)
   }
 
   parts.push("}\n")
@@ -121,7 +121,7 @@ export function generateStyleTable(model: RichTextDocumentModel): string {
     parts.push(`\\snext${model.styleRegistry.index(style.nextStyleAlias || entry.name)}`)
 
     // Style name
-    parts.push(` ${style.name || entry.name};}`)
+    parts.push(` ${escapeRTFText(style.name || entry.name)};}`)
   }
 
   parts.push("}\n")

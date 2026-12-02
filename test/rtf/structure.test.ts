@@ -688,7 +688,7 @@ describe("known bugs", () => {
     expect(words).toEqual(expect.arrayContaining(["\\pgnx200", "\\pgny400"]))
   })
 
-  it.fails("bug: non-ASCII font and style names are written raw (RTF output must be 7-bit ASCII)", () => {
+  it("escapes non-ASCII font and style names (RTF output must be 7-bit ASCII)", () => {
     const rtf = rtfOf(
       doc((b) => {
         b.withFont("jp", { name: "Méiryo", family: "swiss" })
