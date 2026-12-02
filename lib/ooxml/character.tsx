@@ -6,7 +6,7 @@ import {
   DEFAULT_TIME_FORMAT,
   escapeFieldArgument,
   formatFieldDateTime,
-  lcidToLanguageTag,
+  languageTag,
   pictureLayout,
   RTFRegistry,
   toHalfPoint,
@@ -120,17 +120,27 @@ export function generateCharacterStyles(
 
   const flags = formatting.flags || []
 
-  if (formatting.fontAlias !== undefined) {
-    const fontEntry = model.fontRegistry.get(formatting.fontAlias)
-    const fontName = fontEntry?.item.name || "Times New Roman"
+  // fonts of the text, of East Asian text and of complex script text
+  const fontName = (alias: string | undefined) => (alias !== undefined ? model.fontRegistry.get(alias)?.item.name || "Times New Roman" : undefined)
 
-    formattingChildren.push(<w:rFonts w:ascii={fontName} w:hAnsi={fontName} />)
+  if (formatting.fontAlias !== undefined || formatting.eastAsianFontAlias !== undefined || formatting.complexFontAlias !== undefined) {
+    formattingChildren.push(
+      <w:rFonts
+        w:ascii={fontName(formatting.fontAlias)}
+        w:hAnsi={fontName(formatting.fontAlias)}
+        w:eastAsia={fontName(formatting.eastAsianFontAlias)}
+        w:cs={fontName(formatting.complexFontAlias)}
+      />
+    )
   }
+  // complex script (right-to-left) text has bold and italic properties of its own
   if (formatting.bold) {
     formattingChildren.push(<w:b />)
+    if (formatting.rtl) formattingChildren.push(<w:bCs />)
   }
   if (formatting.italic) {
     formattingChildren.push(<w:i />)
+    if (formatting.rtl) formattingChildren.push(<w:iCs />)
   }
   if (flags.includes("allCaps")) {
     formattingChildren.push(<w:caps />)
@@ -198,8 +208,13 @@ export function generateCharacterStyles(
   } else if (flags.includes("superscript")) {
     formattingChildren.push(<w:vertAlign w:val="superscript" />)
   }
-  if (formatting.language !== undefined) {
-    formattingChildren.push(<w:lang w:val={lcidToLanguageTag(formatting.language)} />)
+  if (formatting.rtl) {
+    formattingChildren.push(<w:rtl />)
+  }
+  if (formatting.language !== undefined || formatting.eastAsianLanguage !== undefined || formatting.complexLanguage !== undefined) {
+    const tag = (language: number | string | undefined) => (language !== undefined ? languageTag(language) : undefined)
+
+    formattingChildren.push(<w:lang w:val={tag(formatting.language)} w:eastAsia={tag(formatting.eastAsianLanguage)} w:bidi={tag(formatting.complexLanguage)} />)
   }
   return formattingChildren
 }

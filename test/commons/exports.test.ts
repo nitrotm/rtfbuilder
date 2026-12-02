@@ -69,6 +69,7 @@ describe("package entry points", () => {
       "validateColorEntry",
       "validateCommentEntry",
       "validateDocumentInfo",
+      "validateDocumentLanguage",
       "validateFontEntry",
       "validateListEntry",
       "validatePageSetup",

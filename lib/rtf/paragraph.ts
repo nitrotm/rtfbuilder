@@ -16,17 +16,21 @@ import { listTextOf } from "./list"
 export function generateParagraphFormatting(model: RichTextDocumentModel, formatting: Partial<RTFParagraphFormatting> = {}, listText?: string): string {
   const parts: string[] = []
 
-  // Paragraph alignment
-  if (formatting.align !== undefined) {
+  // Paragraph direction
+  if (formatting.rtl) parts.push("\\rtlpar")
+
+  // Paragraph alignment: left and right are the start and end of the line (like in docx), while \ql and \qr are the left and
+  // right sides, so they are swapped in right-to-left paragraphs, which start on the right side by default
+  if (formatting.align !== undefined || formatting.rtl) {
     const alignMap: Record<RTFParagraphFormatting["align"], string> = {
-      left: "\\ql",
+      left: formatting.rtl ? "\\qr" : "\\ql",
       center: "\\qc",
-      right: "\\qr",
+      right: formatting.rtl ? "\\ql" : "\\qr",
       justify: "\\qj",
       distribute: "\\qd",
     }
 
-    parts.push(alignMap[formatting.align])
+    parts.push(alignMap[formatting.align ?? "left"])
   }
 
   // Indentation and spacing

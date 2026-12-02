@@ -284,6 +284,29 @@ export function lcidToLanguageTag(lcid: number): string {
   return LANGUAGE_TAGS[lcid] ?? lcid.toString(16).toUpperCase().padStart(4, "0")
 }
 
+/**
+ * LCID of a BCP-47 language tag (ignoring case), or of the first LCID of its primary language ("fr" is 1036), undefined when
+ * the language is unknown
+ */
+export function languageTagToLcid(tag: string): number | undefined {
+  const entries = Object.entries(LANGUAGE_TAGS)
+  const lower = tag.toLowerCase()
+  const primary = lower.split("-")[0]
+  const found = entries.find(([, value]) => value.toLowerCase() === lower) ?? entries.find(([, value]) => value.toLowerCase().split("-")[0] === primary)
+
+  return found !== undefined ? Number(found[0]) : undefined
+}
+
+/** Language tag of a language given as an LCID or a tag */
+export function languageTag(language: number | string): string {
+  return typeof language === "number" ? lcidToLanguageTag(language) : language
+}
+
+/** LCID of a language given as an LCID or a tag, undefined when the tag is unknown */
+export function languageLcid(language: number | string): number | undefined {
+  return typeof language === "number" ? language : languageTagToLcid(language)
+}
+
 // ============================================================================
 // Field Helper Functions
 // ============================================================================

@@ -4,6 +4,7 @@ import { computeFieldResults } from "../fields"
 import {
   generateCharset,
   generateColorTable,
+  generateDefaultLanguages,
   generateDocumentInfo,
   generateDocumentVariables,
   generateFontTable,
@@ -50,8 +51,8 @@ export class RTFDocument extends AbstractRichTextDocument<string> {
     // Default font
     parts.push(`\\deff0`)
 
-    // Default language (US English)
-    parts.push("\\deflang1033\n")
+    // Default languages (of the text, East Asian text and complex script text; unknown tags are left out)
+    parts.push(generateDefaultLanguages(this.model), "\n")
 
     // Font table
     if (!this.model.fontRegistry.empty) {

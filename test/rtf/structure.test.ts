@@ -313,6 +313,45 @@ describe("info group", () => {
   })
 })
 
+describe("languages and right-to-left text", () => {
+  it("writes the default languages of the document in the header and in the default style", () => {
+    const rtf = rtfOf(doc((b) => b.language("fr-CH", { eastAsia: "ja-JP", complex: "ar" }).withSection((s) => s.body.withText("x"))))
+    const header = controlWords(preambleOf(rtf)).slice(0, 6)
+
+    expect(header).toEqual(["\\rtf1", "\\ansi", "\\deff0", "\\deflang4108", "\\deflangfe1041", "\\adeflang1025"])
+    expect(controlWords(findGroups(onlyGroup(rtf, "stylesheet"), "s")[0])).toEqual(expect.arrayContaining(["\\lang4108", "\\langfe1041", "\\alang1025"]))
+  })
+
+  it("leaves out languages it cannot map to a Windows LCID", () => {
+    const header = controlWords(preambleOf(rtfOf(doc((b) => b.language("tlh").withSection((s) => s.body.withText("x"))))))
+
+    expect(header.filter((word) => word.includes("lang"))).toEqual([])
+  })
+
+  it("writes right-to-left paragraphs and runs with their complex script font and properties, and East Asian runs", () => {
+    const rtf = rtfOf(
+      doc((b) => {
+        b.withFont("arabic", { name: "Arial", family: "swiss" })
+        b.withFont("jp", { name: "MS Mincho", family: "roman" })
+        b.withSection((s) => {
+          s.body.withParagraph((p) =>
+            p.rtl().withText({ rtl: true, complexFontAlias: "arabic", complexLanguage: "ar-SA", bold: true, fontSize: pt(14) }, "rtl")
+          )
+          s.body.withParagraph((p) => p.rtl().right().withText("end"))
+          s.body.withText({ eastAsianFontAlias: "jp", eastAsianLanguage: 1041, language: "de-DE" }, "ea")
+        })
+      })
+    )
+    const words = bodyWords(rtf)
+
+    // the start of a right-to-left paragraph is on the right (\qr), its end on the left (\ql)
+    expect(words.filter((word) => /^\\(rtlpar|ql|qr)$/.test(word))).toEqual(["\\rtlpar", "\\qr", "\\rtlpar", "\\ql"])
+    expect(rtf).toContain("\\rtlch\\af1\\alang1025\\ab\\afs28")
+    expect(words).not.toContain("\\ltrch")
+    expect(rtf).toContain("\\dbch\\af2\\langfe1041\\loch\\lang1031")
+  })
+})
+
 describe("custom properties and variables", () => {
   it("writes custom properties with their type after the info group, then the document variables", () => {
     const rtf = rtfOf(

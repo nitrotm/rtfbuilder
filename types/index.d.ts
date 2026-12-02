@@ -58,6 +58,8 @@ declare global {
         children?: any
       }
       "w:b": {}
+      "w:bCs": {}
+      "w:bidi": { "w:val"?: boolean }
       "w:body": { children?: any }
       "w:bookmarkEnd": { "w:id": number }
       "w:bookmarkStart": { "w:id": number; "w:name": string }
@@ -85,6 +87,7 @@ declare global {
       "w:hMerge": { "w:val"?: string }
       "w:hyperlink": { "w:anchor"?: string; "r:id"?: string; children?: any }
       "w:i": {}
+      "w:iCs": {}
       "w:ilvl": { "w:val": number }
       "w:ind": { "w:start"?: number; "w:end"?: number; "w:firstLine"?: number; "w:hanging"?: number }
       "w:insideH": { "w:val"?: string; "w:sz"?: number; "w:space"?: number; "w:color"?: string; "w:type"?: string; "w:w"?: number }
@@ -93,10 +96,11 @@ declare global {
       "w:keepLines": { "w:val"?: boolean }
       "w:keepNext": { "w:val"?: boolean }
       "w:kern": { "w:val"?: number }
-      "w:lang": { "w:val"?: string }
+      "w:lang": { "w:val"?: string; "w:eastAsia"?: string; "w:bidi"?: string }
       "w:left": { "w:val"?: string; "w:sz"?: number; "w:space"?: number; "w:color"?: string } | { "w:type"?: string; "w:w"?: number }
       "w:noBreakHyphen": {}
       "w:noProof": { "w:val"?: boolean }
+      "w:rtl": { "w:val"?: boolean }
       "w:outline": { "w:val"?: boolean }
       "w:shadow": { "w:val"?: boolean }
       "w:emboss": { "w:val"?: boolean }

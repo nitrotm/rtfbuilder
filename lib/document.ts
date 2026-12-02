@@ -10,6 +10,7 @@ import {
   RTFComment,
   RTFElement,
   RTFDocumentInfo,
+  RTFDocumentLanguage,
   RTFFont,
   RTFFootnoteElement,
   RTFList,
@@ -52,6 +53,7 @@ export type RichTextDocumentModel = {
   pageSetup: Partial<RTFPageSetup>
   viewSettings: Partial<RTFViewSettings>
   typography: Partial<RTFTypographySettings>
+  language: RTFDocumentLanguage // default languages of the document
 
   // Document variables and fields
   variables: Record<string, string>
@@ -144,6 +146,7 @@ export type RichTextDocumentValidator = {
   validatePageSetup(model: RichTextDocumentModel, value: Partial<RTFPageSetup>): void
   validateViewSettings(model: RichTextDocumentModel, value: Partial<RTFViewSettings>): void
   validateTypography(model: RichTextDocumentModel, value: Partial<RTFTypographySettings>): void
+  validateDocumentLanguage?(model: RichTextDocumentModel, value: Partial<RTFDocumentLanguage>): void
   validateVariableEntry(model: RichTextDocumentModel, name: string, value: string): void
   validatePropertyEntry?(model: RichTextDocumentModel, name: string, value: RTFPropertyValue): void
   validateColorEntry(model: RichTextDocumentModel, alias: string, value: RTFColor): void
@@ -202,6 +205,11 @@ export interface RichTextDocument<T> {
    * Set typography settings
    */
   typography(settings: Partial<RTFTypographySettings>): this
+
+  /**
+   * Set the default languages of the document
+   */
+  language(settings: Partial<RTFDocumentLanguage>): this
 
   /**
    * Add multiple document variables (fluent interface)
@@ -273,6 +281,7 @@ export abstract class AbstractRichTextDocument<T> implements RichTextDocument<T>
       autoHyphenation: false,
       tabWidth: DEFAULT_TAB_WIDTH,
     },
+    language: { latin: "en-US" },
     variables: {},
     properties: {},
     colorRegistry: new RTFRegistry<RTFColor>({ eq: deepEqual, prefix: "c" }),
@@ -339,6 +348,7 @@ export abstract class AbstractRichTextDocument<T> implements RichTextDocument<T>
     this.model.pageSetup = deepCopy(other.model.pageSetup)
     this.model.viewSettings = deepCopy(other.model.viewSettings)
     this.model.typography = deepCopy(other.model.typography)
+    this.model.language = deepCopy(other.model.language)
 
     // Deep copy variables and fields
     this.model.variables = deepCopy(other.model.variables)
@@ -408,6 +418,25 @@ export abstract class AbstractRichTextDocument<T> implements RichTextDocument<T>
     for (const [name, value] of Object.entries(items)) {
       this.validator?.validateVariableEntry(this.model, name, value)
       this.model.variables[name] = value
+    }
+    return this
+  }
+
+  language(settings: Partial<RTFDocumentLanguage>): this {
+    this.validator?.validateDocumentLanguage?.(this.model, settings)
+    this.model.language = { ...this.model.language, ...settings }
+
+    // the default paragraph style has the languages too: some readers ignore the document defaults (LibreOffice and \deflang)
+    if (Object.keys(settings).length > 0) {
+      const style = this.model.styleRegistry.get(DEFAULT_PARAGRAPH_STYLE_ALIAS).item
+      const { latin, eastAsia, complex } = this.model.language
+
+      style.characterFormatting = {
+        ...style.characterFormatting,
+        language: latin,
+        ...(eastAsia !== undefined ? { eastAsianLanguage: eastAsia } : {}),
+        ...(complex !== undefined ? { complexLanguage: complex } : {}),
+      }
     }
     return this
   }

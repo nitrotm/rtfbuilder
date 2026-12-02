@@ -39,7 +39,7 @@ export function generateCoreProps(model: OOXMLDocumentModel, options: Partial<OO
       >
         <dc:creator>{options.creator ?? info.author}</dc:creator>
         <dc:description>{options.description ?? info.doccomm ?? info.comment}</dc:description>
-        <dc:language>en-US</dc:language>
+        <dc:language>{model.language.latin}</dc:language>
         <dc:subject>{options.subject ?? info.subject}</dc:subject>
         <dc:title>{options.title ?? info.title}</dc:title>
         {info.category && <cp:category>{info.category}</cp:category>}
@@ -92,7 +92,7 @@ export function generateStyles(model: OOXMLDocumentModel): string {
           <w:kern w:val={2} />
           <w:sz w:val={toHalfPoint(pt(12))} />
           <w:szCs w:val={toHalfPoint(pt(12))} />
-          <w:lang w:val="en-US" />
+          <w:lang w:val={model.language.latin} w:eastAsia={model.language.eastAsia} w:bidi={model.language.complex} />
         </w:rPr>
       </w:rPrDefault>
       <w:pPrDefault>
@@ -322,6 +322,9 @@ export function generateSettings(model: OOXMLDocumentModel): string {
       </w:docVars>
     )
   }
+
+  // languages of the theme fonts, the default languages of the document
+  settings.push(<w:themeFontLang w:val={model.language.latin} w:eastAsia={model.language.eastAsia} w:bidi={model.language.complex} />)
 
   return XML_STANDALONE_HEADER + <w:settings xmlns:w={WORDPROCESSINGML_MAIN_NS}>{settings}</w:settings>
 }

@@ -690,6 +690,20 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
       expect(model.styleRegistry.get("caption").item.characterFormatting).toEqual({ italic: true, fontSize: pt(10) })
     })
 
+    it("maps the lang and dir attributes to the languages and directions of the text", async () => {
+      const model = await convert(dom, '<p dir="rtl" lang="ar">مرحبا <span lang="fr-CH">bonjour</span> <span dir="ltr">abc</span></p><p lang="bad tag">x</p>')
+      const [rtl, plain] = paragraphs(model)
+
+      expect(rtl.formatting.rtl).toBe(true)
+      expect(chunks(rtl).map((chunk) => [chunkText(chunk).trim(), chunk.formatting.language, chunk.formatting.rtl])).toEqual([
+        ["مرحبا", "ar", true],
+        ["bonjour", "fr-CH", true],
+        ["", "ar", true],
+        ["abc", "ar", false],
+      ])
+      expect(chunks(plain).map((chunk) => chunk.formatting.language)).toEqual([undefined])
+    })
+
     it("converts a table in a table cell into a nested table", async () => {
       const model = await convert(dom, "<table><tr><td>a<table><tr><td>n1</td><td>n2</td></tr></table></td></tr></table>")
       const content = tables(model)[0].rows[0].cells[0].content

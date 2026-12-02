@@ -946,6 +946,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
   <w:docVars>
     <w:docVar w:name="client" w:val="ACME Corporation" />
   </w:docVars>
+  <w:themeFontLang w:val="en-US" />
 </w:settings>
 
 === word/styles.xml ===

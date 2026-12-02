@@ -245,6 +245,18 @@ section.body.withBookmarkLink("section1", "Go to Section 1").closeParagraph();
 section.body.withExternalLink("https://example.com", "Visit Example").closeParagraph();
 ```
 
+#### Languages and right-to-left text
+
+```typescript
+builder.language("fr-CH", { eastAsia: "ja-JP", complex: "ar-SA" }); // default languages (BCP-47 tags)
+
+section.body.withText({ language: "de-DE" }, "Deutsch"); // or a Windows LCID: { language: 1031 }
+section.body.withParagraph((p) => p.rtl().withText({ rtl: true, complexFontAlias: "arabic" }, "مرحبا")); // right-to-left
+section.body.withText({ eastAsianFontAlias: "mincho", eastAsianLanguage: "ja-JP" }, "日本語");
+```
+
+In right-to-left paragraphs, `left()` and `right()` align to the start and the end of the line.
+
 #### Fields and table of contents
 
 ```typescript
@@ -347,6 +359,7 @@ See the demo folder for complete examples including:
 - [Pictures](demo/examples/picture.ts)
 - [Footnotes and endnotes](demo/examples/footnote.ts)
 - [Fields and table of contents](demo/examples/fields.ts)
+- [Languages and right-to-left text](demo/examples/language.ts)
 
 If you are [flakes](https://nixos.wiki/wiki/flakes)-ready, the dev shell contains a `run-demos` script to generate the corresponding RTF/DOCX. Otherwise:
 

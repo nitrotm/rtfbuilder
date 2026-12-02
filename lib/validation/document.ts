@@ -3,6 +3,7 @@ import {
   RTFColor,
   RTFComment,
   RTFDocumentInfo,
+  RTFDocumentLanguage,
   RTFFont,
   RTFList,
   RTFListLevel,
@@ -15,7 +16,7 @@ import {
 import { toTwip } from "../utils"
 
 import { INVALID_CTRL_CHARS, INVALID_NAME_CHARS, validateElements, validateRTFRect, validateRTFSize } from "./base"
-import { validateCharacterFormatting } from "./character"
+import { validateCharacterFormatting, validateLanguage } from "./character"
 import { validateParagraphFormatting } from "./paragraph"
 import { validateSectionFormatting } from "./section"
 
@@ -217,6 +218,15 @@ export function validateTypography(_model: RichTextDocumentModel, value: Partial
       throw new Error("Auto hyphenation is disabled but consecutive hyphens limit is set. This limit will have no effect without auto hyphenation.")
     }
   }
+}
+
+/**
+ * Validate the default languages of the document (BCP-47 tags)
+ */
+export function validateDocumentLanguage(_model: RichTextDocumentModel, value: Partial<RTFDocumentLanguage>): void {
+  validateLanguage(value.latin, "Document language")
+  validateLanguage(value.eastAsia, "Document East Asian language")
+  validateLanguage(value.complex, "Document complex script language")
 }
 
 /**

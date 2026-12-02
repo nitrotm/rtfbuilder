@@ -241,6 +241,11 @@ export class ParagraphBuilder extends RTFBuilder<RTFParagraphElement> {
     this._formatting.tabs = tabs.sort((a, b) => toTwip(a.position) - toTwip(b.position))
     return this
   }
+  /** Right-to-left paragraph (it starts on the right, left and right alignments are its start and end) */
+  rtl(on: boolean = true): this {
+    this._formatting.rtl = on
+    return this
+  }
   /** Outline level 0-8 (as heading 1-9) */
   outlineLevel(level: number): this {
     this._formatting.outlineLevel = level

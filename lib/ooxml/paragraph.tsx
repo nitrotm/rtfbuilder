@@ -85,6 +85,9 @@ export function generateParagraphProperties(
   if (flags.includes("suppressHyphenation")) {
     children.push(<w:suppressAutoHyphens />)
   }
+  if (formatting.rtl) {
+    children.push(<w:bidi />)
+  }
 
   // Spacing
   const spacingAttrs: Partial<Exclude<JSX.IntrinsicElements["w:spacing"], { "w:val"?: number }>> = {}

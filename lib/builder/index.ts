@@ -4,6 +4,7 @@ import {
   RTFColor,
   RTFComment,
   RTFDocumentInfo,
+  RTFDocumentLanguage,
   RTFFont,
   RTFList,
   RTFPageSetup,
@@ -47,6 +48,7 @@ export class RichTextDocumentBuilder {
   }
   private _viewSettings: Partial<RTFViewSettings> = {}
   private _typography: Partial<RTFTypographySettings> = {}
+  private _language: Partial<RTFDocumentLanguage> = {}
 
   // Document variables and fields
   private _variables: Record<string, string> = {}
@@ -124,6 +126,12 @@ export class RichTextDocumentBuilder {
       throw new Error("Typography settings must be defined before adding content")
     }
     this._typography = { ...this._typography, ...settings }
+    return this
+  }
+
+  /** Default language of the document (a BCP-47 tag, e.g. "fr-CH"), and of its East Asian and complex script text */
+  language(tag: string, options: { eastAsia?: string; complex?: string } = {}): this {
+    this._language = { latin: tag, ...options }
     return this
   }
 
@@ -256,6 +264,7 @@ export class RichTextDocumentBuilder {
       .pageSetup(this._pageSetup)
       .viewSettings(this._viewSettings)
       .typography(this._typography)
+      .language(this._language)
       .variables(this._variables)
       .properties(this._properties)
       .colors(this._colors)

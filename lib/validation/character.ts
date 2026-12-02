@@ -23,16 +23,20 @@ export function validateCharacterFormatting(model: RichTextDocumentModel, format
     throw new Error(`Style "${formatting.styleAlias}" not found.`)
   }
 
-  // Validate language ID (must be valid Windows LCID)
-  if (formatting.language !== undefined) {
-    if (!Number.isInteger(formatting.language) || formatting.language < 0 || formatting.language > 65535) {
-      throw new Error(`Language ID must be a valid Windows LCID (0-65535), got ${formatting.language}`)
-    }
-  }
+  // Validate languages (Windows LCIDs or BCP-47 tags)
+  validateLanguage(formatting.language, "Language")
+  validateLanguage(formatting.eastAsianLanguage, "East Asian language")
+  validateLanguage(formatting.complexLanguage, "Complex script language")
 
   // Validate font styles
-  if (formatting.fontAlias !== undefined && !model.fontRegistry.has(formatting.fontAlias)) {
-    throw new Error(`Font "${formatting.fontAlias}" not found.`)
+  for (const [name, alias] of [
+    ["Font", formatting.fontAlias],
+    ["East Asian font", formatting.eastAsianFontAlias],
+    ["Complex script font", formatting.complexFontAlias],
+  ]) {
+    if (alias !== undefined && !model.fontRegistry.has(alias)) {
+      throw new Error(`${name} "${alias}" not found.`)
+    }
   }
   validateRTFSize(formatting.fontSize, "fontSize")
   validateRTFSize(formatting.kerning, "kerning", true)
@@ -69,6 +73,22 @@ export function validateCharacterFormatting(model: RichTextDocumentModel, format
 }
 
 const CHARACTER_FLAGS: RTFCharacterFlag[] = ["superscript", "subscript", "smallCaps", "allCaps", "hidden", "noProof", "outline", "shadow", "emboss", "imprint"]
+
+/** Validate a language: a Windows LCID (0-65535) or a BCP-47 tag ("fr", "fr-CH", "zh-Hant-TW") */
+export function validateLanguage(language: number | string | undefined, name: string): void {
+  if (language === undefined) {
+    return
+  }
+  if (typeof language === "string") {
+    if (!/^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(language)) {
+      throw new Error(`${name} must be a BCP-47 tag like "fr-CH", got "${language}"`)
+    }
+    return
+  }
+  if (!Number.isInteger(language) || language < 0 || language > 65535) {
+    throw new Error(`${name} ID must be a valid Windows LCID (0-65535), got ${language}`)
+  }
+}
 
 /**
  * Validate picture formatting properties

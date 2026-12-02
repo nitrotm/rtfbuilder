@@ -24,6 +24,13 @@ export type RTFDocumentInfo = {
   hlinkbase: string // \hlinkbase
 }
 
+/** Default languages of a document, as BCP-47 tags - \deflang \deflangfe \adeflang / w:lang in the document defaults */
+export type RTFDocumentLanguage = {
+  latin: string // language of the text (default: "en-US")
+  eastAsia?: string // language of East Asian text
+  complex?: string // language of complex script (right-to-left) text
+}
+
 /** Value of a custom document property - {\*\userprops} / docProps/custom.xml */
 export type RTFPropertyValue = string | number | boolean | Date
 
@@ -291,10 +298,15 @@ export type RTFCharacterContentElement =
 /** Character-level formatting properties */
 export type RTFCharacterFormatting = {
   styleAlias: string // \csN - Reference to character style by alias
-  language: number // \langN - Language ID (e.g., 1033 for US English)
+  language: number | string // \langN / w:lang - Language as a Windows LCID (1033) or a BCP-47 tag ("en-US")
+  eastAsianLanguage: number | string // \langfeN / w:lang w:eastAsia - Language of East Asian text
+  complexLanguage: number | string // \alangN / w:lang w:bidi - Language of complex script (right-to-left) text
+  rtl: boolean // \rtlch / w:rtl - Right-to-left run (Arabic, Hebrew...), with the complex script font and properties
 
   // Font styles & decorations
   fontAlias: string // \fN - Reference to font by alias
+  eastAsianFontAlias: string // \dbch\afN / w:rFonts w:eastAsia - Font of East Asian text
+  complexFontAlias: string // \afN / w:rFonts w:cs - Font of complex script (right-to-left) text
   fontSize: RTFSize // \fsN - Font size in half-points (e.g., 24 = 12pt)
   kerning: RTFSize // \kerningN - Minimum font size for kerning in half-points (0=off)
   characterSpacing: RTFSize // \expndtwN - Character spacing (positive expands, negative compresses)
@@ -358,7 +370,8 @@ export type RTFParagraphFlag =
 /** Paragraph-level formatting properties */
 export type RTFParagraphFormatting = {
   styleAlias: string // \sN - Reference to paragraph style by alias
-  align: "left" | "center" | "right" | "justify" | "distribute" // \ql, \qc, \qr, \qj, \qd
+  align: "left" | "center" | "right" | "justify" | "distribute" // \ql, \qc, \qr, \qj, \qd - left and right are the start and end of the line
+  rtl: boolean // \rtlpar / w:bidi - Right-to-left paragraph (it starts on the right)
 
   // Spacing & indentation
   lineSpacing: RTFSize // \slN - line height, or with the "auto" rule a plain number in 240ths of a single line (360 = 1.5 lines)

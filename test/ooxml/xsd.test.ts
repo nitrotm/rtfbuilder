@@ -219,6 +219,21 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
     expect(xsdProblems(docx)).toEqual([])
   })
 
+  it("validates languages and right-to-left text", () => {
+    const docx = renderDocx(
+      doc((b) => {
+        b.language("fr-CH", { eastAsia: "ja-JP", complex: "ar-SA" })
+        b.withFont("arabic", { name: "Arial", family: "swiss" })
+        b.withSection((s) => {
+          s.body.withParagraph((p) => p.rtl().right().withText({ rtl: true, complexFontAlias: "arabic", complexLanguage: "ar-SA", bold: true }, "rtl"))
+          s.body.withText({ eastAsianFontAlias: "arabic", eastAsianLanguage: "zh-CN", language: "de" }, "x")
+        })
+      })
+    )
+
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
   it("validates nested tables", () => {
     const docx = renderDocx(
       section((s) =>

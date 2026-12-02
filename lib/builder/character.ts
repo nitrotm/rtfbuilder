@@ -142,8 +142,9 @@ export class CharacterBuilder extends RTFBuilder<RTFCharacterElement> {
     return this
   }
 
-  language(lcid: number): this {
-    this._formatting.language = lcid
+  /** Language of the text, as a Windows LCID (1036) or a BCP-47 tag ("fr-FR") */
+  language(language: number | string): this {
+    this._formatting.language = language
     return this
   }
 
@@ -197,6 +198,21 @@ export class CharacterBuilder extends RTFBuilder<RTFCharacterElement> {
     return this
   }
 
+  /** Right-to-left run (Arabic, Hebrew...), written with the complex script font and properties */
+  rtl(on: boolean = true): this {
+    this._formatting.rtl = on
+    return this
+  }
+  /** Font of East Asian text */
+  eastAsianFont(alias: string): this {
+    this._formatting.eastAsianFontAlias = alias
+    return this
+  }
+  /** Font of complex script (right-to-left) text */
+  complexFont(alias: string): this {
+    this._formatting.complexFontAlias = alias
+    return this
+  }
   /** Background (shading) color, any color of the color registry */
   highlightColor(alias: string): this {
     this._formatting.highlightColorAlias = alias

@@ -662,6 +662,47 @@ describe("ooxml document.xml", () => {
     })
   })
 
+  describe("languages and right-to-left text", () => {
+    it("writes the default languages in the document defaults, the core properties and the theme font languages", () => {
+      const docx = renderDocx(doc((b) => b.language("fr-CH", { eastAsia: "ja-JP", complex: "ar-SA" })))
+      const lang = el(el(docx.xml("word/styles.xml"), "w:docDefaults"), "w:lang")
+      const theme = el(docx.xml("word/settings.xml"), "w:themeFontLang")
+
+      expect(["w:val", "w:eastAsia", "w:bidi"].map((name) => attr(lang, name))).toEqual(["fr-CH", "ja-JP", "ar-SA"])
+      expect(["w:val", "w:eastAsia", "w:bidi"].map((name) => attr(theme, name))).toEqual(["fr-CH", "ja-JP", "ar-SA"])
+      expect(el(docx.xml("docProps/core.xml"), "dc:language").textContent).toBe("fr-CH")
+    })
+
+    it("writes right-to-left paragraphs and runs, and the fonts and languages of each script", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withFont("arabic", { name: "Arial", family: "swiss" })
+          b.withFont("jp", { name: "MS Mincho", family: "roman" })
+          b.withSection((s) => {
+            s.body.withParagraph((p) =>
+              p
+                .rtl()
+                .flags("suppressHyphenation")
+                .spaceAfter(pt(3))
+                .withText({ rtl: true, complexFontAlias: "arabic", complexLanguage: 1025, bold: true, italic: true }, "rtl")
+            )
+            s.body.withText({ eastAsianFontAlias: "jp", eastAsianLanguage: "ja-JP", language: 1031 }, "ea")
+          })
+        })
+      )
+      const pPr = el(paragraph(docx, "rtl"), "w:pPr")
+      const rtl = rPr(docx, "rtl")
+      const ea = rPr(docx, "ea")
+
+      expect(childNames(pPr)).toEqual(["pStyle", "suppressAutoHyphens", "bidi", "spacing"])
+      expect(childNames(rtl).filter((name) => name !== "sz" && name !== "szCs")).toEqual(["rFonts", "b", "bCs", "i", "iCs", "rtl", "lang"])
+      expect(attr(el(rtl, "w:rFonts"), "w:cs")).toBe("Arial")
+      expect(attr(el(rtl, "w:lang"), "w:bidi")).toBe("ar-SA")
+      expect(["w:eastAsia", "w:val"].map((name) => attr(el(ea, name === "w:val" ? "w:lang" : "w:rFonts"), name))).toEqual(["MS Mincho", "de-DE"])
+      expect(attr(el(ea, "w:lang"), "w:eastAsia")).toBe("ja-JP")
+    })
+  })
+
   describe("fields and tables of contents", () => {
     it("writes general fields as complex fields with the instruction and cached result of the rtf fields", () => {
       const docx = renderDocx(
@@ -840,7 +881,7 @@ describe("ooxml document.xml", () => {
     it("writes the document variables after the compatibility settings", () => {
       const settings = renderDocx(doc((b) => b.withVariable("client", "A & B").withVariable("project", "X"))).xml("word/settings.xml")
 
-      expect(childNames(settings.documentElement).slice(-2)).toEqual(["compat", "docVars"])
+      expect(childNames(settings.documentElement).slice(-3)).toEqual(["compat", "docVars", "themeFontLang"])
       expect(els(settings, "w:docVar").map((v) => [attr(v, "w:name"), attr(v, "w:val")])).toEqual([
         ["client", "A & B"],
         ["project", "X"],

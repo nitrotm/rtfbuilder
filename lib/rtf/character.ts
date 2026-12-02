@@ -1,7 +1,17 @@
 import { RichTextDocumentModel, FOOTNOTE_BACKGROUND_COLOR_ALIAS, FOOTNOTE_COLOR_ALIAS, footnoteContent } from "../document"
 import { fieldInstruction, fieldResult, isDanglingField } from "../fields"
 import { RTFCharacterElement, RTFCharacterFlag, RTFCharacterFormatting, RTFFootnoteElement, RTFPictureElement, RTFPictureType } from "../types"
-import { bookmarkName, DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, escapeFieldArgument, formatFieldDateTime, pictureLayout, toHalfPoint, toTwip } from "../utils"
+import {
+  bookmarkName,
+  DEFAULT_DATE_FORMAT,
+  DEFAULT_TIME_FORMAT,
+  escapeFieldArgument,
+  formatFieldDateTime,
+  languageLcid,
+  pictureLayout,
+  toHalfPoint,
+  toTwip,
+} from "../utils"
 
 import { escapeRTFText, generateDTTMTimestamp, generateElements, SectionGeometry } from "./base"
 import { highlightColorIndex } from "./colors"
@@ -10,10 +20,36 @@ import { highlightColorIndex } from "./colors"
 export function generateCharacterFormatting(model: RichTextDocumentModel, formatting: Partial<RTFCharacterFormatting> = {}): string {
   const parts: string[] = []
 
+  // Associated properties of complex script text (with \rtlch, for right-to-left runs) and of East Asian text (\dbch), like
+  // LibreOffice writes them: \loch then switches back to the font of the other text
+  const complexLanguage = formatting.complexLanguage !== undefined ? languageLcid(formatting.complexLanguage) : undefined
+  const eastAsianLanguage = formatting.eastAsianLanguage !== undefined ? languageLcid(formatting.eastAsianLanguage) : undefined
+
+  if (formatting.complexFontAlias !== undefined || complexLanguage !== undefined || formatting.rtl) {
+    parts.push("\\rtlch")
+    if (formatting.complexFontAlias !== undefined) parts.push(`\\af${model.fontRegistry.index(formatting.complexFontAlias)}`)
+    if (complexLanguage !== undefined) parts.push(`\\alang${complexLanguage}`)
+    if (formatting.rtl) {
+      // complex script text has bold, italic and size properties of its own
+      if (formatting.bold) parts.push("\\ab")
+      if (formatting.italic) parts.push("\\ai")
+      if (formatting.fontSize !== undefined) parts.push(`\\afs${toHalfPoint(formatting.fontSize)}`)
+    } else {
+      parts.push("\\ltrch")
+    }
+  }
+  if (formatting.eastAsianFontAlias !== undefined || eastAsianLanguage !== undefined) {
+    if (formatting.eastAsianFontAlias !== undefined) parts.push(`\\dbch\\af${model.fontRegistry.index(formatting.eastAsianFontAlias)}`)
+    if (eastAsianLanguage !== undefined) parts.push(`\\langfe${eastAsianLanguage}`)
+    if (formatting.eastAsianFontAlias !== undefined) parts.push("\\loch")
+  }
+
   // Character style
+  const language = formatting.language !== undefined ? languageLcid(formatting.language) : undefined
+
   if (formatting.fontAlias !== undefined) parts.push(`\\f${model.fontRegistry.index(formatting.fontAlias)}`)
   if (formatting.fontSize !== undefined) parts.push(`\\fs${toHalfPoint(formatting.fontSize)}`)
-  if (formatting.language !== undefined) parts.push(`\\lang${formatting.language}`)
+  if (language !== undefined) parts.push(`\\lang${language}`)
   if (formatting.kerning !== undefined) parts.push(`\\kerning${toHalfPoint(formatting.kerning)}`)
   if (formatting.characterSpacing !== undefined) parts.push(`\\expndtw${toTwip(formatting.characterSpacing)}`)
   if (formatting.horizontalScaling !== undefined) parts.push(`\\charscalex${Math.round(formatting.horizontalScaling * 100)}`)

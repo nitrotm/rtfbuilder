@@ -32,6 +32,9 @@ export const HTML_STYLE_HYPERLINK = "hyperlink"
 // fonts
 export const HTML_FONT_MONOSPACE = "monospace"
 
+/** BCP-47 language tag of lang attributes */
+const LANGUAGE_TAG = /^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8})*$/
+
 // dom node types
 const ELEMENT_NODE = 1
 const TEXT_NODE = 3
@@ -83,6 +86,11 @@ const blockParagraphs = new WeakSet<ParagraphBuilder>()
 export async function createBuilderFromSimpleHtml(source: Document, options: Partial<HtmlConverterOptions> = {}): Promise<RichTextDocumentBuilder> {
   const body = source.getElementsByTagName("body").item(0)
   const builder = new RichTextDocumentBuilder()
+  const lang = source.documentElement?.getAttribute("lang")
+
+  if (lang && LANGUAGE_TAG.test(lang)) {
+    builder.language(lang)
+  }
   const section = builder.newSection()
   const conversion: Conversion = { options: { loadImage: loadImageWithCanvas, ...options }, pendingBookmarks: [], bookmarkLinks: [] }
 
@@ -701,6 +709,21 @@ async function visitParagraphElement(
 
     // the bookmark of the id is placed with the first content of the element
     expectBookmark(paragraph, el)
+
+    // language and direction of the text (a paragraph element sets the direction of its paragraph)
+    const lang = el.getAttribute("lang")
+    const dir = el.getAttribute("dir")
+
+    if (lang !== null && LANGUAGE_TAG.test(lang)) {
+      childFormatting.language = lang
+    }
+    if (dir === "rtl" || dir === "ltr") {
+      childFormatting.rtl = dir === "rtl"
+      if (el.nodeName.toLowerCase() in PARAGRAPH_ELEMENTS) {
+        paragraph.rtl(dir === "rtl")
+      }
+    }
+
     switch (el.nodeName.toLowerCase()) {
       case "b":
       case "strong":

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { RTFSize } from "../../lib"
-import { cm, formatNumber, inch, mm, pt, px, toEighthPoint, toHalfPoint, toMm, toPoint, toTwip } from "../../lib/utils"
+import { cm, formatNumber, inch, languageTagToLcid, mm, pt, px, toEighthPoint, toHalfPoint, toMm, toPoint, toTwip } from "../../lib/utils"
 
 const BAD_UNIT = { unit: "em", value: 1 } as unknown as RTFSize
 
@@ -138,6 +138,18 @@ describe("toEighthPoint", () => {
 
   it("rejects unknown units", () => {
     expect(() => toEighthPoint(BAD_UNIT)).toThrow("Invalid font size unit: em")
+  })
+})
+
+describe("languageTagToLcid", () => {
+  it.each([
+    ["fr-CH", 4108],
+    ["FR-ch", 4108],
+    ["fr", 1036],
+    ["ja-JP", 1041],
+    ["tlh", undefined],
+  ] as const)("maps %s to %s", (tag, lcid) => {
+    expect(languageTagToLcid(tag)).toBe(lcid)
   })
 })
 

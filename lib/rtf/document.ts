@@ -12,7 +12,7 @@ import {
   RTFTypographySettings,
   RTFViewSettings,
 } from "../types"
-import { HIGHLIGHT_COLORS, listLevelBullet, listLevelText, toTwip } from "../utils"
+import { HIGHLIGHT_COLORS, languageTagToLcid, listLevelBullet, listLevelText, toTwip } from "../utils"
 
 import { RTFGenerationOptions } from "."
 import { escapeRTFText, generateTimestamp } from "./base"
@@ -245,6 +245,23 @@ export function generateListLevel(model: RichTextDocumentModel, level: RTFListLe
   // restartAfterLevel designates) unless \levelnorestart1 is set, which is what restartAfterLevel 0 asks for
   if (level.restartAfterLevel === 0) {
     parts.push("\\levelnorestart1")
+  }
+  return parts.join("")
+}
+
+/** Default languages of the document (\deflangN \deflangfeN \adeflangN), as LCIDs */
+export function generateDefaultLanguages(model: RichTextDocumentModel): string {
+  const { latin, eastAsia, complex } = model.language
+  const parts: string[] = []
+
+  for (const [word, tag] of [
+    ["deflang", latin],
+    ["deflangfe", eastAsia],
+    ["adeflang", complex],
+  ] as const) {
+    const lcid = tag !== undefined ? languageTagToLcid(tag) : undefined
+
+    if (lcid !== undefined) parts.push(`\\${word}${lcid}`)
   }
   return parts.join("")
 }
