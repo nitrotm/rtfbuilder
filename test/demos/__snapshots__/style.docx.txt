@@ -484,7 +484,6 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
   </w:style>
   <w:style w:type="character" w:styleId="emphasis">
     <w:name w:val="RTF - Emphasis" />
-    <w:basedOn w:val="default" />
     <w:next w:val="emphasis" />
     <w:qFormat />
     <w:rPr>
@@ -495,7 +494,6 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
   </w:style>
   <w:style w:type="character" w:styleId="code">
     <w:name w:val="RTF - Code" />
-    <w:basedOn w:val="default" />
     <w:next w:val="code" />
     <w:qFormat />
     <w:rPr>

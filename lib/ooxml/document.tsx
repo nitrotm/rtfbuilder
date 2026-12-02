@@ -123,8 +123,11 @@ export function generateStyles(model: OOXMLDocumentModel): string {
 
     // Add style name
     styleChildren.push(<w:name w:val={style.name || styleEntry.name} />)
-    if (style.baseStyleAlias || DEFAULT_PARAGRAPH_STYLE_ALIAS !== styleEntry.name) {
-      styleChildren.push(<w:basedOn w:val={style.baseStyleAlias || DEFAULT_PARAGRAPH_STYLE_ALIAS} />)
+    if (style.baseStyleAlias !== undefined) {
+      styleChildren.push(<w:basedOn w:val={style.baseStyleAlias} />)
+    } else if ((style.type || "paragraph") === "paragraph" && styleEntry.name !== DEFAULT_PARAGRAPH_STYLE_ALIAS) {
+      // paragraph styles inherit from the default paragraph style (character styles cannot be based on a paragraph style)
+      styleChildren.push(<w:basedOn w:val={DEFAULT_PARAGRAPH_STYLE_ALIAS} />)
     }
     styleChildren.push(<w:next w:val={style.nextStyleAlias || styleEntry.name} />)
 

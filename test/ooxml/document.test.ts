@@ -607,7 +607,7 @@ describe("ooxml document.xml", () => {
       expect(ids).toContain(attr(el(pPr(docx, "text"), "w:pStyle"), "w:val"))
     })
 
-    it.fails("bug: character styles are based on the default paragraph style", () => {
+    it("does not base character styles on the default paragraph style", () => {
       const styles = renderDocx(doc((b) => b.withStyle("emphasis", { type: "character", name: "Emphasis", characterFormatting: { italic: true } }))).xml(
         "word/styles.xml"
       )
