@@ -597,7 +597,7 @@ describe("ooxml elements", () => {
   })
 
   describe("known bugs", () => {
-    it.fails("bug: picture crop is written as a fraction instead of a percentage", () => {
+    it("writes picture crop as a percentage of the picture size", () => {
       const docx = renderDocx(section((s) => s.body.withPicture(PNG_PICTURE, { displayWidth: inch(1), displayHeight: inch(1), cropLeft: 1 }).closeParagraph()))
       const srcRect = el(docx.xml("word/document.xml"), "a:srcRect")
 

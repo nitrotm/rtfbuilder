@@ -17,6 +17,11 @@ function spacePreserve(text: string): string | undefined {
   return text.match(/^\s/) || text.match(/\s$/) ? "preserve" : undefined
 }
 
+/** Picture crop (in pixels) as a percentage of the picture size */
+function cropPercentage(crop: number | undefined, size: number): string {
+  return `${crop !== undefined && size > 0 ? (crop * 100) / size : 0}%`
+}
+
 function wrapHyperlink(
   model: OOXMLDocumentModel,
   relationshipRegistry: RTFRegistry<OOXMLRelationship>,
@@ -227,10 +232,10 @@ export function generateCharacterElement(
                     <pic:blipFill>
                       <a:blip r:embed={pictureId} />
                       <a:srcRect
-                        l={`${item.formatting.cropLeft !== undefined && item.picture.width > 0 ? item.formatting.cropLeft / item.picture.width : 0}%`}
-                        r={`${item.formatting.cropRight !== undefined && item.picture.width > 0 ? item.formatting.cropRight / item.picture.width : 0}%`}
-                        t={`${item.formatting.cropTop !== undefined && item.picture.height > 0 ? item.formatting.cropTop / item.picture.height : 0}%`}
-                        b={`${item.formatting.cropBottom !== undefined && item.picture.height > 0 ? item.formatting.cropBottom / item.picture.height : 0}%`}
+                        l={cropPercentage(item.formatting.cropLeft, item.picture.width)}
+                        r={cropPercentage(item.formatting.cropRight, item.picture.width)}
+                        t={cropPercentage(item.formatting.cropTop, item.picture.height)}
+                        b={cropPercentage(item.formatting.cropBottom, item.picture.height)}
                       />
                       <a:stretch>
                         <a:fillRect />
