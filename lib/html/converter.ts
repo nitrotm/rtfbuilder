@@ -175,14 +175,35 @@ async function visitRootNode(node: ChildNode, section: SectionBuilder) {
         await visitParagraphElement(node, section.body.lastParagraph, {}, { trimBefore: true, trimAfter: true })
         break
       default:
+        if (isRootInline(node)) {
+          await visitRootInline(node, section)
+          break
+        }
         for (const child of iterator(node.childNodes)) {
           await visitRootNode(child, section)
         }
         break
     }
   } else if (node.nodeType === TEXT_NODE) {
-    await visitParagraphElement(node, inlineParagraph(section), {}, { trimBefore: true, trimAfter: true })
+    await visitRootInline(node, section)
   }
+}
+
+/** Inline elements that may appear at the root, outside of a paragraph */
+const ROOT_INLINE_ELEMENTS = ["b", "strong", "i", "em", "u", "s", "sub", "sup", "img"]
+
+function isRootInline(node: ChildNode | null): boolean {
+  return node !== null && (node.nodeType === TEXT_NODE || (node.nodeType === ELEMENT_NODE && ROOT_INLINE_ELEMENTS.includes(node.nodeName.toLowerCase())))
+}
+
+/** Root text and inline elements: white space is trimmed next to block elements only */
+async function visitRootInline(node: ChildNode, section: SectionBuilder) {
+  await visitParagraphElement(
+    node,
+    inlineParagraph(section),
+    {},
+    { trimBefore: !isRootInline(node.previousSibling), trimAfter: !isRootInline(node.nextSibling) }
+  )
 }
 
 async function visitListItemElement(el: HTMLLIElement, item: ListItemBuilder) {

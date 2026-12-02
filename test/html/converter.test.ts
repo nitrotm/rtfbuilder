@@ -416,13 +416,13 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
       expect(result[3].content.find((chunk) => chunk.comment !== undefined)!.comment!.content.map(text)).toEqual(["source"])
     })
 
-    it.fails("bug: root-level inline formatting is dropped", async () => {
+    it("keeps root-level inline formatting", async () => {
       const model = await convert(dom, "<b>bold</b>")
 
       expect(chunks(paragraphs(model)[0])[0].formatting.bold).toBe(true)
     })
 
-    it.fails("bug: a root-level img is dropped", async () => {
+    it("converts a root-level img", async () => {
       const model = await convert(dom, '<img src="x.png"/>')
 
       expect(
@@ -430,6 +430,20 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
           .flatMap((p) => p.content.flatMap((chunk) => chunk.content))
           .some((item) => item.type === "picture")
       ).toBe(true)
+    })
+
+    it("groups root-level text and inline elements into one paragraph between blocks", async () => {
+      const model = await convert(dom, "<p>first</p>\n text <b>bold</b> <i>it</i> more \n<p>last</p>")
+      const result = paragraphs(model)
+
+      expect(result.map(text)).toEqual(["first", "text bold it more", "last"])
+      expect(chunks(result[1]).map((chunk) => [chunkText(chunk), chunk.formatting])).toEqual([
+        ["text ", {}],
+        ["bold", { bold: true }],
+        [" ", {}],
+        ["it", { italic: true }],
+        [" more", {}],
+      ])
     })
 
     it("formats comment paragraphs with the comment paragraph style", async () => {
