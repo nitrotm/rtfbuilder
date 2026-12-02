@@ -276,7 +276,7 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
       expect(xsdProblems(docx)).toEqual([])
     })
 
-    it.fails("bug: chicago footnote numbering is written as the invalid format 'symbol'", () => {
+    it("writes chicago footnote numbering as the chicago format", () => {
       const docx = renderDocx(doc((b) => b.pageSetup({ footnoteNumbering: "chicago" })))
 
       expect(xsdProblems(docx)).toEqual([])

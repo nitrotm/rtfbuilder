@@ -358,7 +358,7 @@ export function generateSettings(model: OOXMLDocumentModel): string {
     uppercase: "upperLetter",
     lowerRoman: "lowerRoman",
     upperRoman: "upperRoman",
-    chicago: "symbol",
+    chicago: "chicago",
   }
   const footnoteRestartMap: Record<RTFPageSetup["footnoteRestart"], string> = {
     continuous: "continuous",

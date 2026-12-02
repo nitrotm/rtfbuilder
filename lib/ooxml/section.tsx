@@ -132,7 +132,7 @@ function generateSectionProperties(model: OOXMLDocumentModel, section: RTFSectio
     uppercase: "upperLetter",
     lowerRoman: "lowerRoman",
     upperRoman: "upperRoman",
-    chicago: "symbol",
+    chicago: "chicago",
   }
   // const footnotePositionMap: Record<RTFPageSetup["footnotePosition"], string> = {
   //   bottom: "pageBottom",
