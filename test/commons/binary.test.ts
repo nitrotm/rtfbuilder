@@ -201,7 +201,7 @@ describe("createPictureDataFromImage", () => {
   })
 
   describe("known bugs", () => {
-    it.fails("bug: a canvas without blob rejects with a string instead of an Error", async () => {
+    it("a canvas without blob rejects with an Error", async () => {
       stubBrowser()
 
       const canvas = new FakeCanvas()

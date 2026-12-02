@@ -282,7 +282,7 @@ export async function createPictureDataFromImage(source: RTFImageSource, format:
 
     return await new Promise<Blob>((resolve, reject) => {
       try {
-        canvas.toBlob((b) => (b !== null ? resolve(b) : reject("Failed to read image from canvas.")), mimetype, quality)
+        canvas.toBlob((b) => (b !== null ? resolve(b) : reject(new Error("Failed to read image from canvas."))), mimetype, quality)
       } catch (e) {
         reject(e)
       }
