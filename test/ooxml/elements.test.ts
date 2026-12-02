@@ -682,7 +682,7 @@ describe("ooxml elements", () => {
       expect(paragraphText(el(note(docx, "footnote", "2"), "w:p"))).toBe("*starred")
     })
 
-    it.fails("bug: a horizontal merge crashes when the row has fewer cells than columns", () => {
+    it("merges cells horizontally in a row with fewer cells than columns", () => {
       const builder = section((s) =>
         s.body.withTable((t) => {
           t.column(0).column(1).column(2)
@@ -694,6 +694,13 @@ describe("ooxml elements", () => {
       )
 
       expect(() => renderDocx(builder)).not.toThrow()
+
+      const span = (tc: Element) => els(tc, "w:gridSpan").map((g) => attr(g, "w:val"))[0] ?? null
+
+      expect(firstRowCells(renderDocx(builder)).map((tc) => [paragraphText(tc), span(tc)])).toEqual([
+        ["merged", "2"],
+        ["", null],
+      ])
     })
 
     it.fails("bug: back-to-back horizontal merges lose the second span", () => {

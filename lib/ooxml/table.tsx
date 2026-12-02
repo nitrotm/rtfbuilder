@@ -139,7 +139,11 @@ function generateTableRow(
       merged = false
     } else if (cell.formatting.hspan === "first") {
       merged = true
-      while (index + colSpan < tableGeometry.columnWidths.length && row.cells[index + colSpan].formatting.hspan === "next") {
+      while (
+        index + colSpan < tableGeometry.columnWidths.length &&
+        index + colSpan < row.cells.length &&
+        row.cells[index + colSpan].formatting.hspan === "next"
+      ) {
         colSpan++
       }
     }
