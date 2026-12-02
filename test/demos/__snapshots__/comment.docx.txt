@@ -178,9 +178,18 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
             <w:u w:val="single" />
           </w:rPr>
           <w:t>GitHub</w:t>
-          <w:t xml:space="preserve"> and </w:t>
         </w:r>
       </w:hyperlink>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:color w:val="0064c8" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+          <w:u w:val="single" />
+        </w:rPr>
+        <w:t xml:space="preserve"> and </w:t>
+      </w:r>
       <w:hyperlink r:id="rId3">
         <w:r>
           <w:rPr>
@@ -191,9 +200,18 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
             <w:u w:val="single" />
           </w:rPr>
           <w:t>Stack Overflow</w:t>
-          <w:t xml:space="preserve"> are great development resources.</w:t>
         </w:r>
       </w:hyperlink>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:color w:val="0064c8" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+          <w:u w:val="single" />
+        </w:rPr>
+        <w:t xml:space="preserve"> are great development resources.</w:t>
+      </w:r>
     </w:p>
   </w:comment>
 </w:comments>
@@ -252,11 +270,19 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           <w:szCs w:val="24" />
         </w:rPr>
         <w:t>commented word</w:t>
-        <w:t>.</w:t>
       </w:r>
       <w:commentRangeEnd w:id="1" />
       <w:r>
         <w:commentReference w:id="1" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>.</w:t>
       </w:r>
     </w:p>
     <w:p>
@@ -280,11 +306,19 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           <w:szCs w:val="24" />
         </w:rPr>
         <w:t>formatted comment</w:t>
-        <w:t xml:space="preserve"> attached to it.</w:t>
       </w:r>
       <w:commentRangeEnd w:id="2" />
       <w:r>
         <w:commentReference w:id="2" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:color w:val="0064c8" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve"> attached to it.</w:t>
       </w:r>
     </w:p>
     <w:p>
@@ -309,11 +343,20 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           <w:szCs w:val="24" />
         </w:rPr>
         <w:t>hyperlinks</w:t>
-        <w:t xml:space="preserve"> for reference.</w:t>
       </w:r>
       <w:commentRangeEnd w:id="3" />
       <w:r>
         <w:commentReference w:id="3" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:color w:val="009600" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve"> for reference.</w:t>
       </w:r>
     </w:p>
     <w:p>
@@ -336,11 +379,18 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           <w:szCs w:val="24" />
         </w:rPr>
         <w:t>multiple links in comments</w:t>
-        <w:t>.</w:t>
       </w:r>
       <w:commentRangeEnd w:id="4" />
       <w:r>
         <w:commentReference w:id="4" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>.</w:t>
       </w:r>
     </w:p>
     <w:sectPr>

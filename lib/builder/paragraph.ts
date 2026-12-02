@@ -11,7 +11,7 @@ import {
 
 import { RTFBuilder, RTFSpecialContent } from "./base"
 import { CharacterBuilder } from "./character"
-import { pt } from "../utils"
+import { deepCopy, pt } from "../utils"
 
 export class ParagraphBuilder extends RTFBuilder<RTFParagraphElement> {
   private readonly _children: CharacterBuilder[] = []
@@ -26,6 +26,19 @@ export class ParagraphBuilder extends RTFBuilder<RTFParagraphElement> {
       return this.newChunk()
     }
     return this._children[this._children.length - 1]
+  }
+
+  /**
+   * Chunk that plain text continues: the last chunk, or a new chunk with the same formatting
+   * when the last chunk is a link or has a comment (the text must not join the link or the commented range)
+   */
+  private get textChunk(): CharacterBuilder {
+    const last = this.lastChunk
+
+    if (last.link !== undefined || !last.comment.empty) {
+      return this.newChunk().with(deepCopy(last.formatting))
+    }
+    return last
   }
 
   newChunk(): CharacterBuilder {
@@ -44,12 +57,12 @@ export class ParagraphBuilder extends RTFBuilder<RTFParagraphElement> {
     for (const item of items) {
       if (typeof item === "string") {
         if (!last) {
-          last = this.lastChunk
+          last = this.textChunk
         }
         last.text(item)
       } else if ("special" in item) {
         if (!last) {
-          last = this.lastChunk
+          last = this.textChunk
         }
         last.special(item.special)
       } else {

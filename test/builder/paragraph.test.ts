@@ -54,12 +54,43 @@ describe("ParagraphBuilder", () => {
       expect(chunkText(p.content[0])).toBe("AB")
     })
 
-    it("current behavior: text after a link is appended to the link chunk", () => {
-      const p = paragraph((p) => p.withExternalLink("https://example.com", "link").withText(" after"))
+    it("text after a link starts a new chunk with the same formatting", () => {
+      const p = paragraph((p) => p.withExternalLink("https://example.com", "link", { bold: true }).withText(" after", { special: "tab" }))
 
-      expect(p.content).toHaveLength(1)
+      expect(p.content).toHaveLength(2)
       expect(p.content[0].link).toEqual({ type: "external", url: "https://example.com" })
-      expect(chunkText(p.content[0])).toBe("link after")
+      expect(chunkText(p.content[0])).toBe("link")
+      expect(p.content[1].link).toBeUndefined()
+      expect(p.content[1].formatting).toEqual({ bold: true })
+      expect(p.content[1].formatting).not.toBe(p.content[0].formatting)
+      expect(p.content[1].content).toEqual([{ type: "text", text: " after" }, { type: "tab" }])
+    })
+
+    it("a special after a link starts a new chunk", () => {
+      const p = paragraph((p) => p.withBookmarkLink("anchor", "link").withText({ special: "lineBreak" }))
+
+      expect(p.content.map((c) => [c.link?.type, c.content.map((x) => x.type)])).toEqual([
+        ["bookmark", ["text"]],
+        [undefined, ["lineBreak"]],
+      ])
+    })
+
+    it("text after a commented chunk starts a new chunk with the same formatting", () => {
+      const p = paragraph((p) =>
+        p
+          .withChunk((c) => {
+            c.italic().text("commented")
+            c.comment.withText("note")
+          })
+          .withText(".")
+      )
+
+      expect(p.content).toHaveLength(2)
+      expect(p.content[0].comment).toBeDefined()
+      expect(chunkText(p.content[0])).toBe("commented")
+      expect(p.content[1].comment).toBeUndefined()
+      expect(p.content[1].formatting).toEqual({ italic: true })
+      expect(chunkText(p.content[1])).toBe(".")
     })
   })
 

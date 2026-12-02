@@ -152,10 +152,10 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           </w:rPr>
           <w:t>1. Introduction to Bookmarks</w:t>
         </w:r>
-        <w:r>
-          <w:br />
-        </w:r>
       </w:hyperlink>
+      <w:r>
+        <w:br />
+      </w:r>
       <w:hyperlink w:anchor="external">
         <w:r>
           <w:rPr>
@@ -167,10 +167,10 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           </w:rPr>
           <w:t>2. External Links</w:t>
         </w:r>
-        <w:r>
-          <w:br />
-        </w:r>
       </w:hyperlink>
+      <w:r>
+        <w:br />
+      </w:r>
       <w:hyperlink w:anchor="email">
         <w:r>
           <w:rPr>
@@ -182,10 +182,10 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           </w:rPr>
           <w:t>3. Email Links</w:t>
         </w:r>
-        <w:r>
-          <w:br />
-        </w:r>
       </w:hyperlink>
+      <w:r>
+        <w:br />
+      </w:r>
       <w:hyperlink w:anchor="files">
         <w:r>
           <w:rPr>
@@ -427,9 +427,18 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
             <w:u w:val="single" />
           </w:rPr>
           <w:t>Example.com</w:t>
-          <w:t xml:space="preserve"> for more information.</w:t>
         </w:r>
       </w:hyperlink>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:color w:val="0000ff" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+          <w:u w:val="single" />
+        </w:rPr>
+        <w:t xml:space="preserve"> for more information.</w:t>
+      </w:r>
     </w:p>
     <w:p>
       <w:pPr>
@@ -702,9 +711,18 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
             <w:u w:val="single" />
           </w:rPr>
           <w:t>Local Document</w:t>
-          <w:t xml:space="preserve"> (simple.rtf in current directory)</w:t>
         </w:r>
       </w:hyperlink>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:color w:val="0000ff" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+          <w:u w:val="single" />
+        </w:rPr>
+        <w:t xml:space="preserve"> (simple.rtf in current directory)</w:t>
+      </w:r>
     </w:p>
     <w:p>
       <w:pPr>
