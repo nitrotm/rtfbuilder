@@ -179,7 +179,7 @@ describe("SectionBuilder", () => {
       expect(s.empty).toBe(false)
     })
 
-    it.fails("bug: first-page header and footer are emitted without titlePage()", () => {
+    it("first-page header and footer are not emitted without titlePage()", () => {
       const model = firstSection(
         section((s) => {
           s.firstHeader.withText("first head")

@@ -344,10 +344,10 @@ export class SectionBuilder {
       content: this.body.build().content,
       header: this.header.empty ? undefined : this.header.build().content,
       evenHeader: !this.document.facingPages || this.evenHeader.empty ? undefined : this.evenHeader.build().content,
-      firstHeader: !this.titlePage || this.firstHeader.empty ? undefined : this.firstHeader.build().content,
+      firstHeader: !this._formatting.titlePage || this.firstHeader.empty ? undefined : this.firstHeader.build().content,
       footer: this.footer.empty ? undefined : this.footer.build().content,
       evenFooter: !this.document.facingPages || this.evenFooter.empty ? undefined : this.evenFooter.build().content,
-      firstFooter: !this.titlePage || this.firstFooter.empty ? undefined : this.firstFooter.build().content,
+      firstFooter: !this._formatting.titlePage || this.firstFooter.empty ? undefined : this.firstFooter.build().content,
     }
   }
 }
