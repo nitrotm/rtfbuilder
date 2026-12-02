@@ -273,6 +273,9 @@ export function validateColorEntry(_model: RichTextDocumentModel, _alias: string
  */
 export function validateFontEntry(_model: RichTextDocumentModel, _alias: string, value: RTFFont): void {
   // Required name field validation
+  if (typeof value.name !== "string") {
+    throw new Error(`Font name is required, got ${typeof value.name}`)
+  }
   if (value.name.length === 0 || value.name.length > 64) {
     throw new Error(`Font name cannot be empty string or exceed 64 characters, got ${(value.name || "").length}`)
   }

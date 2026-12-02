@@ -383,7 +383,7 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
       expect(() => validate(doc((b) => b.withColor("x", { red: NaN, green: 0, blue: 0 })))).toThrow(/Color component/)
     })
 
-    it.fails("bug: a font without a name throws a TypeError instead of a validation error", () => {
+    it("rejects a font without a name with a validation error", () => {
       expect(() => validate(doc((b) => b.withFont("f", { family: "nil" } as never)))).toThrow(/Font name/)
     })
 
