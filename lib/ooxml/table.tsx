@@ -219,11 +219,11 @@ function generateTableCell(
     )
   }
 
-  // Cell background color
-  if (formatting.backgroundColorAlias !== undefined || rowFormatting.backgroundColorAlias !== undefined) {
-    formattingChildren.push(
-      <w:shd w:val="clear" w:fill={convertColorToHex(model.colorRegistry.get(formatting.backgroundColorAlias || rowFormatting.backgroundColorAlias).item)} />
-    )
+  // Cell background color (falling back to the row then the table background, like RTF)
+  const backgroundColorAlias = formatting.backgroundColorAlias || rowFormatting.backgroundColorAlias || tableFormatting.backgroundColorAlias
+
+  if (backgroundColorAlias !== undefined) {
+    formattingChildren.push(<w:shd w:val="clear" w:fill={convertColorToHex(model.colorRegistry.get(backgroundColorAlias).item)} />)
   }
 
   // Cell padding

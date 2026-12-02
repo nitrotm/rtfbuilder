@@ -725,7 +725,7 @@ describe("ooxml elements", () => {
       ])
     })
 
-    it.fails("bug: the table background color is ignored", () => {
+    it("applies the table background color to its cells", () => {
       const docx = renderDocx(
         doc((b) => {
           b.withColor("blue", { red: 0, green: 0, blue: 255 })
