@@ -663,7 +663,7 @@ describe("known bugs", () => {
     expect(controlWords(onlyGroup(rtf, "listtable")).filter((word) => word.startsWith("\\levelrestart"))).toEqual([])
   })
 
-  it.fails("bug: bookmark link field instruction is malformed (unescaped \\l switch and '#' prefix)", () => {
+  it("writes bookmark links as HYPERLINK fields with an \\l switch naming the bookmark", () => {
     const rtf = rtfOf(
       section((s) => {
         s.body.withHeading("Intro", 1, "intro")

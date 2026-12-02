@@ -98,7 +98,8 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
   if (element.link?.type !== undefined) {
     switch (element.link.type) {
       case "bookmark":
-        parts.push(`{\\field{\\*\\fldinst HYPERLINK "." \\l "#bk${model.bookmarkRegistry.index(element.link.bookmarkAlias)}"}{\\fldrslt{`)
+        // the \l switch is field code text, so its backslash is escaped in RTF
+        parts.push(`{\\field{\\*\\fldinst HYPERLINK \\\\l "bk${model.bookmarkRegistry.index(element.link.bookmarkAlias)}"}{\\fldrslt{`)
         break
       case "external":
         parts.push(`{\\field{\\*\\fldinst HYPERLINK "${element.link.url}"}{\\fldrslt{`)
