@@ -118,12 +118,20 @@ export function generateSectionFormatting(model: RichTextDocumentModel, formatti
 /** Generate a document section */
 export function generateSection(model: RichTextDocumentModel, section: RTFSection): string {
   const parts: string[] = []
-  const formatting = section.formatting
+  let style = section.formatting.styleAlias !== undefined ? model.styleRegistry.get(section.formatting.styleAlias) : undefined
+  let formatting: Partial<RTFSectionFormatting> = { ...(style?.item.sectionFormatting || {}), ...section.formatting, styleAlias: undefined }
+
+  // style properties must be written with the section (like paragraph styles)
+  while (style?.item.baseStyleAlias !== undefined && style.item.baseStyleAlias !== style.name) {
+    style = model.styleRegistry.get(style.item.baseStyleAlias)
+    formatting = { ...(style.item.sectionFormatting || {}), ...formatting, styleAlias: undefined }
+  }
 
   // Section preamble
   const [sectionFormattingData, geometry] = generateSectionFormatting(model, formatting)
 
   parts.push("\\sectd")
+  if (section.formatting.styleAlias !== undefined) parts.push(`\\ds${model.styleRegistry.index(section.formatting.styleAlias)}`)
   if (sectionFormattingData.length > 0) parts.push(sectionFormattingData)
 
   // Generate headers / footers

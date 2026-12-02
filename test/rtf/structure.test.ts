@@ -666,7 +666,7 @@ describe("known bugs", () => {
     expect(widths[1]).toBe(widths[0])
   })
 
-  it.fails("bug: the section style is not referenced with \\ds", () => {
+  it("references the section style with \\ds and writes its properties with the section", () => {
     const rtf = rtfOf(
       doc((b) => {
         b.withStyle("wide", { type: "section", name: "Wide", sectionFormatting: { columnCount: 2 } })
@@ -675,6 +675,7 @@ describe("known bugs", () => {
     )
 
     expect(bodyWords(rtf)).toContain("\\ds1")
+    expect(bodyWords(rtf)).toContain("\\cols2")
   })
 
   it.fails("bug: section marginMirror is not written as \\margmirsxn", () => {
