@@ -8,7 +8,14 @@ export class ListBuilder extends RTFBuilder<RTFContainerElement> {
   private readonly _formatting: Partial<RTFList> = {}
   readonly listAlias: string
 
-  constructor(parent: RTFBuilder<unknown>) {
+  /**
+   * @param baseLevel level of the items of this list: 0, or the level below the item of another list it is nested in
+   * (a nested list has a list definition of its own, with its own format and numbering)
+   */
+  constructor(
+    parent: RTFBuilder<unknown>,
+    readonly baseLevel: number = 0
+  ) {
     super(parent)
     this.listAlias = this.document.newList()
     this.simple()
@@ -22,7 +29,7 @@ export class ListBuilder extends RTFBuilder<RTFContainerElement> {
   }
 
   newItem(): ListItemBuilder {
-    const builder = new ListItemBuilder(this, this)
+    const builder = new ListItemBuilder(this, this, this.baseLevel)
 
     this._children.push(builder)
     return builder
@@ -84,7 +91,7 @@ export class ListBuilder extends RTFBuilder<RTFContainerElement> {
 }
 
 export class ListItemBuilder extends RTFBuilder<RTFContainerElement> {
-  private readonly _children: (ParagraphBuilder | ListItemBuilder)[] = []
+  private readonly _children: (ParagraphBuilder | ListItemBuilder | ListBuilder)[] = []
   private _paragraph: ParagraphBuilder | null = null
   private _lastParagraph: ParagraphBuilder | null = null
 
@@ -99,7 +106,7 @@ export class ListItemBuilder extends RTFBuilder<RTFContainerElement> {
   get empty(): boolean {
     return !this._children.some((x) => !x.empty)
   }
-  get children(): (ParagraphBuilder | ListItemBuilder)[] {
+  get children(): (ParagraphBuilder | ListItemBuilder | ListBuilder)[] {
     return this._children
   }
   get lastParagraph(): ParagraphBuilder {
@@ -169,6 +176,19 @@ export class ListItemBuilder extends RTFBuilder<RTFContainerElement> {
   }
   withItem(f: (builder: ListItemBuilder) => void): this {
     f(this.newItem())
+    return this
+  }
+
+  /** Nested list with a list definition of its own (its own format and numbering), its items one level below this item */
+  newList(): ListBuilder {
+    const builder = new ListBuilder(this, this.level + 1)
+
+    this._children.push(builder)
+    this._lastParagraph = null
+    return builder
+  }
+  withList(f: (builder: ListBuilder) => void): this {
+    f(this.newList())
     return this
   }
 

@@ -184,6 +184,12 @@ export class CharacterBuilder extends RTFBuilder<RTFCharacterElement> {
     return this
   }
 
+  /** Remove the link of this chunk (its content stays) */
+  unlink(): this {
+    this._link = undefined
+    return this
+  }
+
   emailLink(address: string, subject?: string, body?: string): this {
     const url = [`mailto:${address}`]
 

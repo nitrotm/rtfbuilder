@@ -182,6 +182,10 @@ export class RichTextDocumentBuilder {
     return this
   }
 
+  hasBookmark(alias: string): boolean {
+    return alias in this._bookmarks
+  }
+
   withBookmark(alias: string, name?: string): this {
     if (this._bookmarks[alias]) {
       throw new Error(`Bookmark with alias '${alias}' already exists`)

@@ -11,11 +11,16 @@ import {
   HTML_STYLE_NORMAL,
   HTML_STYLE_QUOTE,
   HTML_STYLE_TABLE,
+  HTML_STYLE_TERM,
+  HTML_STYLE_DEFINITION,
+  HTML_FONT_MONOSPACE,
+  HTML_COLOR_MARK,
+  HtmlConverterOptions,
 } from "../../lib/html"
 import { RTFCharacterElement, RTFElement, RTFParagraphElement, RTFTableElement } from "../../lib/types"
 import { createPictureDataFromImage } from "../../lib/utils"
 import { RTF_DOCUMENT_VALIDATOR } from "../../lib/validation"
-import { PNG_PICTURE } from "../helpers/fixtures"
+import { JPEG_PICTURE, PNG_PICTURE, section } from "../helpers/fixtures"
 import { DOMS, HAPPY_DOM, HtmlDom, page, XMLDOM } from "../helpers/html"
 import { packageProblems, renderDocx } from "../helpers/ooxml"
 import { assertWellFormed, plainText, renderRtf } from "../helpers/rtf"
@@ -38,8 +43,8 @@ class ModelDocument extends AbstractRichTextDocument<RichTextDocumentModel> {
 }
 
 /** Convert a body fragment with the given DOM and return the validated model */
-async function convert(dom: HtmlDom, body: string): Promise<RichTextDocumentModel> {
-  const builder = await createBuilderFromSimpleHtml(dom.parse(page(body)))
+async function convert(dom: HtmlDom, body: string, options: Partial<HtmlConverterOptions> = {}): Promise<RichTextDocumentModel> {
+  const builder = await createBuilderFromSimpleHtml(dom.parse(page(body)), options)
 
   return builder.buildInto(new ModelDocument({ validator: RTF_DOCUMENT_VALIDATOR })).render()
 }
@@ -215,23 +220,22 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
     expect(chunkText(link)).toBe("go")
   })
 
-  it("converts nested lists with one format per level", async () => {
+  it("converts each nested list into a list of its own, one level below its item, with its own format", async () => {
     const model = await convert(dom, "<ul><li>one</li><li>two<ol><li>sub</li></ol></li></ul>")
     const items = paragraphs(model)
     const listAlias = items[0].formatting.listAlias!
+    const nestedAlias = items[2].formatting.listAlias!
 
+    expect(nestedAlias).not.toBe(listAlias)
     expect(items.map((p) => [text(p), p.formatting.listLevel, p.formatting.listItem, p.formatting.listAlias])).toEqual([
       ["one", 0, true, listAlias],
       ["two", 0, true, listAlias],
-      ["sub", 1, true, listAlias],
+      ["sub", 1, true, nestedAlias],
     ])
-    expect(
-      model.listRegistry
-        .get(listAlias)
-        .item.levels.slice(0, 2)
-        .map((level) => level.format)
-    ).toEqual(["bullet", "decimal"])
-    expect(chunks(items[0])[0].formatting.styleAlias).toBe(HTML_STYLE_LIST)
+    expect(model.listRegistry.get(listAlias).item.levels[0].format).toBe("bullet")
+    expect(model.listRegistry.get(nestedAlias).item.levels[1].format).toBe("decimal")
+    expect(items.map((p) => p.formatting.styleAlias)).toEqual([HTML_STYLE_LIST, HTML_STYLE_LIST, HTML_STYLE_LIST])
+    expect(chunks(items[0])[0].formatting.styleAlias).toBeUndefined()
   })
 
   it("uses a decimal format for ordered lists", async () => {
@@ -260,7 +264,8 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
       ["a", "b"],
       ["f", "g"],
     ])
-    expect(chunks(table.rows[1].cells[0].content[0] as RTFParagraphElement)[0].formatting.styleAlias).toBe(HTML_STYLE_TABLE)
+    expect((table.rows[1].cells[0].content[0] as RTFParagraphElement).formatting.styleAlias).toBe(HTML_STYLE_TABLE)
+    expect(chunks(table.rows[1].cells[0].content[0] as RTFParagraphElement)[0].formatting.styleAlias).toBeUndefined()
   })
 
   it("converts hr into an empty paragraph with a bottom border", async () => {
@@ -412,7 +417,7 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
         [HTML_STYLE_QUOTE, "intro bold"],
         [HTML_STYLE_QUOTE, "para"],
         [HTML_STYLE_QUOTE, "nested"],
-        [undefined, "item"],
+        [HTML_STYLE_LIST, "item"],
         [HTML_STYLE_QUOTE, "outro"],
       ])
     })
@@ -470,6 +475,245 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
       expect(styleAlias).toBe(HTML_STYLE_COMMENT)
       expect(comment.content[0].content.map((chunk) => chunk.formatting.styleAlias)).toEqual([undefined])
     })
+
+    it.each([
+      ["a list item", '<ul><li id="target">entry</li></ul>', "entry"],
+      ["a list", '<ol id="target"><li>entry</li></ol>', "entry"],
+      ["a table", '<table id="target"><tr><td>entry</td></tr></table>', "entry"],
+      ["a table cell", '<table><tr><td id="target">entry</td></tr></table>', "entry"],
+      ["a division", '<div id="target"><p>entry</p></div>', "entry"],
+      ["a blockquote", '<blockquote id="target"><p>entry</p></blockquote>', "entry"],
+      ["an empty anchor before a heading", '<a id="target"></a><h2>entry</h2>', "entry"],
+    ])("bookmarks the first content of %s with its id, so links to it resolve", async (_, html, bookmarked) => {
+      const model = await convert(dom, `${html}<p><a href="#target">go</a></p>`)
+      const allChunks = [
+        ...paragraphs(model).flatMap((p) => p.content),
+        ...tables(model).flatMap((t) => t.rows.flatMap((r) => r.cells.flatMap((c) => c.content.flatMap((p) => (p.type === "paragraph" ? p.content : []))))),
+      ]
+      const link = allChunks.find((chunk) => chunkText(chunk) === "go")!
+
+      expect(model.bookmarkRegistry.has("target")).toBe(true)
+      expect(allChunks.find((chunk) => chunk.bookmarkAlias === "target") && chunkText(allChunks.find((chunk) => chunk.bookmarkAlias === "target")!)).toBe(
+        bookmarked
+      )
+      expect(link.link).toEqual({ type: "bookmark", bookmarkAlias: "target" })
+    })
+
+    it("shares one bookmark between the ids of nested elements starting with the same content", async () => {
+      const model = await convert(dom, '<div id="outer"><p id="inner">text</p></div><p><a href="#outer">a</a> <a href="#inner">b</a></p>')
+
+      expect(model.bookmarkRegistry.index("outer")).toBe(model.bookmarkRegistry.index("inner"))
+      expect(chunks(paragraphs(model)[1]).map((chunk) => chunk.link)).toEqual([
+        { type: "bookmark", bookmarkAlias: "outer" },
+        undefined,
+        { type: "bookmark", bookmarkAlias: "inner" },
+      ])
+    })
+
+    it("ignores duplicate ids instead of failing", async () => {
+      const model = await convert(dom, '<p id="x">one</p><p id="x">two</p><p><a href="#x">go</a></p>')
+
+      expect(paragraphs(model).map(text)).toEqual(["one", "two", "go"])
+      expect(paragraphs(model)[0].content[0].bookmarkAlias).toBe("x")
+    })
+
+    it("drops a link to a missing anchor, keeping its text, so that the document renders", async () => {
+      const html = '<p>see <a href="#nowhere">there</a> and <a href="#">top</a></p>'
+      const model = await convert(dom, html)
+      const linkChunks = chunks(paragraphs(model)[0]).filter((chunk) => chunkText(chunk) === "there" || chunkText(chunk) === "top")
+      const builder = await createBuilderFromSimpleHtml(dom.parse(page(html)))
+
+      expect(text(paragraphs(model)[0])).toBe("see there and top")
+      expect(linkChunks.map((chunk) => [chunk.link, chunk.formatting.styleAlias])).toEqual([
+        [undefined, undefined],
+        [undefined, undefined],
+      ])
+      expect(plainText(renderRtf(builder))).toBe("see there and top")
+      expect(packageProblems(renderDocx(builder))).toEqual([])
+    })
+
+    it("resolves percent-encoded fragment links to non-ASCII ids", async () => {
+      const model = await convert(dom, '<h2 id="café">Title</h2><p><a href="#caf%C3%A9">go</a></p>')
+
+      expect(chunks(paragraphs(model)[1])[0].link).toEqual({ type: "bookmark", bookmarkAlias: "café" })
+    })
+
+    it("loads images with the loadImage option", async () => {
+      const loadImage = vi.fn(async () => JPEG_PICTURE)
+      const model = await convert(dom, '<p><img src="x.png"/></p>', { loadImage })
+      const items = paragraphs(model)[0].content.flatMap((chunk) => chunk.content)
+
+      expect(loadImage).toHaveBeenCalledTimes(1)
+      expect(createPictureDataFromImage).not.toHaveBeenCalled()
+      expect(items).toMatchObject([{ type: "picture", picture: JPEG_PICTURE }])
+    })
+
+    it("writes the alternative text of an image that cannot be loaded, or skips it", async () => {
+      const model = await convert(dom, '<p>a <img src="x.png" alt=" a  diagram "/> b<img src="y.png"/></p>', { loadImage: async () => null })
+
+      expect(text(paragraphs(model)[0])).toBe("a a diagram b")
+    })
+
+    it("does not fail when the default image loader cannot draw the image (no DOM canvas)", async () => {
+      vi.mocked(createPictureDataFromImage).mockRejectedValueOnce(new ReferenceError("HTMLImageElement is not defined"))
+
+      const model = await convert(dom, '<p><img src="x.png" alt="logo"/></p>')
+
+      expect(text(paragraphs(model)[0])).toBe("logo")
+    })
+
+    it("writes code, kbd, samp and pre in a monospace font", async () => {
+      const model = await convert(dom, "<p><code>a</code> <kbd>b</kbd> <samp>c</samp></p><pre>d</pre>")
+      const [paragraph, pre] = paragraphs(model)
+
+      expect(chunks(paragraph).map((chunk) => [chunkText(chunk), chunk.formatting.fontAlias])).toEqual([
+        ["a", HTML_FONT_MONOSPACE],
+        [" ", undefined],
+        ["b", HTML_FONT_MONOSPACE],
+        [" ", undefined],
+        ["c", HTML_FONT_MONOSPACE],
+      ])
+      expect(model.styleRegistry.get(pre.formatting.styleAlias!).item.characterFormatting?.fontAlias).toBe(HTML_FONT_MONOSPACE)
+      expect(model.fontRegistry.get(HTML_FONT_MONOSPACE).item).toMatchObject({ name: "Courier New", pitch: "fixed" })
+    })
+
+    it("maps mark to a highlight, del and strike to a strikethrough and ins to an underline", async () => {
+      const model = await convert(dom, "<p><mark>m</mark><del>d</del><strike>s</strike><ins>i</ins></p>")
+
+      expect(chunks(paragraphs(model)[0]).map((chunk) => chunk.formatting)).toEqual([
+        { highlightColorAlias: HTML_COLOR_MARK },
+        { strikethrough: true },
+        { strikethrough: true },
+        { underline: true },
+      ])
+      expect(model.colorRegistry.get(HTML_COLOR_MARK).item).toEqual({ red: 255, green: 255, blue: 0 })
+    })
+
+    it("keeps root-level code and mark inline, in the paragraph of the text around them", async () => {
+      const model = await convert(dom, "run <code>npm</code> <mark>now</mark>")
+
+      expect(paragraphs(model).map(text)).toEqual(["run npm now"])
+    })
+
+    it("draws the borders of tables, bolds header cells and aligns cells", async () => {
+      const model = await convert(
+        dom,
+        '<table><tr><th>H</th></tr><tr><td align="right">r</td></tr><tr><td style="color: red; text-align: center">c</td></tr></table>'
+      )
+      const [table] = tables(model)
+      const paragraphOf = (row: number) => table.rows[row].cells[0].content[0] as RTFParagraphElement
+
+      expect(Object.keys(table.formatting.borders!).sort()).toEqual(["bottom", "horizontal", "left", "right", "top", "vertical"])
+      expect(chunks(paragraphOf(0))[0].formatting.bold).toBe(true)
+      expect([paragraphOf(1).formatting.align, paragraphOf(2).formatting.align]).toEqual(["right", "center"])
+    })
+
+    it("merges cells spanning columns and rows", async () => {
+      const model = await convert(
+        dom,
+        '<table><tr><td colspan="2">wide</td><td rowspan="2">tall</td></tr><tr><td>a</td><td>b</td></tr><tr><td rowspan="2" colspan="2">big</td><td>c</td></tr><tr><td>d</td></tr></table>'
+      )
+      const [table] = tables(model)
+
+      expect(table.rows.map((row) => row.cells.map((cell) => [cell.formatting.hspan ?? "-", cell.formatting.vspan ?? "-"]))).toEqual([
+        [
+          ["first", "-"],
+          ["next", "-"],
+          ["-", "first"],
+        ],
+        [
+          ["-", "-"],
+          ["-", "-"],
+          ["-", "next"],
+        ],
+        [
+          ["first", "first"],
+          ["next", "first"],
+          ["-", "-"],
+        ],
+        [
+          ["first", "next"],
+          ["next", "next"],
+          ["-", "-"],
+        ],
+      ])
+      expect(table.rows[3].cells.map((cell) => cell.content.map((p) => text(p as RTFParagraphElement)).join())).toEqual(["", "", "d"])
+    })
+
+    it("renders merged cells consistently in both formats", async () => {
+      const builder = await createBuilderFromSimpleHtml(
+        dom.parse(page('<table><tr><td colspan="2">wide</td></tr><tr><td rowspan="2">tall</td><td>a</td></tr><tr><td>b</td></tr></table>'))
+      )
+
+      assertWellFormed(renderRtf(builder))
+      expect(packageProblems(renderDocx(builder))).toEqual([])
+    })
+
+    it("writes one paragraph per block in list items and table cells", async () => {
+      const model = await convert(dom, "<ul><li><p>one</p><p>two</p></li></ul><table><tr><td><p>a</p><p>b</p></td></tr></table>")
+      const items = paragraphs(model)
+      const cell = tables(model)[0].rows[0].cells[0]
+
+      expect(items.map((p) => [text(p), p.formatting.listItem])).toEqual([
+        ["one", true],
+        ["two", false],
+      ])
+      expect(cell.content.map((p) => text(p as RTFParagraphElement))).toEqual(["a", "b"])
+    })
+
+    it("converts definition lists into bold terms and indented definitions", async () => {
+      const model = await convert(dom, "<dl><dt>term</dt><dd>definition</dd><dd><p>more</p></dd></dl>")
+
+      expect(paragraphs(model).map((p) => [p.formatting.styleAlias, text(p)])).toEqual([
+        [HTML_STYLE_TERM, "term"],
+        [HTML_STYLE_DEFINITION, "definition"],
+        [HTML_STYLE_DEFINITION, "more"],
+      ])
+      expect(model.styleRegistry.get(HTML_STYLE_TERM).item.characterFormatting?.bold).toBe(true)
+    })
+
+    it("converts figures and table captions into paragraphs of their own", async () => {
+      const model = await convert(
+        dom,
+        '<figure><img src="x.png"/><figcaption>Figure 1</figcaption></figure><table><caption>Table 1</caption><tr><td>c</td></tr></table>'
+      )
+
+      expect(paragraphs(model).map(text)).toEqual(["[picture]", "Figure 1", "Table 1"])
+    })
+
+    it("converts each nested list into a list of its own, so that sibling ordered lists restart", async () => {
+      const model = await convert(dom, "<ol><li>a<ol><li>a1</li></ol></li><li>b<ul><li>b1</li></ul></li></ol>")
+      const items = paragraphs(model)
+      const aliases = items.map((p) => p.formatting.listAlias)
+
+      expect(new Set(aliases).size).toBe(3)
+      expect(model.listRegistry.get(aliases[3]!).item.levels[1].format).toBe("bullet")
+    })
+
+    it("starts ordered lists at their start number", async () => {
+      const model = await convert(dom, '<ol start="3"><li>three</li></ol>')
+
+      expect(model.listRegistry.get(paragraphs(model)[0].formatting.listAlias!).item.levels[0].startAt).toBe(3)
+    })
+
+    it("writes task list check boxes as ballot boxes", async () => {
+      const model = await convert(dom, '<ul><li><input type="checkbox" checked disabled> done</li><li><input type="checkbox" disabled> todo</li></ul>')
+
+      expect(paragraphs(model).map(text)).toEqual(["☑ done", "☐ todo"])
+    })
+  })
+})
+
+describe("renderers", () => {
+  it("write a link to an unknown bookmark as plain text instead of failing", () => {
+    const builder = section((s) => s.body.withText("see ").withBookmarkLink("missing", "there").closeParagraph())
+    const rtf = renderRtf(builder, {}, false)
+    const docx = renderDocx(builder, {}, false)
+
+    expect(rtf).not.toContain("HYPERLINK")
+    expect(plainText(rtf)).toBe("see there")
+    expect(docx.text("word/document.xml")).not.toContain("w:hyperlink")
+    expect(docx.paragraphs()).toEqual(["see there"])
   })
 })
 

@@ -2,11 +2,11 @@ import { RichTextDocumentBuilder } from "../builder"
 import { CommentBuilder } from "../builder/comment"
 import { RTFSpecialContent } from "../builder/base"
 import { CharacterBuilder } from "../builder/character"
-import { ListItemBuilder } from "../builder/list"
+import { ListBuilder, ListItemBuilder } from "../builder/list"
 import { ParagraphBuilder } from "../builder/paragraph"
 import { SectionBuilder } from "../builder/section"
 import { TableBuilder, TableRowBuilder } from "../builder/table"
-import { RTFCharacterFormatting } from "../types"
+import { RTFCharacterFormatting, RTFPictureData } from "../types"
 import { createPictureDataFromImage, pt } from "../utils"
 
 // paragraph styles
@@ -22,13 +22,57 @@ export const HTML_STYLE_QUOTE = "quote"
 export const HTML_STYLE_LIST = "list"
 export const HTML_STYLE_TABLE = "table"
 export const HTML_STYLE_COMMENT = "comment"
+export const HTML_STYLE_TERM = "term"
+export const HTML_STYLE_DEFINITION = "definition"
 
 // character styles
 export const HTML_STYLE_HYPERLINK = "hyperlink"
 
+// fonts and colors
+export const HTML_FONT_MONOSPACE = "monospace"
+export const HTML_COLOR_MARK = "mark"
+
 // dom node types
 const ELEMENT_NODE = 1
 const TEXT_NODE = 3
+
+/** Options of the HTML converter */
+export type HtmlConverterOptions = {
+  /**
+   * Load the picture of an image; null skips the image, which is replaced by its alt text. By default, the image is drawn
+   * on a canvas (which needs a DOM with canvas support), and skipped when that fails
+   */
+  loadImage: (image: HTMLImageElement) => Promise<RTFPictureData | null>
+}
+
+/** State of a conversion, found from any builder of its document */
+type Conversion = {
+  options: HtmlConverterOptions
+  /** Ids of the elements waiting for their first content, where their bookmark is placed */
+  pendingBookmarks: string[]
+  /** Chunks linking to a bookmark, unlinked at the end of the conversion when that bookmark does not exist */
+  bookmarkLinks: { chunk: CharacterBuilder; alias: string }[]
+}
+
+const conversions = new WeakMap<RichTextDocumentBuilder, Conversion>()
+
+function conversionOf(builder: { document: RichTextDocumentBuilder }): Conversion {
+  const conversion = conversions.get(builder.document)
+
+  if (conversion === undefined) {
+    throw new Error("No HTML conversion in progress for this document.")
+  }
+  return conversion
+}
+
+/** Draw an image on a canvas to read its picture, or null when that is not possible (no DOM canvas, broken image...) */
+async function loadImageWithCanvas(image: HTMLImageElement): Promise<RTFPictureData | null> {
+  try {
+    return await createPictureDataFromImage(image, "jpeg")
+  } catch {
+    return null
+  }
+}
 
 /** Whether the content written to a paragraph so far ends with white space (unset: nothing written yet) */
 const endsWithSpace = new WeakMap<ParagraphBuilder, boolean>()
@@ -36,13 +80,18 @@ const endsWithSpace = new WeakMap<ParagraphBuilder, boolean>()
 /** Paragraphs of root block elements (p, headings...): root inline content after one of them starts a new paragraph */
 const blockParagraphs = new WeakSet<ParagraphBuilder>()
 
-export async function createBuilderFromSimpleHtml(source: Document): Promise<RichTextDocumentBuilder> {
+export async function createBuilderFromSimpleHtml(source: Document, options: Partial<HtmlConverterOptions> = {}): Promise<RichTextDocumentBuilder> {
   const body = source.getElementsByTagName("body").item(0)
   const builder = new RichTextDocumentBuilder()
   const section = builder.newSection()
+  const conversion: Conversion = { options: { loadImage: loadImageWithCanvas, ...options }, pendingBookmarks: [], bookmarkLinks: [] }
+
+  conversions.set(builder, conversion)
 
   builder.withColor("hyperlink", { red: 0, green: 0, blue: 255 })
   builder.withColor("hr", { red: 200, green: 200, blue: 200 })
+  builder.withColor(HTML_COLOR_MARK, { red: 255, green: 255, blue: 0 })
+  builder.withFont(HTML_FONT_MONOSPACE, { name: "Courier New", family: "modern", pitch: "fixed" })
   builder.withStyle(HTML_STYLE_H1, {
     type: "paragraph",
     paragraphFormatting: { spaceBefore: pt(24), spaceAfter: pt(12) },
@@ -81,7 +130,7 @@ export async function createBuilderFromSimpleHtml(source: Document): Promise<Ric
   builder.withStyle(HTML_STYLE_CODE, {
     type: "paragraph",
     paragraphFormatting: { spaceBefore: pt(12), spaceAfter: pt(12), leftIndent: pt(12), borders: { left: { style: "single", width: pt(1) } } },
-    characterFormatting: { fontSize: pt(10) },
+    characterFormatting: { fontAlias: HTML_FONT_MONOSPACE, fontSize: pt(10) },
   })
   builder.withStyle(HTML_STYLE_QUOTE, {
     type: "paragraph",
@@ -99,6 +148,15 @@ export async function createBuilderFromSimpleHtml(source: Document): Promise<Ric
     type: "paragraph",
     characterFormatting: { fontSize: pt(9) },
   })
+  builder.withStyle(HTML_STYLE_TERM, {
+    type: "paragraph",
+    paragraphFormatting: { spaceBefore: pt(6), flags: ["keepNext"] },
+    characterFormatting: { bold: true },
+  })
+  builder.withStyle(HTML_STYLE_DEFINITION, {
+    type: "paragraph",
+    paragraphFormatting: { leftIndent: pt(24), spaceAfter: pt(6) },
+  })
   builder.withStyle(HTML_STYLE_HYPERLINK, {
     type: "character",
     characterFormatting: { colorAlias: "hyperlink", underline: true },
@@ -108,7 +166,36 @@ export async function createBuilderFromSimpleHtml(source: Document): Promise<Ric
       await visitRootNode(child, section)
     }
   }
+
+  // a link to an element that does not exist (or has no content to bookmark) keeps its text, without the link
+  for (const { chunk, alias } of conversion.bookmarkLinks) {
+    if (!builder.hasBookmark(alias)) {
+      chunk.unlink().with({ styleAlias: undefined })
+    }
+  }
+  conversions.delete(builder)
   return builder
+}
+
+/** Wait for the first content of an element to place the bookmark of its id (an id already used is ignored) */
+function expectBookmark(builder: { document: RichTextDocumentBuilder }, node: ChildNode) {
+  const id = node.nodeType === ELEMENT_NODE ? (node as Element).getAttribute("id") : null
+  const pending = conversionOf(builder).pendingBookmarks
+
+  if (id && !builder.document.hasBookmark(id) && !pending.includes(id)) {
+    pending.push(id)
+  }
+}
+
+/** Bookmark alias of a #fragment link (fragments of non-ASCII ids are percent-encoded) */
+function fragmentAlias(href: string): string {
+  const fragment = href.substring(1)
+
+  try {
+    return decodeURIComponent(fragment)
+  } catch {
+    return fragment
+  }
 }
 
 /** Paragraph of a root block element */
@@ -129,6 +216,8 @@ function inlineParagraph(section: SectionBuilder): ParagraphBuilder {
 
 async function visitRootNode(node: ChildNode, section: SectionBuilder) {
   if (node.nodeType === ELEMENT_NODE) {
+    // the id of any block element (lists, tables, divisions...) bookmarks its first content
+    expectBookmark(section, node)
     switch (node.nodeName.toLowerCase()) {
       case "h1":
       case "h2":
@@ -151,17 +240,17 @@ async function visitRootNode(node: ChildNode, section: SectionBuilder) {
         break
       case "ul":
       case "ol":
-        const list = section.body.newList().level(0, { format: node.nodeName.toLowerCase() === "ul" ? "bullet" : "decimal" })
-
-        for (const itemEl of iterator(node.childNodes)) {
-          if (itemEl.nodeType !== ELEMENT_NODE || itemEl.nodeName.toLowerCase() !== "li") {
-            continue
-          }
-          await visitListItemElement(itemEl as HTMLLIElement, list.newItem())
-        }
+        await visitListElement(node as Element, section.body.newList())
         break
       case "table":
-        await visitTableElement(node as HTMLTableElement, section.body.newTable())
+        await visitTable(node as Element, rootFlow(section))
+        break
+      case "dl":
+        await visitDefinitionList(node as Element, rootFlow(section))
+        break
+      case "figcaption":
+        // a plain paragraph for now (captions are not supported yet)
+        await visitParagraphElement(node, blockParagraph(section, HTML_STYLE_NORMAL), {}, { trimBefore: true, trimAfter: true })
         break
       case "hr":
         section.body.withParagraph((p) =>
@@ -193,12 +282,14 @@ async function visitRootNode(node: ChildNode, section: SectionBuilder) {
 const QUOTE_BLOCK_ELEMENTS = ["p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "pre", "blockquote"]
 
 /** Elements of a blockquote that are converted like root elements */
-const QUOTE_ROOT_ELEMENTS = ["ul", "ol", "table", "hr"]
+const QUOTE_ROOT_ELEMENTS = ["ul", "ol", "table", "hr", "dl"]
 
 /** Blockquote: block children become quote paragraphs of their own, inline content between them is grouped in quote paragraphs */
 async function visitBlockquoteElement(node: ChildNode, section: SectionBuilder) {
+  expectBookmark(section, node)
+
   const children = Array.from(node.childNodes)
-  const blockName = (child: ChildNode | undefined) =>
+  const quoteBlockName = (child: ChildNode | undefined) =>
     child !== undefined && child.nodeType === ELEMENT_NODE && [...QUOTE_BLOCK_ELEMENTS, ...QUOTE_ROOT_ELEMENTS].includes(child.nodeName.toLowerCase())
       ? child.nodeName.toLowerCase()
       : null
@@ -206,7 +297,7 @@ async function visitBlockquoteElement(node: ChildNode, section: SectionBuilder) 
 
   for (let i = 0; i < children.length; i++) {
     const child = children[i]
-    const name = blockName(child)
+    const name = quoteBlockName(child)
 
     if (name === "blockquote") {
       await visitBlockquoteElement(child, section)
@@ -227,8 +318,8 @@ async function visitBlockquoteElement(node: ChildNode, section: SectionBuilder) 
         paragraph,
         {},
         {
-          trimBefore: i === 0 || blockName(children[i - 1]) !== null,
-          trimAfter: i === children.length - 1 || blockName(children[i + 1]) !== null,
+          trimBefore: i === 0 || quoteBlockName(children[i - 1]) !== null,
+          trimAfter: i === children.length - 1 || quoteBlockName(children[i + 1]) !== null,
         }
       )
       continue
@@ -238,7 +329,7 @@ async function visitBlockquoteElement(node: ChildNode, section: SectionBuilder) 
 }
 
 /** Inline elements that may appear at the root, outside of a paragraph */
-const ROOT_INLINE_ELEMENTS = ["b", "strong", "i", "em", "u", "s", "sub", "sup", "img"]
+const ROOT_INLINE_ELEMENTS = ["b", "strong", "i", "em", "u", "s", "sub", "sup", "img", "code", "kbd", "samp", "tt", "mark", "del", "ins", "strike", "input"]
 
 function isRootInline(node: ChildNode | null): boolean {
   return node !== null && (node.nodeType === TEXT_NODE || (node.nodeType === ELEMENT_NODE && ROOT_INLINE_ELEMENTS.includes(node.nodeName.toLowerCase())))
@@ -254,80 +345,297 @@ async function visitRootInline(node: ChildNode, section: SectionBuilder) {
   )
 }
 
-async function visitListItemElement(el: HTMLLIElement, item: ListItemBuilder) {
-  const children = Array.from(el.childNodes)
-  let trimBefore = true
+/** Where the block content of an element goes: new paragraphs, and nested lists and tables where they are supported */
+type BlockFlow = {
+  /** Document being converted */
+  document: RichTextDocumentBuilder
+  /** New paragraph, with the paragraph style of its block element if any (otherwise the style of the flow) */
+  newParagraph(styleAlias?: string): ParagraphBuilder
+  /** New nested list, or undefined when lists cannot be nested here */
+  newList(): ListBuilder | undefined
+  /** New nested table, or undefined when tables cannot be nested here */
+  newTable(): TableBuilder | undefined
+}
 
-  for (let i = 0; i < children.length; i++) {
-    const childEl = children[i]
-
-    if (childEl.nodeType === ELEMENT_NODE && ["ul", "ol"].includes(childEl.nodeName.toLowerCase())) {
-      // note: currently only one style per level is supported
-      item.list.level(item.level + 1, { format: childEl.nodeName.toLowerCase() === "ul" ? "bullet" : "decimal" })
-      for (const itemEl of iterator(childEl.childNodes)) {
-        if (itemEl.nodeType !== ELEMENT_NODE || itemEl.nodeName.toLowerCase() !== "li") {
-          continue
-        }
-        await visitListItemElement(itemEl as HTMLLIElement, item.newItem())
-      }
-      trimBefore = true
-      continue
-    }
-
-    await visitParagraphElement(
-      childEl,
-      item.lastParagraph,
-      { styleAlias: HTML_STYLE_LIST },
-      {
-        trimBefore,
-        // the item text ends at the end of the item or before a nested list
-        trimAfter: i === children.length - 1 || (children[i + 1].nodeType === ELEMENT_NODE && ["ul", "ol"].includes(children[i + 1].nodeName.toLowerCase())),
-      }
-    )
-    trimBefore = false
+/** Block content at the root: block paragraphs, lists and tables of the section body */
+function rootFlow(section: SectionBuilder): BlockFlow {
+  return {
+    document: section.document,
+    newParagraph: (styleAlias) => blockParagraph(section, styleAlias ?? HTML_STYLE_NORMAL),
+    newList: () => section.body.newList(),
+    newTable: () => section.body.newTable(),
   }
 }
 
-async function visitTableElement(el: HTMLTableElement | HTMLTableSectionElement, table: TableBuilder) {
-  for (const child of iterator(el.childNodes)) {
-    if (child.nodeType !== ELEMENT_NODE) {
+/** Elements converted to a paragraph of their own in block content, with their paragraph style if any */
+const PARAGRAPH_ELEMENTS: Record<string, string | undefined> = {
+  p: undefined,
+  address: undefined,
+  summary: undefined,
+  figcaption: undefined,
+  h1: HTML_STYLE_H1,
+  h2: HTML_STYLE_H2,
+  h3: HTML_STYLE_H3,
+  h4: HTML_STYLE_H4,
+  h5: HTML_STYLE_H5,
+  h6: HTML_STYLE_H6,
+  pre: HTML_STYLE_CODE,
+}
+
+/** Elements whose children are block content */
+const CONTAINER_ELEMENTS = ["div", "section", "article", "aside", "header", "footer", "main", "nav", "figure", "blockquote", "details"]
+
+/** Other block elements: lists, tables, rules and definition lists */
+const SPECIAL_BLOCK_ELEMENTS = ["ul", "ol", "table", "hr", "dl"]
+
+/** Name of a block element (lowercase), or null for text and inline elements */
+function blockName(node: ChildNode | undefined): string | null {
+  if (node === undefined || node.nodeType !== ELEMENT_NODE) {
+    return null
+  }
+
+  const name = node.nodeName.toLowerCase()
+
+  return name in PARAGRAPH_ELEMENTS || CONTAINER_ELEMENTS.includes(name) || SPECIAL_BLOCK_ELEMENTS.includes(name) ? name : null
+}
+
+/**
+ * Block content of an element (list item, table cell, definition...): each block child gets paragraphs of its own, and the
+ * text and inline elements between them are grouped in paragraphs
+ */
+async function visitBlockContent(container: ChildNode, flow: BlockFlow, formatting: Partial<RTFCharacterFormatting> = {}) {
+  const children = Array.from(container.childNodes)
+  let paragraph: ParagraphBuilder | null = null
+
+  for (let i = 0; i < children.length; i++) {
+    const child = children[i]
+    const name = blockName(child)
+
+    if (name === null) {
+      // white space between block elements does not start a paragraph
+      if (paragraph === null && child.nodeType === TEXT_NODE && !/[^ \t\n\f\r]/.test(child.textContent || "")) {
+        continue
+      }
+      paragraph ??= flow.newParagraph()
+      await visitParagraphElement(child, paragraph, formatting, {
+        trimBefore: i === 0 || blockName(children[i - 1]) !== null,
+        trimAfter: i === children.length - 1 || blockName(children[i + 1]) !== null,
+      })
       continue
     }
+    paragraph = null
+    await visitBlock(child as Element, name, flow, formatting)
+  }
+}
 
-    const childEl = child as HTMLElement
+/** Block element in block content */
+async function visitBlock(el: Element, name: string, flow: BlockFlow, formatting: Partial<RTFCharacterFormatting>) {
+  if (name in PARAGRAPH_ELEMENTS) {
+    await visitParagraphElement(el, flow.newParagraph(PARAGRAPH_ELEMENTS[name]), formatting, {
+      preformatted: name === "pre",
+      trimBefore: true,
+      trimAfter: true,
+    })
+    return
+  }
 
+  // the id of a block bookmarks its first content
+  expectBookmark(flow, el)
+  switch (name) {
+    case "ul":
+    case "ol": {
+      const list = flow.newList()
+
+      if (list !== undefined) {
+        await visitListElement(el, list)
+      } else {
+        // the items of a list that cannot be nested here become paragraphs
+        for (const item of elementChildren(el, "li")) {
+          await visitBlockContent(item, flow, formatting)
+        }
+      }
+      break
+    }
+    case "table":
+      await visitTable(el, flow, formatting)
+      break
+    case "dl":
+      await visitDefinitionList(el, flow, formatting)
+      break
+    case "hr":
+      flow.newParagraph().with({ spaceBefore: pt(16), spaceAfter: pt(16), borders: { bottom: { style: "single", width: pt(1), colorAlias: "hr" } } })
+      break
+    default:
+      await visitBlockContent(el, flow, formatting)
+      break
+  }
+}
+
+/** Element children with one of the given (lowercase) names */
+function elementChildren(el: ChildNode, ...names: string[]): Element[] {
+  return Array.from(el.childNodes).filter((child): child is Element => child.nodeType === ELEMENT_NODE && names.includes(child.nodeName.toLowerCase()))
+}
+
+/** List: one list definition per ul or ol element, with its format (and start number for ol) */
+async function visitListElement(el: Element, list: ListBuilder) {
+  const ordered = el.nodeName.toLowerCase() === "ol"
+  const start = parseInt(el.getAttribute("start") ?? "", 10)
+
+  list.level(list.baseLevel, { format: ordered ? "decimal" : "bullet", ...(ordered && Number.isFinite(start) && start >= 0 ? { startAt: start } : {}) })
+  for (const itemEl of elementChildren(el, "li")) {
+    await visitListItemElement(itemEl, list.newItem())
+  }
+}
+
+async function visitListItemElement(el: Element, item: ListItemBuilder) {
+  expectBookmark(item, el)
+  await visitBlockContent(el, {
+    document: item.document,
+    newParagraph: (styleAlias) => item.newParagraph().style(styleAlias ?? HTML_STYLE_LIST),
+    newList: () => item.newList(),
+    newTable: () => undefined,
+  })
+}
+
+/** Definition list: terms in bold paragraphs, definitions indented */
+async function visitDefinitionList(el: Element, flow: BlockFlow, formatting: Partial<RTFCharacterFormatting> = {}) {
+  for (const child of elementChildren(el, "dt", "dd", "div")) {
+    switch (child.nodeName.toLowerCase()) {
+      case "dt":
+        await visitParagraphElement(child, flow.newParagraph(HTML_STYLE_TERM), formatting, { trimBefore: true, trimAfter: true })
+        break
+      case "dd":
+        await visitBlockContent(child, { ...flow, newParagraph: (styleAlias) => flow.newParagraph(styleAlias ?? HTML_STYLE_DEFINITION) }, formatting)
+        break
+      default:
+        // groups of terms and definitions
+        await visitDefinitionList(child, flow, formatting)
+        break
+    }
+  }
+}
+
+/** Table with its caption before it (a plain paragraph for now, captions are not supported yet) */
+async function visitTable(el: Element, flow: BlockFlow, formatting: Partial<RTFCharacterFormatting> = {}) {
+  for (const caption of elementChildren(el, "caption")) {
+    await visitParagraphElement(caption, flow.newParagraph(), formatting, { trimBefore: true, trimAfter: true })
+  }
+
+  const table = flow.newTable()
+
+  if (table === undefined) {
+    // the cells of a table that cannot be nested here become paragraphs
+    for (const row of elementChildren(el, "thead", "tbody", "tfoot", "tr").flatMap((child) =>
+      child.nodeName.toLowerCase() === "tr" ? [child] : elementChildren(child, "tr")
+    )) {
+      for (const cell of elementChildren(row, "td", "th")) {
+        await visitBlockContent(cell, flow, formatting)
+      }
+    }
+    return
+  }
+  table.border("all", { style: "single", width: pt(0.5) }).cellPadding({ top: pt(2), bottom: pt(2), left: pt(4), right: pt(4) })
+  await visitTableElement(el, table, [])
+}
+
+/** Rows spanned by a cell with a rowspan above, by grid column */
+type RowSpans = ({ remaining: number; colspan: number } | undefined)[]
+
+async function visitTableElement(el: Element, table: TableBuilder, spans: RowSpans) {
+  for (const childEl of elementChildren(el, "thead", "tbody", "tfoot", "tr")) {
+    expectBookmark(table, childEl)
     switch (childEl.nodeName.toLowerCase()) {
       case "thead":
-        for (const rowEl of iterator(childEl.childNodes)) {
-          if (rowEl.nodeType === ELEMENT_NODE && rowEl.nodeName.toLowerCase() === "tr") {
-            await visitTableRowElement(rowEl as HTMLTableRowElement, table.newHeaderRow())
-          }
+        for (const rowEl of elementChildren(childEl, "tr")) {
+          expectBookmark(table, rowEl)
+          await visitTableRowElement(rowEl, table.newHeaderRow(), spans)
         }
         break
       case "tbody":
       case "tfoot":
-        await visitTableElement(childEl as HTMLTableSectionElement, table)
+        await visitTableElement(childEl, table, spans)
         break
       case "tr":
-        await visitTableRowElement(
-          childEl as HTMLTableRowElement,
-          [...iterator(childEl.childNodes)].some((x) => x.nodeName.toLowerCase() === "th") ? table.newHeaderRow() : table.newRow()
-        )
-        break
-      case "caption":
-        // TODO:
+        await visitTableRowElement(childEl, elementChildren(childEl, "th").length > 0 ? table.newHeaderRow() : table.newRow(), spans)
         break
     }
   }
 }
 
-async function visitTableRowElement(el: HTMLTableRowElement, row: TableRowBuilder) {
-  for (const childEl of iterator(el.childNodes)) {
-    if (childEl.nodeType !== ELEMENT_NODE || !(childEl.nodeName.toLowerCase() === "th" || childEl.nodeName.toLowerCase() === "td")) {
-      continue
+/** Alignment of a table cell, from its align attribute or its text-align style */
+function cellAlign(el: Element): "left" | "center" | "right" | "justify" | undefined {
+  const value = (el.getAttribute("align") || el.getAttribute("style")?.match(/(?:^|;)\s*text-align\s*:\s*([a-z]+)/i)?.[1] || "").toLowerCase()
+
+  return ["left", "center", "right", "justify"].includes(value) ? (value as "left" | "center" | "right" | "justify") : undefined
+}
+
+/** Positive integer attribute (colspan, rowspan), 1 when missing or invalid */
+function spanAttribute(el: Element, name: string): number {
+  const value = parseInt(el.getAttribute(name) ?? "", 10)
+
+  return Number.isFinite(value) && value > 1 ? Math.min(value, 1000) : 1
+}
+
+async function visitTableRowElement(el: Element, row: TableRowBuilder, spans: RowSpans) {
+  let column = 0
+
+  // cells covered by a cell with a rowspan in a row above continue its vertical merge
+  const continueRowSpans = () => {
+    for (let span = spans[column]; span !== undefined && span.remaining > 0; span = spans[column]) {
+      for (let k = 0; k < span.colspan; k++) {
+        const cell = row.newCell().vspan("next")
+
+        if (span.colspan > 1) {
+          cell.hspan(k === 0 ? "first" : "next")
+        }
+      }
+      span.remaining -= 1
+      if (span.remaining === 0) {
+        spans[column] = undefined
+      }
+      column += span.colspan
     }
-    await visitParagraphElement(childEl, row.newCell().newParagraph(), { styleAlias: HTML_STYLE_TABLE }, { trimBefore: true, trimAfter: true })
   }
+
+  for (const cellEl of elementChildren(el, "td", "th")) {
+    continueRowSpans()
+
+    const colspan = spanAttribute(cellEl, "colspan")
+    const rowspan = spanAttribute(cellEl, "rowspan")
+    const align = cellAlign(cellEl)
+    const cell = row.newCell()
+
+    if (colspan > 1) cell.hspan("first")
+    if (rowspan > 1) cell.vspan("first")
+    expectBookmark(row, cellEl)
+    await visitBlockContent(
+      cellEl,
+      {
+        document: cell.document,
+        newParagraph: (styleAlias) =>
+          cell
+            .newParagraph()
+            .style(styleAlias ?? HTML_STYLE_TABLE)
+            .with(align !== undefined ? { align } : {}),
+        newList: () => cell.newList(),
+        newTable: () => undefined,
+      },
+      cellEl.nodeName.toLowerCase() === "th" ? { bold: true } : {}
+    )
+    if (cell.children.length === 0) {
+      cell.newParagraph().style(HTML_STYLE_TABLE)
+    }
+    for (let k = 1; k < colspan; k++) {
+      const merged = row.newCell().hspan("next")
+
+      if (rowspan > 1) merged.vspan("first")
+    }
+    if (rowspan > 1) {
+      spans[column] = { remaining: rowspan - 1, colspan }
+    }
+    column += colspan
+  }
+  continueRowSpans()
 }
 
 async function visitParagraphElement(
@@ -335,8 +643,6 @@ async function visitParagraphElement(
   paragraph: ParagraphBuilder,
   formatting: Partial<RTFCharacterFormatting>,
   options: Partial<{
-    /** bookmark of the closest element with an id, placed with the first content of that element */
-    bookmark: { alias?: string }
     externalUrl: string
     comment: CommentBuilder
     /** keep white space and line breaks (inside <pre>) */
@@ -350,11 +656,11 @@ async function visitParagraphElement(
   if (node.nodeType === ELEMENT_NODE) {
     const el = node as Element
     const childFormatting = { ...formatting }
-    const id = el.getAttribute("id")
-    const childBookmark = id ? { alias: id } : options.bookmark
     const childExternalUrl = el.nodeName.toLowerCase() === "a" ? el.getAttribute("href") || options.externalUrl : options.externalUrl
     let childComment = options.comment
 
+    // the bookmark of the id is placed with the first content of the element
+    expectBookmark(paragraph, el)
     switch (el.nodeName.toLowerCase()) {
       case "b":
       case "strong":
@@ -368,8 +674,31 @@ async function visitParagraphElement(
         childFormatting.underline = true
         break
       case "s":
+      case "del":
+      case "strike":
         childFormatting.strikethrough = true
         break
+      case "ins":
+        childFormatting.underline = true
+        break
+      case "mark":
+        childFormatting.highlightColorAlias = HTML_COLOR_MARK
+        break
+      case "code":
+      case "kbd":
+      case "samp":
+      case "tt":
+        childFormatting.fontAlias = HTML_FONT_MONOSPACE
+        break
+      case "input":
+        // task list check boxes
+        if ((el.getAttribute("type") || "").toLowerCase() === "checkbox") {
+          newChunk(paragraph)
+            .with(formatting)
+            .text(el.hasAttribute("checked") ? "☑" : "☐")
+          endsWithSpace.set(paragraph, false)
+        }
+        return
       case "sub":
         childFormatting.flags = (childFormatting.flags || []).concat("subscript").filter((flag) => flag !== "superscript")
         break
@@ -387,10 +716,20 @@ async function visitParagraphElement(
           endsWithSpace.set(paragraph, true)
         }
         return
-      case "img":
-        newChunk(paragraph, childBookmark).picture(await createPictureDataFromImage(node as HTMLImageElement, "jpeg"))
-        endsWithSpace.set(paragraph, false)
+      case "img": {
+        const picture = await conversionOf(paragraph).options.loadImage(node as HTMLImageElement)
+        const alt = normalizeText(el.getAttribute("alt") || "", true, true)
+
+        // an image that cannot be loaded is replaced by its alternative text
+        if (picture !== null) {
+          newChunk(paragraph).picture(picture)
+          endsWithSpace.set(paragraph, false)
+        } else if (alt.length > 0) {
+          newChunk(paragraph).with(formatting).text(alt)
+          endsWithSpace.set(paragraph, false)
+        }
         return
+      }
       case "cite":
         if (paragraph.empty) {
           paragraph.withText(el.getAttribute("data-mark") || "†")
@@ -409,7 +748,6 @@ async function visitParagraphElement(
 
     for (const child of iterator(node.childNodes)) {
       await visitParagraphElement(child, childParagraph, childFormatting, {
-        bookmark: childBookmark,
         externalUrl: childExternalUrl,
         comment: childComment,
         preformatted: options.preformatted,
@@ -455,29 +793,38 @@ async function visitParagraphElement(
           continue
         }
 
-        const chunk = newChunk(childParagraph, options.bookmark)
+        const chunk = newChunk(childParagraph)
 
         if (options.externalUrl.startsWith("#")) {
-          chunk.bookmarkLink(options.externalUrl.substring(1))
+          const alias = fragmentAlias(options.externalUrl)
+
+          chunk.bookmarkLink(alias)
+          conversionOf(childParagraph).bookmarkLinks.push({ chunk, alias })
         } else {
           chunk.externalLink(options.externalUrl)
         }
         chunk.with(formatting).text(item)
       }
     } else {
-      newChunk(childParagraph, options.bookmark).with(formatting)
+      newChunk(childParagraph).with(formatting)
       childParagraph.withText(...items)
     }
   }
 }
 
-/** New chunk carrying the pending bookmark, if any: the bookmark is shared by the descendants of the element and placed once */
-function newChunk(paragraph: ParagraphBuilder, bookmark?: { alias?: string }): CharacterBuilder {
+/**
+ * New chunk carrying the pending bookmarks, if any: the first content of the elements waiting for it. When several
+ * elements wait for the same content, their ids are aliases of one bookmark
+ */
+function newChunk(paragraph: ParagraphBuilder): CharacterBuilder {
   const chunk = paragraph.newChunk()
+  const [first, ...others] = conversionOf(paragraph).pendingBookmarks.splice(0)
 
-  if (bookmark?.alias !== undefined) {
-    chunk.bookmark(bookmark.alias)
-    bookmark.alias = undefined
+  if (first !== undefined) {
+    chunk.bookmark(first)
+    for (const alias of others) {
+      paragraph.document.withBookmark(alias, first)
+    }
   }
   return chunk
 }
