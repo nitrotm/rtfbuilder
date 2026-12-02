@@ -114,8 +114,9 @@ describe("jsx runtime", () => {
       expect(() => xml("w:r", { children: [[undefined]] })).not.toThrow()
     })
 
-    it.fails("bug: characters that are illegal in XML are written as is", () => {
+    it("drops characters that are illegal in XML", () => {
       expect(xml("w:t", { children: "a\u0001b\u000Bc" })).not.toMatch(ILLEGAL_XML_CHARS)
+      expect(xml("a", { v: "a\u0001b" })).not.toMatch(ILLEGAL_XML_CHARS)
     })
   })
 })

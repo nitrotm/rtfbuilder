@@ -7,9 +7,13 @@ export const CData = () => undefined
 /** `<>…</>` will be flattened */
 export const Fragment = () => undefined
 
+/** Characters that are not allowed anywhere in an XML 1.0 document, not even as character references */
+const ILLEGAL_XML_CHARS = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g
+
 function encodeXmlAttribute(value: string): string {
   // tabs and line breaks are written as character references, as parsers normalize them to spaces in attribute values
   return value
+    .replace(ILLEGAL_XML_CHARS, "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
@@ -21,7 +25,7 @@ function encodeXmlAttribute(value: string): string {
 }
 
 function encodeXmlContent(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+  return value.replace(ILLEGAL_XML_CHARS, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
 }
 
 class XmlComment {
