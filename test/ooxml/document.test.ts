@@ -616,7 +616,7 @@ describe("ooxml document.xml", () => {
       expect(children(emphasis, "w:basedOn")).toHaveLength(0)
     })
 
-    it.fails("bug: a document without sections has no section properties", () => {
+    it("writes the section properties of the page setup for a document without sections", () => {
       const docx = renderDocx(doc())
 
       expect(els(docx.xml("word/document.xml"), "w:sectPr")).toHaveLength(1)

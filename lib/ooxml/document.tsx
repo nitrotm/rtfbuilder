@@ -71,18 +71,9 @@ export function generateDocument(model: OOXMLDocumentModel): string {
     bodyContent.push(...generateSection(model, section, index))
   }
 
-  // If no sections, add a default empty paragraph
+  // If no sections, add an empty section (an empty paragraph and the section properties of the page setup)
   if (bodyContent.length === 0) {
-    bodyContent.push(
-      <w:p>
-        <w:r></w:r>
-      </w:p>
-    )
-    // TODO: Add default section properties (page size, margins, etc.)
-    // bodyContent.push(
-    //   <w:sectPr>
-    //   </w:sectPr>
-    // )
+    bodyContent.push(...generateSection(model, { formatting: {}, content: [] }, 0))
   }
 
   return (
