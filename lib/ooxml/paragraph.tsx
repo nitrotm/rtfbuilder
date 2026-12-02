@@ -28,11 +28,11 @@ export function generateParagraph(
   let firstLineIndent = formatting.firstLineIndent !== undefined ? toTwip(formatting.firstLineIndent) : undefined
   let leftIndent = formatting.leftIndent !== undefined ? toTwip(formatting.leftIndent) : undefined
 
-  if (flags.includes("keepLines")) {
-    formattingChildren.push(<w:keepLines />)
-  }
   if (flags.includes("keepNext")) {
     formattingChildren.push(<w:keepNext />)
+  }
+  if (flags.includes("keepLines")) {
+    formattingChildren.push(<w:keepLines />)
   }
   if (flags.includes("pageBreakBefore")) {
     formattingChildren.push(<w:pageBreakBefore />)
