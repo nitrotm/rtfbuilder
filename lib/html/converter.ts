@@ -341,13 +341,14 @@ async function visitParagraphElement(
 }
 
 function normalizeText(text: string, trimBefore?: boolean, trimAfter?: boolean): string {
-  let value = text.replace(/\s+/g, " ")
+  // HTML white space only: \s would also collapse non-breaking spaces
+  let value = text.replace(/[ \t\n\f\r]+/g, " ")
 
   if (trimBefore) {
-    value = value.replace(/^\s+/, "")
+    value = value.replace(/^ /, "")
   }
   if (trimAfter) {
-    value = value.replace(/\s+$/, "")
+    value = value.replace(/ $/, "")
   }
   return value
 }

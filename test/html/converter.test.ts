@@ -363,7 +363,7 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
       expect(text(paragraphs(model)[0])).toBe("line1\nline2")
     })
 
-    it.fails("bug: non-breaking spaces are collapsed into regular spaces", async () => {
+    it("keeps non-breaking spaces", async () => {
       const model = await convert(dom, "<p>a&#160;&#160;b</p>")
 
       expect(text(paragraphs(model)[0])).toBe("a\u00a0\u00a0b")
