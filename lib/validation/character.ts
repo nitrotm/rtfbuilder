@@ -2,6 +2,7 @@ import { RichTextDocumentModel } from "../document"
 import {
   RTFCharacterContentElement,
   RTFCharacterElement,
+  RTFCharacterFlag,
   RTFCharacterFormatting,
   RTFFieldElement,
   RTFFootnoteElement,
@@ -9,6 +10,7 @@ import {
   RTFPictureElement,
   RTFPictureFormatting,
 } from "../types"
+import { HIGHLIGHT_COLORS } from "../utils"
 
 import { validateRTFSize } from "./base"
 import { validateParagraph } from "./paragraph"
@@ -49,7 +51,25 @@ export function validateCharacterFormatting(model: RichTextDocumentModel, format
   if (formatting.highlightColorAlias !== undefined && !model.colorRegistry.has(formatting.highlightColorAlias)) {
     throw new Error(`Highlight color "${formatting.highlightColorAlias}" not found.`)
   }
+  if (formatting.highlight !== undefined && !(formatting.highlight in HIGHLIGHT_COLORS)) {
+    throw new Error(`Highlight must be one of ${Object.keys(HIGHLIGHT_COLORS).join(", ")}, got ${formatting.highlight}`)
+  }
+  validateRTFSize(formatting.position, "position", true, true)
+
+  // Validate flags (emboss and imprint are opposite effects)
+  const flags = formatting.flags || []
+
+  for (const flag of flags) {
+    if (!CHARACTER_FLAGS.includes(flag)) {
+      throw new Error(`Unknown character flag "${flag}"`)
+    }
+  }
+  if (flags.includes("emboss") && flags.includes("imprint")) {
+    throw new Error("Character flags emboss and imprint cannot be combined")
+  }
 }
+
+const CHARACTER_FLAGS: RTFCharacterFlag[] = ["superscript", "subscript", "smallCaps", "allCaps", "hidden", "noProof", "outline", "shadow", "emboss", "imprint"]
 
 /**
  * Validate picture formatting properties

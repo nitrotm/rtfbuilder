@@ -94,6 +94,11 @@ declare global {
       "w:left": { "w:val"?: string; "w:sz"?: number; "w:space"?: number; "w:color"?: string } | { "w:type"?: string; "w:w"?: number }
       "w:noBreakHyphen": {}
       "w:noProof": { "w:val"?: boolean }
+      "w:outline": { "w:val"?: boolean }
+      "w:shadow": { "w:val"?: boolean }
+      "w:emboss": { "w:val"?: boolean }
+      "w:imprint": { "w:val"?: boolean }
+      "w:position": { "w:val": number }
       "w:numId": { "w:val": number }
       "w:numPr": { children?: any }
       "w:numRestart": { "w:val": string }

@@ -172,6 +172,17 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
     expect(xsdProblems(docx)).toEqual([])
   })
 
+  it("validates text effects, positions and highlights", () => {
+    const docx = renderDocx(
+      doc((b) => {
+        b.withStyle("marked", { type: "character", characterFormatting: { highlight: "yellow", position: pt(2), flags: ["shadow"] } })
+        b.withSection((s) => s.body.withText({ flags: ["outline", "emboss"], position: pt(-1), highlight: "lightGray" }, "a", { styleAlias: "marked" }, "b"))
+      })
+    )
+
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
   it("validates custom tab stops in paragraphs and styles", () => {
     const docx = renderDocx(
       doc((b) => {

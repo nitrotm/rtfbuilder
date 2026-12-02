@@ -245,8 +245,27 @@ export type RTFFieldElement = { type: "field"; field: RTFField; result?: string 
 export type RTFDateElement = { type: "date"; value?: Date; format?: string }
 export type RTFTimeElement = { type: "time"; value?: Date; format?: string }
 
-/** Character-level flags: \super \sub \scaps \caps \v \noproof */
-export type RTFCharacterFlag = "superscript" | "subscript" | "smallCaps" | "allCaps" | "hidden" | "noProof"
+/** Character-level flags: \super \sub \scaps \caps \v \noproof \outl \shad \embo \impr */
+export type RTFCharacterFlag = "superscript" | "subscript" | "smallCaps" | "allCaps" | "hidden" | "noProof" | "outline" | "shadow" | "emboss" | "imprint"
+
+/** Highlight colors (the colors of Word's highlighter, w:highlight) */
+export type RTFHighlightColor =
+  | "black"
+  | "blue"
+  | "cyan"
+  | "green"
+  | "magenta"
+  | "red"
+  | "yellow"
+  | "white"
+  | "darkBlue"
+  | "darkCyan"
+  | "darkGreen"
+  | "darkMagenta"
+  | "darkRed"
+  | "darkYellow"
+  | "darkGray"
+  | "lightGray"
 
 /** Inline content elements - Union of all possible text elements */
 export type RTFCharacterContentElement =
@@ -278,11 +297,13 @@ export type RTFCharacterFormatting = {
   characterSpacing: RTFSize // \expndtwN - Character spacing (positive expands, negative compresses)
   horizontalScaling: number // \charscalexN - Character width scaling ratio, 0.2-2.0 (default 1 = 100%)
   colorAlias: string // \cfN - Reference to text color by alias
-  highlightColorAlias: string // \highlightN - Reference to highlight color by alias
+  highlightColorAlias: string // \chcbpatN - Reference to the background (shading) color by alias, any color
+  highlight: RTFHighlightColor // \highlightN - Highlighter color, one of Word's highlight colors
   bold: boolean // \b
   italic: boolean // \i
   underline: boolean | "double" | "dotted" | "dash" | "wave" // \ul, \ulnone, \ulc, \uldb, \uld, \uldash, \ulw
   strikethrough: boolean | "double" // \strike or \striked - single or double strikethrough
+  position: RTFSize // \upN \dnN - raise (positive) or lower (negative) the text from the baseline
 
   // Advanced text properties
   flags: RTFCharacterFlag[]

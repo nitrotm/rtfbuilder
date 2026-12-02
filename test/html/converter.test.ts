@@ -14,7 +14,6 @@ import {
   HTML_STYLE_TERM,
   HTML_STYLE_DEFINITION,
   HTML_FONT_MONOSPACE,
-  HTML_COLOR_MARK,
   HtmlConverterOptions,
 } from "../../lib/html"
 import { RTFCharacterElement, RTFElement, RTFParagraphElement, RTFTableElement } from "../../lib/types"
@@ -581,16 +580,15 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
       expect(model.fontRegistry.get(HTML_FONT_MONOSPACE).item).toMatchObject({ name: "Courier New", pitch: "fixed" })
     })
 
-    it("maps mark to a highlight, del and strike to a strikethrough and ins to an underline", async () => {
+    it("maps mark to a yellow highlight, del and strike to a strikethrough and ins to an underline", async () => {
       const model = await convert(dom, "<p><mark>m</mark><del>d</del><strike>s</strike><ins>i</ins></p>")
 
       expect(chunks(paragraphs(model)[0]).map((chunk) => chunk.formatting)).toEqual([
-        { highlightColorAlias: HTML_COLOR_MARK },
+        { highlight: "yellow" },
         { strikethrough: true },
         { strikethrough: true },
         { underline: true },
       ])
-      expect(model.colorRegistry.get(HTML_COLOR_MARK).item).toEqual({ red: 255, green: 255, blue: 0 })
     })
 
     it("keeps root-level code and mark inline, in the paragraph of the text around them", async () => {

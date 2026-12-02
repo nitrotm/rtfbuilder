@@ -145,6 +145,18 @@ export function generateCharacterStyles(
       formattingChildren.push(<w:strike />)
     }
   }
+  if (flags.includes("outline")) {
+    formattingChildren.push(<w:outline />)
+  }
+  if (flags.includes("shadow")) {
+    formattingChildren.push(<w:shadow />)
+  }
+  if (flags.includes("emboss")) {
+    formattingChildren.push(<w:emboss />)
+  }
+  if (flags.includes("imprint")) {
+    formattingChildren.push(<w:imprint />)
+  }
   if (flags.includes("noProof")) {
     formattingChildren.push(<w:noProof />)
   }
@@ -163,17 +175,23 @@ export function generateCharacterStyles(
   if (formatting.kerning !== undefined) {
     formattingChildren.push(<w:kern w:val={toHalfPoint(formatting.kerning)} />)
   }
+  if (formatting.position !== undefined && toHalfPoint(formatting.position) !== 0) {
+    formattingChildren.push(<w:position w:val={toHalfPoint(formatting.position)} />)
+  }
   if (formatting.fontSize !== undefined) {
     formattingChildren.push(<w:sz w:val={toHalfPoint(formatting.fontSize)} />)
     formattingChildren.push(<w:szCs w:val={toHalfPoint(formatting.fontSize)} />)
   }
-  if (formatting.highlightColorAlias !== undefined) {
-    formattingChildren.push(<w:shd w:val="clear" w:fill={convertColorToHex(model.colorRegistry.get(formatting.highlightColorAlias).item)} />)
+  if (formatting.highlight !== undefined) {
+    formattingChildren.push(<w:highlight w:val={formatting.highlight} />)
   }
   if (formatting.underline) {
     const underlineVal = typeof formatting.underline === "string" ? formatting.underline : "single"
 
     formattingChildren.push(<w:u w:val={underlineVal} />)
+  }
+  if (formatting.highlightColorAlias !== undefined) {
+    formattingChildren.push(<w:shd w:val="clear" w:fill={convertColorToHex(model.colorRegistry.get(formatting.highlightColorAlias).item)} />)
   }
   if (flags.includes("subscript")) {
     formattingChildren.push(<w:vertAlign w:val="subscript" />)

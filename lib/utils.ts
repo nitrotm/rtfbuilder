@@ -1,5 +1,7 @@
 import type {
   RTFBorders,
+  RTFColor,
+  RTFHighlightColor,
   RTFListLevel,
   RTFNumberFormat,
   RTFPictureData,
@@ -284,6 +286,30 @@ export function lcidToLanguageTag(lcid: number): string {
 // ============================================================================
 // Field Helper Functions
 // ============================================================================
+
+// ============================================================================
+// Highlight colors
+// ============================================================================
+
+/** Highlight colors with their RGB values (as Word displays them) */
+export const HIGHLIGHT_COLORS: Record<RTFHighlightColor, RTFColor> = {
+  black: { red: 0, green: 0, blue: 0 },
+  blue: { red: 0, green: 0, blue: 255 },
+  cyan: { red: 0, green: 255, blue: 255 },
+  green: { red: 0, green: 255, blue: 0 },
+  magenta: { red: 255, green: 0, blue: 255 },
+  red: { red: 255, green: 0, blue: 0 },
+  yellow: { red: 255, green: 255, blue: 0 },
+  white: { red: 255, green: 255, blue: 255 },
+  darkBlue: { red: 0, green: 0, blue: 128 },
+  darkCyan: { red: 0, green: 128, blue: 128 },
+  darkGreen: { red: 0, green: 128, blue: 0 },
+  darkMagenta: { red: 128, green: 0, blue: 128 },
+  darkRed: { red: 128, green: 0, blue: 0 },
+  darkYellow: { red: 128, green: 128, blue: 0 },
+  darkGray: { red: 128, green: 128, blue: 128 },
+  lightGray: { red: 192, green: 192, blue: 192 },
+}
 
 // ============================================================================
 // Numbering

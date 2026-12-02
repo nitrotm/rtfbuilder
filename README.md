@@ -121,6 +121,11 @@ section.body.withText(
   { underline: true, fontAlias: "times", fontSize: pt(14) },
   "large underlined text",
 );
+
+// background color (any registered color) vs highlighter (one of Word's 16 highlight colors)
+section.body.withText({ highlightColorAlias: "lightBlue" }, "shaded", {}, " and ", { highlight: "yellow" }, "highlighted");
+// effects and baseline offset
+section.body.withText({ flags: ["outline", "shadow"] }, "outlined", { flags: ["emboss"] }, "embossed", { position: pt(3) }, "raised");
 ```
 
 ### Headings

@@ -137,19 +137,65 @@ builder.withSection((section) => {
     .closeParagraph()
   section.body
     .withText(
-      "Background colors: ",
+      "Background colors (shading): ",
       { highlightColorAlias: "yellow" },
-      "Yellow highlight",
+      "Yellow background",
       {},
       ", ",
       { highlightColorAlias: "lightBlue" },
-      "Light blue highlight",
+      "Light blue background",
       {},
       ", and ",
       { colorAlias: "red", highlightColorAlias: "yellow" },
       "Red on yellow",
       {},
       "."
+    )
+    .closeParagraph()
+  section.body
+    .withText(
+      "Highlighter: ",
+      { highlight: "yellow" },
+      "yellow",
+      {},
+      ", ",
+      { highlight: "green" },
+      "green",
+      {},
+      " and ",
+      { highlight: "cyan" },
+      "cyan",
+      {},
+      "."
+    )
+    .closeParagraph()
+  section.body
+    .withText(
+      "Effects: ",
+      { flags: ["outline"] },
+      "Outline",
+      {},
+      ", ",
+      { flags: ["shadow"] },
+      "Shadow",
+      {},
+      ", ",
+      { flags: ["emboss"] },
+      "Emboss",
+      {},
+      ", ",
+      { flags: ["imprint"] },
+      "Imprint",
+      {},
+      ", text ",
+      { position: pt(3) },
+      "raised",
+      {},
+      " and ",
+      { position: pt(-3) },
+      "lowered",
+      {},
+      " from the baseline."
     )
     .closeParagraph()
   section.body

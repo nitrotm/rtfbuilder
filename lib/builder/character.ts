@@ -4,6 +4,7 @@ import {
   RTFCharacterFlag,
   RTFCharacterFormatting,
   RTFField,
+  RTFHighlightColor,
   RTFHyperlink,
   RTFNumberFormat,
   RTFPictureData,
@@ -196,8 +197,19 @@ export class CharacterBuilder extends RTFBuilder<RTFCharacterElement> {
     return this
   }
 
+  /** Background (shading) color, any color of the color registry */
   highlightColor(alias: string): this {
     this._formatting.highlightColorAlias = alias
+    return this
+  }
+  /** Highlighter color, one of Word's highlight colors */
+  highlight(color: RTFHighlightColor): this {
+    this._formatting.highlight = color
+    return this
+  }
+  /** Raise (positive) or lower (negative) the text from the baseline */
+  position(offset: RTFSize): this {
+    this._formatting.position = offset
     return this
   }
 

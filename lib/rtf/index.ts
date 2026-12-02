@@ -12,6 +12,7 @@ import {
   generateTypographySettings,
   generateViewSettings,
 } from "./document"
+import { computeHighlightColors } from "./colors"
 import { computeListTexts } from "./list"
 import { generateSection } from "./section"
 
@@ -55,7 +56,8 @@ export class RTFDocument extends AbstractRichTextDocument<string> {
       parts.push(generateFontTable(this.model))
     }
 
-    // Color table
+    // Color table (with the highlight colors of the document)
+    computeHighlightColors(this.model)
     if (!this.model.colorRegistry.empty) {
       parts.push(generateColorTable(this.model))
     }

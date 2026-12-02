@@ -211,7 +211,10 @@ describe("character formatting", () => {
     [{ characterSpacing: pt(1) }, "\\expndtw20"],
     [{ horizontalScaling: 1.5 }, "\\charscalex150"],
     [{ colorAlias: "blue" }, "\\cf4"],
-    [{ highlightColorAlias: "yellow" }, "\\highlight5"],
+    [{ highlightColorAlias: "yellow" }, "\\chcbpat5"],
+    [{ highlight: "green" }, "\\highlight6"],
+    [{ position: pt(3) }, "\\up6"],
+    [{ position: pt(-2) }, "\\dn4"],
     [{ language: 1036 }, "\\lang1036"],
     [{ flags: ["superscript"] }, "\\super"],
     [{ flags: ["subscript"] }, "\\sub"],
@@ -219,11 +222,43 @@ describe("character formatting", () => {
     [{ flags: ["allCaps"] }, "\\caps"],
     [{ flags: ["hidden"] }, "\\v"],
     [{ flags: ["noProof"] }, "\\noproof"],
+    [{ flags: ["outline"] }, "\\outl"],
+    [{ flags: ["shadow"] }, "\\shad"],
+    [{ flags: ["emboss"] }, "\\embo"],
+    [{ flags: ["imprint"] }, "\\impr"],
   ] as [Partial<RTFCharacterFormatting>, string][])("writes %o as %s", (formatting, word) => {
     const rtf = rtfOf(doc((b) => (COLORS(b), b.withSection((s) => s.body.withText(formatting, "run")))))
 
     expect(bodyWords(rtf)).toContain(word)
     expect(plainText(rtf)).toBe("run")
+  })
+
+  it("writes shading with \\chshdng0, and appends the highlight colors to the color table in a fixed order", () => {
+    const rtf = rtfOf(
+      doc((b) => {
+        COLORS(b)
+        b.withStyle("marked", { type: "character", characterFormatting: { highlight: "darkRed" } })
+        b.withSection((s) => {
+          s.header.withText({ highlight: "yellow" }, "header")
+          s.body.withText({ highlight: "cyan", highlightColorAlias: "blue" }, "run")
+        })
+      })
+    )
+    const colors = literalText(onlyGroup(rtf, "colortbl")).split(";")
+
+    expect(controlWords(onlyGroup(rtf, "colortbl")).slice(-9)).toEqual([
+      "\\red0",
+      "\\green255",
+      "\\blue255",
+      "\\red255",
+      "\\green255",
+      "\\blue0",
+      "\\red128",
+      "\\green0",
+      "\\blue0",
+    ])
+    expect(colors).toHaveLength(10)
+    expect(bodyWords(rtf)).toEqual(expect.arrayContaining(["\\chshdng0", "\\chcbpat4", "\\highlight6"]))
   })
 
   it("wraps formatted runs in a group so formatting does not leak", () => {

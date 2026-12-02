@@ -11,10 +11,11 @@ import {
   RTFTypographySettings,
   RTFViewSettings,
 } from "../types"
-import { listLevelBullet, listLevelText, toTwip } from "../utils"
+import { HIGHLIGHT_COLORS, listLevelBullet, listLevelText, toTwip } from "../utils"
 
 import { RTFGenerationOptions } from "."
 import { escapeRTFText, generateTimestamp } from "./base"
+import { highlightColorsOf } from "./colors"
 import { generateCharacterFormatting } from "./character"
 import { generateParagraphFormatting } from "./paragraph"
 import { generateSectionFormatting } from "./section"
@@ -74,6 +75,12 @@ export function generateColorTable(model: RichTextDocumentModel): string {
     const color = entry.item
 
     if (entry.index === 0) continue // Skip auto color
+    parts.push(`\\red${color.red}\\green${color.green}\\blue${color.blue};`)
+  }
+  // highlight colors referenced by \highlightN, after the colors of the registry
+  for (const highlight of highlightColorsOf(model)) {
+    const color = HIGHLIGHT_COLORS[highlight]
+
     parts.push(`\\red${color.red}\\green${color.green}\\blue${color.blue};`)
   }
 

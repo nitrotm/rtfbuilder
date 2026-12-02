@@ -108,6 +108,36 @@ describe("ooxml document.xml", () => {
       expect(packageProblems(docx)).toEqual([])
     })
 
+    it("writes text effects, the position, the highlight and the shading in Word's order", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withColor("grey", { red: 200, green: 200, blue: 200 })
+          b.withSection((s) =>
+            s.body.withText(
+              {
+                flags: ["outline", "shadow", "emboss"],
+                strikethrough: true,
+                kerning: pt(8),
+                position: pt(-3),
+                highlight: "darkCyan",
+                underline: true,
+                highlightColorAlias: "grey",
+              },
+              "effects",
+              { flags: ["imprint"], position: pt(2) },
+              "imprint"
+            )
+          )
+        })
+      )
+
+      expect(runProperties(docx, "effects")).toEqual(["strike", "outline", "shadow", "emboss", "kern", "position", "highlight", "u", "shd"])
+      expect(attr(el(rPr(docx, "effects"), "w:position"), "w:val")).toBe("-6")
+      expect(attr(el(rPr(docx, "effects"), "w:highlight"), "w:val")).toBe("darkCyan")
+      expect(attr(el(rPr(docx, "effects"), "w:shd"), "w:fill")).toBe("c8c8c8")
+      expect(runProperties(docx, "imprint")).toEqual(["imprint", "position"])
+    })
+
     it("escapes XML special characters in text", () => {
       const docx = renderDocx(section((s) => s.body.withText(`a < b & c > "d" 'e'`).closeParagraph()))
 
@@ -985,7 +1015,7 @@ describe("ooxml document.xml", () => {
       expect([attr(el(style("boxed"), "w:ind"), "w:start"), attr(el(style("boxed"), "w:ind"), "w:hanging")]).toEqual(["200", "100"])
       expect(attr(el(style("boxed"), "w:spacing"), "w:lineRule")).toBe("exact")
       expect(children(style("fancy"), "w:pPr")).toHaveLength(0)
-      expect(childNames(el(style("fancy"), "w:rPr"))).toEqual(["i", "smallCaps", "strike", "spacing", "shd", "u", "vertAlign", "lang"])
+      expect(childNames(el(style("fancy"), "w:rPr"))).toEqual(["i", "smallCaps", "strike", "spacing", "u", "shd", "vertAlign", "lang"])
     })
 
     it("applies section styles and their base styles to the section properties, like rtf", () => {

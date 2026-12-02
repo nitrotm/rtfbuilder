@@ -29,9 +29,8 @@ export const HTML_STYLE_DEFINITION = "definition"
 // character styles
 export const HTML_STYLE_HYPERLINK = "hyperlink"
 
-// fonts and colors
+// fonts
 export const HTML_FONT_MONOSPACE = "monospace"
-export const HTML_COLOR_MARK = "mark"
 
 // dom node types
 const ELEMENT_NODE = 1
@@ -91,7 +90,6 @@ export async function createBuilderFromSimpleHtml(source: Document, options: Par
 
   builder.withColor("hyperlink", { red: 0, green: 0, blue: 255 })
   builder.withColor("hr", { red: 200, green: 200, blue: 200 })
-  builder.withColor(HTML_COLOR_MARK, { red: 255, green: 255, blue: 0 })
   builder.withFont(HTML_FONT_MONOSPACE, { name: "Courier New", family: "modern", pitch: "fixed" })
   builder.withStyle(HTML_STYLE_H1, {
     type: "paragraph",
@@ -724,7 +722,7 @@ async function visitParagraphElement(
         childFormatting.underline = true
         break
       case "mark":
-        childFormatting.highlightColorAlias = HTML_COLOR_MARK
+        childFormatting.highlight = "yellow"
         break
       case "code":
       case "kbd":

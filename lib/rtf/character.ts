@@ -4,6 +4,7 @@ import { RTFCharacterElement, RTFCharacterFlag, RTFCharacterFormatting, RTFFootn
 import { bookmarkName, DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, escapeFieldArgument, formatFieldDateTime, pictureLayout, toHalfPoint, toTwip } from "../utils"
 
 import { escapeRTFText, generateDTTMTimestamp, generateElements, SectionGeometry } from "./base"
+import { highlightColorIndex } from "./colors"
 
 /** Generate character formatting control words */
 export function generateCharacterFormatting(model: RichTextDocumentModel, formatting: Partial<RTFCharacterFormatting> = {}): string {
@@ -17,7 +18,14 @@ export function generateCharacterFormatting(model: RichTextDocumentModel, format
   if (formatting.characterSpacing !== undefined) parts.push(`\\expndtw${toTwip(formatting.characterSpacing)}`)
   if (formatting.horizontalScaling !== undefined) parts.push(`\\charscalex${Math.round(formatting.horizontalScaling * 100)}`)
   if (formatting.colorAlias !== undefined) parts.push(`\\cf${model.colorRegistry.index(formatting.colorAlias)}`)
-  if (formatting.highlightColorAlias !== undefined) parts.push(`\\highlight${model.colorRegistry.index(formatting.highlightColorAlias)}`)
+  // shading (any color) and highlighting (a highlighter color, from the colors appended to the color table)
+  if (formatting.highlightColorAlias !== undefined) parts.push(`\\chshdng0\\chcbpat${model.colorRegistry.index(formatting.highlightColorAlias)}`)
+  if (formatting.highlight !== undefined) parts.push(`\\highlight${highlightColorIndex(model, formatting.highlight)}`)
+  if (formatting.position !== undefined && toHalfPoint(formatting.position) !== 0) {
+    const position = toHalfPoint(formatting.position)
+
+    parts.push(position > 0 ? `\\up${position}` : `\\dn${-position}`)
+  }
   if (formatting.bold) parts.push("\\b")
   if (formatting.italic) parts.push("\\i")
   if (formatting.underline !== undefined) {
@@ -49,6 +57,10 @@ export function generateCharacterFormatting(model: RichTextDocumentModel, format
     allCaps: "\\caps",
     hidden: "\\v",
     noProof: "\\noproof",
+    outline: "\\outl",
+    shadow: "\\shad",
+    emboss: "\\embo", // LibreOffice writes it too, but does not read it back
+    imprint: "\\impr",
   }
   const flags = formatting.flags || []
 
