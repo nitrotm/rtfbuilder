@@ -1,6 +1,5 @@
 .claude/
 .direnv
-.devenv
 .pre-commit-config.yaml
 .yarn/
 

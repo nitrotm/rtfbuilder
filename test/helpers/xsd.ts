@@ -8,10 +8,10 @@ import { Docx } from "./ooxml"
 
 const SCHEMA_DIR = fileURLToPath(new URL("../../schema/ooxml/", import.meta.url))
 
-/** True when xmllint is on PATH (it is in the devenv shell, but may be missing elsewhere) */
+/** True when xmllint is on PATH (it is in the nix dev shell, but may be missing elsewhere) */
 export const hasXmllint = spawnSync("xmllint", ["--version"]).status === 0
 
-/** The bundled XSDs are ISO 29500 Strict: rewrite Transitional namespaces like the `validate-ooxml` devenv script */
+/** The bundled XSDs are ISO 29500 Strict: rewrite Transitional namespaces like the `validate-ooxml` dev shell script */
 const STRICT_NAMESPACES: [string, string][] = [
   ["http://schemas.openxmlformats.org/officeDocument/2006/extended-properties", "http://purl.oclc.org/ooxml/officeDocument/extendedProperties"],
   ["http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes", "http://purl.oclc.org/ooxml/officeDocument/docPropsVTypes"],
