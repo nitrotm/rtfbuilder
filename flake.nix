@@ -91,9 +91,9 @@
                     exit 1
                   fi
 
-                  # check that package can be built
+                  # check that package can be built and passes the test suite
                   (cd ./jsx-runtime && yarn install --immutable && yarn build)
-                  yarn install --immutable && yarn build
+                  yarn install --immutable && yarn build && yarn test
 
                   # bump package version
                   yarn version "''${1:-patch}"

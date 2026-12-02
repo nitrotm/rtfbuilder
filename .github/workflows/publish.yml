@@ -23,6 +23,7 @@ jobs:
         working-directory: ./jsx-runtime
       - run: yarn build
         working-directory: ./jsx-runtime
+      - run: yarn test
       - run: |
           echo "npmAuthToken: $NODE_AUTH_TOKEN" >> ./.yarnrc.yml
           yarn npm publish --access public --provenance --tolerate-republish
