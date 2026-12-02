@@ -403,7 +403,7 @@ export class RTFRegistry<T> {
     }
 
     const newIndex = this._entries.length
-    const name = alias || `${this._options.prefix || "d"}${newIndex + (this._options.startAt || 0)}`
+    const name = alias || this.generateName(newIndex)
 
     if (this._aliasToIndex.has(name)) {
       throw new Error(`Alias "${name}" is already in use in this registry.`)
@@ -412,6 +412,17 @@ export class RTFRegistry<T> {
     this._entries.push({ index: newIndex + (this._options.startAt || 0), name, item })
     this._aliasToIndex.set(name, newIndex)
     return name
+  }
+
+  /** First free generated name, starting from the entry index (an explicit alias may already use it) */
+  private generateName(newIndex: number): string {
+    const prefix = this._options.prefix || "d"
+    let n = newIndex + (this._options.startAt || 0)
+
+    while (this._aliasToIndex.has(`${prefix}${n}`)) {
+      n++
+    }
+    return `${prefix}${n}`
   }
 
   registerAsIndex(item: T, alias?: string): number {

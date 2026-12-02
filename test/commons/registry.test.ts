@@ -194,7 +194,7 @@ describe("known bugs", () => {
     expect(r.register({ v: 1 }, "b")).toBe("b")
   })
 
-  it.fails("bug: a generated name can collide with an explicit alias", () => {
+  it("a generated name skips names used by explicit aliases", () => {
     const r = registry()
 
     r.register({ v: 1 }, "d1")
