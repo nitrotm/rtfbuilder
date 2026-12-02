@@ -231,14 +231,14 @@ export abstract class AbstractRichTextDocument<T> implements RichTextDocument<T>
       DEFAULT_PARAGRAPH_STYLE_ALIAS
     )
 
+    // Set validator if provided (before the initial content, so it gets validated too)
+    this.validator = options.validator
+
     // Add initial content
     this.variables(options.variables || {})
     this.colors(options.colors || {})
     this.fonts(options.fonts || {})
     this.styles(options.styles || {})
-
-    // Set validator if provided
-    this.validator = options.validator
   }
 
   abstract render(): T

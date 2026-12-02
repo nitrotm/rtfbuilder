@@ -335,7 +335,7 @@ describe("AbstractRichTextDocument", () => {
 })
 
 describe("known bugs", () => {
-  it.fails("bug: constructor colors/fonts/styles/variables are not validated", () => {
+  it("constructor colors/fonts/styles/variables are validated", () => {
     expect(() => new ModelDocument({ validator: RTF_DOCUMENT_VALIDATOR, colors: { bad: { red: 300, green: 0, blue: 0 } } })).toThrow()
   })
 
