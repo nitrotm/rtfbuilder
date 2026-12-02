@@ -6,11 +6,14 @@ import {
   RTFCharacterFormatting,
   RTFCharset,
   RTFColor,
+  RTFColumnBreakElement,
   RTFComment,
+  RTFElement,
   RTFDocumentInfo,
   RTFFont,
   RTFList,
   RTFPageSetup,
+  RTFParagraphElement,
   RTFParagraphFormatting,
   RTFSection,
   RTFSectionFormatting,
@@ -97,6 +100,34 @@ export function resolveParagraphFormatting(
     characterFormatting = { ...(style.item.characterFormatting || {}), ...characterFormatting, styleAlias: undefined }
   }
   return { formatting: resolved, characterFormatting }
+}
+
+/**
+ * Visit the paragraphs of the section bodies in document order, with the index of their section: paragraphs in containers
+ * (lists) and table cells (nested tables included) are visited where they appear; headers, footers, notes and comments are not
+ */
+export function walkBodyParagraphs(model: RichTextDocumentModel, visit: (paragraph: RTFParagraphElement, sectionIndex: number) => void): void {
+  const walk = (elements: (RTFElement | RTFColumnBreakElement)[], sectionIndex: number) => {
+    for (const element of elements) {
+      switch (element.type) {
+        case "paragraph":
+          visit(element, sectionIndex)
+          break
+        case "container":
+          walk(element.content, sectionIndex)
+          break
+        case "table":
+          for (const row of element.rows) {
+            for (const cell of row.cells) {
+              walk(cell.content, sectionIndex)
+            }
+          }
+          break
+      }
+    }
+  }
+
+  model.sections.forEach((section, sectionIndex) => walk(section.content, sectionIndex))
 }
 
 /** Interface for document validators */

@@ -1,5 +1,5 @@
-import { RichTextDocumentModel } from "../document"
-import { RTFColumnBreakElement, RTFElement, RTFListLevel, RTFParagraphElement } from "../types"
+import { RichTextDocumentModel, walkBodyParagraphs } from "../document"
+import { RTFListLevel, RTFParagraphElement } from "../types"
 import { expandListLevelText } from "../utils"
 
 import { escapeRTFText } from "./base"
@@ -46,55 +46,38 @@ const listTextsByModel = new WeakMap<RichTextDocumentModel, WeakMap<RTFParagraph
 export function computeListTexts(model: RichTextDocumentModel): WeakMap<RTFParagraphElement, string> {
   const texts = new WeakMap<RTFParagraphElement, string>()
   const counters = new Map<number, (number | undefined)[]>()
+  let currentSection = -1
 
-  const visit = (elements: (RTFElement | RTFColumnBreakElement)[]) => {
-    for (const element of elements) {
-      switch (element.type) {
-        case "paragraph": {
-          const formatting = element.formatting
+  walkBodyParagraphs(model, (paragraph, sectionIndex) => {
+    const formatting = paragraph.formatting
 
-          if (formatting.listAlias === undefined || !formatting.listItem || !model.listRegistry.has(formatting.listAlias)) {
-            break
-          }
-
-          const list = model.listRegistry.get(formatting.listAlias)
-          const levels = list.item.levels || []
-          const levelIndex = formatting.listLevel || 0
-          const values = counters.get(list.index) ?? []
-
-          // like RTF readers: a deeper level restarts after this item unless it never restarts (\levelnorestart1)
-          for (let deeper = levelIndex + 1; deeper < values.length; deeper++) {
-            if (levels[deeper]?.restartAfterLevel !== 0) {
-              values[deeper] = undefined
-            }
-          }
-          values[levelIndex] = values[levelIndex] === undefined ? (levels[levelIndex]?.startAt ?? 1) : values[levelIndex] + 1
-          counters.set(list.index, values)
-          texts.set(element, listItemText(model, levels, levelIndex, values))
-          break
+    if (sectionIndex !== currentSection) {
+      currentSection = sectionIndex
+      for (const entry of model.listRegistry.entries()) {
+        if (entry.item.restartEachSection) {
+          counters.delete(entry.index)
         }
-        case "container":
-          visit(element.content)
-          break
-        case "table":
-          for (const row of element.rows) {
-            for (const cell of row.cells) {
-              visit(cell.content)
-            }
-          }
-          break
       }
     }
-  }
+    if (formatting.listAlias === undefined || !formatting.listItem || !model.listRegistry.has(formatting.listAlias)) {
+      return
+    }
 
-  for (const section of model.sections) {
-    for (const entry of model.listRegistry.entries()) {
-      if (entry.item.restartEachSection) {
-        counters.delete(entry.index)
+    const list = model.listRegistry.get(formatting.listAlias)
+    const levels = list.item.levels || []
+    const levelIndex = formatting.listLevel || 0
+    const values = counters.get(list.index) ?? []
+
+    // like RTF readers: a deeper level restarts after this item unless it never restarts (\levelnorestart1)
+    for (let deeper = levelIndex + 1; deeper < values.length; deeper++) {
+      if (levels[deeper]?.restartAfterLevel !== 0) {
+        values[deeper] = undefined
       }
     }
-    visit(section.content)
-  }
+    values[levelIndex] = values[levelIndex] === undefined ? (levels[levelIndex]?.startAt ?? 1) : values[levelIndex] + 1
+    counters.set(list.index, values)
+    texts.set(paragraph, listItemText(model, levels, levelIndex, values))
+  })
   listTextsByModel.set(model, texts)
   return texts
 }
