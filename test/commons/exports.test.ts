@@ -10,6 +10,9 @@ import * as validation from "../../lib/validation"
 describe("package entry points", () => {
   it("rtfbuilder exports the unit helpers, picture helpers and the builder", () => {
     expect(Object.keys(root).sort()).toEqual([
+      "DEFAULT_COLOR_ALIAS",
+      "DEFAULT_FONT_ALIAS",
+      "DEFAULT_PARAGRAPH_STYLE_ALIAS",
       "RichTextDocumentBuilder",
       "cm",
       "createPictureDataFromBinary",
@@ -82,7 +85,7 @@ describe("package entry points", () => {
 })
 
 describe("known bugs", () => {
-  it.fails("bug: DEFAULT_*_ALIAS constants are exported as types only", () => {
+  it("DEFAULT_*_ALIAS constants are exported as values", () => {
     const values = root as unknown as Record<string, unknown>
 
     expect({
