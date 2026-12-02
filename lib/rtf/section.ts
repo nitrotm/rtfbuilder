@@ -21,13 +21,12 @@ export function generateSectionFormatting(model: RichTextDocumentModel, formatti
     parts.push(breakMap[formatting.sectionBreak])
   }
 
-  // Paper dimensions
-  const pageWidth: number = toTwip(
-    formatting.pageWidth ?? (formatting.landscape !== model.pageSetup.landscape ? model.pageSetup.paperHeight : model.pageSetup.paperWidth)
-  )
-  const pageHeight: number = toTwip(
-    formatting.pageHeight ?? (formatting.landscape !== model.pageSetup.landscape ? model.pageSetup.paperWidth : model.pageSetup.paperHeight)
-  )
+  // Paper dimensions (swapped when the section orientation differs from the document orientation)
+  const documentLandscape = model.pageSetup.landscape ?? false
+  const landscape = formatting.landscape ?? documentLandscape
+  const swap = landscape !== documentLandscape
+  const pageWidth: number = toTwip(formatting.pageWidth ?? (swap ? model.pageSetup.paperHeight : model.pageSetup.paperWidth))
+  const pageHeight: number = toTwip(formatting.pageHeight ?? (swap ? model.pageSetup.paperWidth : model.pageSetup.paperHeight))
 
   parts.push(`\\pgwsxn${pageWidth}`)
   parts.push(`\\pghsxn${pageHeight}`)
@@ -49,7 +48,7 @@ export function generateSectionFormatting(model: RichTextDocumentModel, formatti
   parts.push(`\\guttersxn${gutter}`)
 
   // Page options
-  if (formatting.landscape !== undefined ? formatting.landscape : model.pageSetup.landscape) parts.push("\\lndscpsxn")
+  if (landscape) parts.push("\\lndscpsxn")
 
   // Header and footer distances
   if (formatting.headerDistance !== undefined) parts.push(`\\headery${toTwip(formatting.headerDistance)}`)

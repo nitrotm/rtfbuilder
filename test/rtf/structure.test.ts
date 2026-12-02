@@ -653,7 +653,7 @@ describe("known bugs", () => {
     expect(findGroups(info, "operator").length + findGroups(info, "doccomm").length + findGroups(info, "hlinkbase").length).toBe(3)
   })
 
-  it.fails("bug: an explicitly landscape section in a landscape document gets portrait page dimensions", () => {
+  it("gives an explicitly landscape section in a landscape document the document page dimensions", () => {
     const rtf = rtfOf(
       doc((b) => {
         b.pageSetup({ landscape: true })
