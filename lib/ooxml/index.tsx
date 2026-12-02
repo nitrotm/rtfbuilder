@@ -83,6 +83,8 @@ export class OOXMLDocument extends AbstractRichTextDocument<Uint8Array<ArrayBuff
       },
       mediaCount: 0,
       drawingCount: 0,
+      listFirstSections: new Map(),
+      numberingOverrides: new Map(),
     }
     const core_xml = generateCoreProps(model, options)
     const app_xml = generateApplicationProperties(model)

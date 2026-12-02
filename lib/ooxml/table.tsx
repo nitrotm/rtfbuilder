@@ -111,6 +111,10 @@ function generateTableRow(
   const formattingChildren: JSX.IntrinsicElements[] = []
   const formatting = row.formatting || {}
 
+  if (row.formatting.flags?.includes("keepTogether")) {
+    formattingChildren.push(<w:cantSplit />)
+  }
+
   // Row height
   if (row.formatting.height !== undefined) {
     const heightTwips = toTwip(row.formatting.height)

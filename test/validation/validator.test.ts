@@ -285,7 +285,6 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
       ["a page number start of 0", section((s) => s.with({ pageNumberStart: 0 })), /Page number start must be a positive integer/],
       ["an unknown section style", section((s) => s.style("nope")), /Section style "nope" not found/],
       ["a zero page width", section((s) => s.pageWidth(0)), /pageWidth must be finite and positive/],
-      ["a zero page number position", section((s) => s.with({ pageNumberPosition: { x: 0, y: 10 } })), /pageNumberPosition.x must be finite/],
       [
         "a header row flagged as last row",
         section((s) => s.body.withTable((t) => t.withHeaderRow((r) => r.flags("lastRow").newCell().withText("x")))),

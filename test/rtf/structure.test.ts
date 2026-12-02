@@ -713,12 +713,6 @@ describe("regressions", () => {
     expect(countWord(bodyWords(filled), "par")).toBe(1)
   })
 
-  it("writes section pageNumberPosition as \\pgnx/\\pgny", () => {
-    const words = bodyWords(rtfOf(section((s) => s.with({ pageNumberPosition: { x: pt(10), y: pt(20) } }).body.withText("x"))))
-
-    expect(words).toEqual(expect.arrayContaining(["\\pgnx200", "\\pgny400"]))
-  })
-
   it("escapes non-ASCII font and style names (RTF output must be 7-bit ASCII)", () => {
     const rtf = rtfOf(
       doc((b) => {

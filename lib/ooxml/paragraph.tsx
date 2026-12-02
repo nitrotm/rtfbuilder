@@ -2,7 +2,7 @@ import { DEFAULT_PARAGRAPH_STYLE_ALIAS, DEFAULT_TAB_WIDTH } from "../document"
 import { RTFCharacterFormatting, RTFParagraphElement, RTFParagraphFormatting } from "../types"
 import { RTFRegistry, toTwip } from "../utils"
 
-import { convertBorderProps, convertColorToHex, OOXMLDocumentModel, OOXMLRelationship, SectionGeometry, styleId } from "./base"
+import { convertBorderProps, convertColorToHex, numberingId, OOXMLDocumentModel, OOXMLRelationship, SectionGeometry, styleId } from "./base"
 import { generateCharacterElement, generateCharacterStyles } from "./character"
 
 /** w:spacing line attributes of the line spacing (the rules mean the same as in RTF, "atLeast" by default) */
@@ -65,7 +65,7 @@ export function generateParagraph(
       formattingChildren.push(
         <w:numPr>
           <w:ilvl w:val={element.formatting.listLevel || 0} />
-          <w:numId w:val={list.index} />
+          <w:numId w:val={numberingId(model, element.formatting.listAlias, geometry.sectionIndex)} />
         </w:numPr>
       )
       firstLineIndent = (firstLineIndent || 0) - toTwip(tabWidth / 2)

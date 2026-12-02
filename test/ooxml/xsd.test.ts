@@ -305,5 +305,26 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
 
       expect(xsdProblems(docx)).toEqual([])
     })
+
+    it("writes valid languages, unsplittable rows, suppressed endnotes, complex fields and restarted list numbering", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          let alias = ""
+
+          b.withSection((s) => {
+            s.middle().with({ suppressEndnotes: true }).body.withText({ language: 1036, bold: true }, "fr ", { special: "date", format: "d MMMM" })
+            s.body.closeParagraph()
+            s.body.withTable((t) => t.withRow((r) => r.flags("keepTogether").height(pt(20)).newCell().withText("row")))
+            s.body.withList((l) => {
+              alias = l.listAlias
+              l.restartEachSection().withItem((i) => i.withText("one"))
+            })
+          })
+          b.withSection((s) => s.titlePage().body.withParagraph((p) => p.with({ listAlias: alias, listItem: true, listLevel: 0 }).withText("two")))
+        })
+      )
+
+      expect(xsdProblems(docx)).toEqual([])
+    })
   })
 })

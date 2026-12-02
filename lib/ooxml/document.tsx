@@ -1,4 +1,4 @@
-import { DEFAULT_FONT_ALIAS, DEFAULT_PARAGRAPH_STYLE_ALIAS, DEFAULT_TAB_WIDTH } from "../document"
+import { DEFAULT_FONT_ALIAS, DEFAULT_PARAGRAPH_STYLE_ALIAS, DEFAULT_TAB_WIDTH, resolveSectionFormatting } from "../document"
 
 import { OOXMLGenerationOptions } from "."
 import {
@@ -334,7 +334,8 @@ export function generateSettings(model: OOXMLDocumentModel): string {
     />
   )
 
-  if (model.pageSetup.marginMirror) {
+  // mirror margins are a document setting in docx: a section mirroring its margins mirrors those of the whole document
+  if (model.pageSetup.marginMirror || model.sections.some((section) => resolveSectionFormatting(model, section.formatting).marginMirror)) {
     settings.push(<w:mirrorMargins />)
   }
   settings.push(<w:defaultTabStop w:val={toTwip(model.typography.tabWidth || DEFAULT_TAB_WIDTH)} />)
@@ -489,6 +490,22 @@ export function generateNumbering(model: OOXMLDocumentModel): string {
     children.push(
       <w:num w:numId={entry.index}>
         <w:abstractNumId w:val={entry.index} />
+      </w:num>
+    )
+  }
+  // lists restarting in each section: one numbering instance per later section, restarting every level
+  for (const override of model.numberingOverrides.values()) {
+    const list = [...model.listRegistry.entries()].find((entry) => entry.index === override.abstractNumId)
+    const levels = list?.item.levels || []
+
+    children.push(
+      <w:num w:numId={override.numId}>
+        <w:abstractNumId w:val={override.abstractNumId} />
+        {levels.map((level, levelIndex) => (
+          <w:lvlOverride w:ilvl={levelIndex}>
+            <w:startOverride w:val={level.startAt ?? 1} />
+          </w:lvlOverride>
+        ))}
       </w:num>
     )
   }

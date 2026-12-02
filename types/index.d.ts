@@ -144,11 +144,13 @@ declare global {
       "w:titlePg": { "w:val"?: boolean }
       "w:top": { "w:val"?: string; "w:sz"?: number; "w:space"?: number; "w:color"?: string } | { "w:type"?: string; "w:w"?: number }
       "w:tr": { children?: any }
+      "w:cantSplit": { "w:val"?: boolean }
       "w:trHeight": { "w:val"?: number; "w:hRule"?: string }
       "w:trPr": { children?: any }
       "w:type": { "w:val"?: string }
       "w:u": { "w:val"?: string }
       "w:vAlign": { "w:val": string }
+      "w:noEndnote": { "w:val"?: boolean }
       "w:vanish": { "w:val"?: boolean }
       "w:vertAlign": { "w:val": string }
       "w:vMerge": { "w:val"?: string }
@@ -220,6 +222,8 @@ declare global {
       "w:lvlJc": { "w:val": string }
       "w:num": { "w:numId": number; children?: any }
       "w:abstractNumId": { "w:val": number }
+      "w:lvlOverride": { "w:ilvl": number; children?: any }
+      "w:startOverride": { "w:val": number }
       "w:tabs": { children?: any }
 
       // Footnotes / Endnotes

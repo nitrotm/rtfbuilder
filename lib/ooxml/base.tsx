@@ -89,6 +89,39 @@ export type OOXMLDocumentModel = RichTextDocumentModel & {
   mediaCount: number
   /** Number of drawing objects written so far, to keep their ids unique across the package */
   drawingCount: number
+  /** First section using each list (by list index), for lists restarting in each section */
+  listFirstSections: Map<number, number>
+  /** Numbering instances restarting a list in a later section (by `${listIndex}:${sectionIndex}`), written to numbering.xml */
+  numberingOverrides: Map<string, { numId: number; abstractNumId: number }>
+}
+
+/**
+ * Numbering instance (w:numId) of a list paragraph: the list itself, or for a list restarting in each section, a
+ * numbering instance of that list restarting its levels in each later section using it
+ */
+export function numberingId(model: OOXMLDocumentModel, listAlias: string, sectionIndex: number | undefined): number {
+  const list = model.listRegistry.get(listAlias)
+
+  if (!list.item.restartEachSection || sectionIndex === undefined) {
+    return list.index
+  }
+
+  const firstSection = model.listFirstSections.get(list.index)
+
+  if (firstSection === undefined || firstSection === sectionIndex) {
+    model.listFirstSections.set(list.index, sectionIndex)
+    return list.index
+  }
+
+  const key = `${list.index}:${sectionIndex}`
+  let override = model.numberingOverrides.get(key)
+
+  if (override === undefined) {
+    // list numbering instances are numbered 1..size, the overrides follow them
+    override = { numId: model.listRegistry.size + model.numberingOverrides.size + 1, abstractNumId: list.index }
+    model.numberingOverrides.set(key, override)
+  }
+  return override.numId
 }
 
 /** Style id of a style alias (identical styles share one registry entry, written under the name of that entry) */
@@ -197,6 +230,8 @@ export type SectionGeometry = {
   gutter: number
   contentWidth: number
   contentHeight: number
+  /** Index of the section being generated (unset for notes and comments) */
+  sectionIndex?: number
 }
 
 /** Generate document content */

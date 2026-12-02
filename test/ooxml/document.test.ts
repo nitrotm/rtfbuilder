@@ -787,5 +787,91 @@ describe("ooxml document.xml", () => {
       expect(spacing("exact")).toEqual(["280", "exact"])
       expect(spacing("double")).toEqual(["480", "auto"])
     })
+
+    it("applies section styles and their base styles to the section properties, like rtf", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withStyle("wide", { type: "section", sectionFormatting: { landscape: true, columnCount: 2 } })
+          b.withStyle("wideMargins", { type: "section", baseStyleAlias: "wide", sectionFormatting: { margin: { left: mm(30) } } })
+          b.withSection((s) => s.style("wideMargins").body.withText("x").closeParagraph())
+        })
+      )
+      const sectPr = lastSectPr(docx)
+      const pgSz = el(sectPr, "w:pgSz")
+
+      expect(attr(pgSz, "w:orient")).toBe("landscape")
+      expect(Number(attr(pgSz, "w:w"))).toBeGreaterThan(Number(attr(pgSz, "w:h")))
+      expect(attr(el(sectPr, "w:pgMar"), "w:left")).toBe("1701")
+      expect(attr(el(sectPr, "w:cols"), "w:num")).toBe("2")
+    })
+
+    it("writes the character language as w:lang (language tag, or hexadecimal LCID when unknown)", () => {
+      const docx = textDoc({ language: 1036 }, "french", { language: 2055 }, "swiss", { language: 0x0481 }, "maori")
+
+      expect(attr(el(rPr(docx, "french"), "w:lang"), "w:val")).toBe("fr-FR")
+      expect(attr(el(rPr(docx, "swiss"), "w:lang"), "w:val")).toBe("de-CH")
+      expect(attr(el(rPr(docx, "maori"), "w:lang"), "w:val")).toBe("0481")
+    })
+
+    it("writes the keepTogether row flag as w:cantSplit", () => {
+      const docx = renderDocx(section((s) => s.body.withTable((t) => t.withRow((r) => r.flags("keepTogether").newCell().withText("x")))))
+
+      expect(els(el(docx.xml("word/document.xml"), "w:trPr"), "w:cantSplit")).toHaveLength(1)
+    })
+
+    it("mirrors margins when a section mirrors them (mirror margins are document-wide in docx)", () => {
+      const settings = renderDocx(section((s) => s.with({ marginMirror: true }).body.withText("x").closeParagraph())).xml("word/settings.xml")
+
+      expect(els(settings, "w:mirrorMargins")).toHaveLength(1)
+    })
+
+    it("writes suppressEndnotes as w:noEndnote, unless endnotesHere is set too", () => {
+      const sectPr = (formatting: Partial<RTFSectionFormatting>) =>
+        lastSectPr(renderDocx(section((s) => s.with(formatting).body.withText("x").closeParagraph())))
+
+      expect(childNames(sectPr({ suppressEndnotes: true }))).toContain("noEndnote")
+      expect(childNames(sectPr({ suppressEndnotes: true, endnotesHere: true }))).not.toContain("noEndnote")
+      expect(childNames(sectPr({}))).not.toContain("noEndnote")
+    })
+
+    it("writes the default column spacing of 720 twips, like rtf", () => {
+      const docx = renderDocx(section((s) => s.columns(2).body.withText("x").closeParagraph()))
+
+      expect(attr(el(lastSectPr(docx), "w:cols"), "w:space")).toBe("720")
+    })
+
+    it("restarts the numbering of a list in each section when restartEachSection is set", () => {
+      let restarting = ""
+      let continuing = ""
+      const docx = renderDocx(
+        doc((b) => {
+          b.withSection((s) => {
+            s.body.withList((l) => {
+              restarting = l.listAlias
+              l.restartEachSection().level(0, { format: "decimal", startAt: 3 })
+              l.withItem((i) => i.withText("restart one"))
+            })
+            s.body.withList((l) => {
+              continuing = l.listAlias
+              l.level(0, { format: "decimal" })
+              l.withItem((i) => i.withText("continue one"))
+            })
+          })
+          b.withSection((s) => {
+            s.body.withParagraph((p) => p.with({ listAlias: restarting, listItem: true, listLevel: 0 }).withText("restart two"))
+            s.body.withParagraph((p) => p.with({ listAlias: continuing, listItem: true, listLevel: 0 }).withText("continue two"))
+          })
+        })
+      )
+      const numId = (text: string) => attr(el(el(pPr(docx, text), "w:numPr"), "w:numId"), "w:val")
+      const nums = els(docx.xml("word/numbering.xml"), "w:num")
+      const restartNum = nums.find((num) => attr(num, "w:numId") === numId("restart two"))!
+
+      expect(numId("continue two")).toBe(numId("continue one"))
+      expect(numId("restart two")).not.toBe(numId("restart one"))
+      expect(attr(el(restartNum, "w:abstractNumId"), "w:val")).toBe(numId("restart one"))
+      expect(attr(el(restartNum, "w:lvlOverride"), "w:ilvl")).toBe("0")
+      expect(attr(el(restartNum, "w:startOverride"), "w:val")).toBe("3")
+    })
   })
 })

@@ -36,12 +36,6 @@ export function validateSectionFormatting(model: RichTextDocumentModel, formatti
       throw new Error(`Page number start must be a positive integer, got ${formatting.pageNumberStart}`)
     }
   }
-
-  // Validate page number position
-  if (formatting.pageNumberPosition) {
-    validateRTFSize(formatting.pageNumberPosition.x, "pageNumberPosition.x")
-    validateRTFSize(formatting.pageNumberPosition.y, "pageNumberPosition.y")
-  }
 }
 
 /**

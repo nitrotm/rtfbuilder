@@ -11,6 +11,7 @@ import {
   RTFList,
   RTFPageSetup,
   RTFSection,
+  RTFSectionFormatting,
   RTFStyle,
   RTFTypographySettings,
   RTFViewSettings,
@@ -58,6 +59,21 @@ export type RichTextDocumentModel = {
 
   // Document sections
   sections: RTFSection[]
+}
+
+/**
+ * Section formatting with the properties of its section style and of the base styles of that style (closest first),
+ * as renderers must write them with the section; the style alias itself is dropped
+ */
+export function resolveSectionFormatting(model: RichTextDocumentModel, formatting: Partial<RTFSectionFormatting>): Partial<RTFSectionFormatting> {
+  let style = formatting.styleAlias !== undefined ? model.styleRegistry.get(formatting.styleAlias) : undefined
+  let resolved: Partial<RTFSectionFormatting> = { ...(style?.item.sectionFormatting || {}), ...formatting, styleAlias: undefined }
+
+  while (style?.item.baseStyleAlias !== undefined && style.item.baseStyleAlias !== style.name) {
+    style = model.styleRegistry.get(style.item.baseStyleAlias)
+    resolved = { ...(style.item.sectionFormatting || {}), ...resolved, styleAlias: undefined }
+  }
+  return resolved
 }
 
 /** Interface for document validators */

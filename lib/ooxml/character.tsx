@@ -1,5 +1,14 @@
 import { RTFCharacterElement, RTFCharacterFormatting, RTFPictureData, RTFPictureFormatting } from "../types"
-import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, escapeFieldArgument, formatFieldDateTime, RTFRegistry, toHalfPoint, toTwip } from "../utils"
+import {
+  DEFAULT_DATE_FORMAT,
+  DEFAULT_TIME_FORMAT,
+  escapeFieldArgument,
+  formatFieldDateTime,
+  lcidToLanguageTag,
+  RTFRegistry,
+  toHalfPoint,
+  toTwip,
+} from "../utils"
 
 import {
   convertColorToHex,
@@ -183,6 +192,9 @@ export function generateCharacterStyles(
     formattingChildren.push(<w:vertAlign w:val="subscript" />)
   } else if (flags.includes("superscript")) {
     formattingChildren.push(<w:vertAlign w:val="superscript" />)
+  }
+  if (formatting.language !== undefined) {
+    formattingChildren.push(<w:lang w:val={lcidToLanguageTag(formatting.language)} />)
   }
   return formattingChildren
 }

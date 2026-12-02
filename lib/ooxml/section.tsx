@@ -1,3 +1,4 @@
+import { resolveSectionFormatting } from "../document"
 import { RTFElement, RTFPageSetup, RTFSection, RTFSectionFormatting } from "../types"
 import { toTwip } from "../utils"
 
@@ -16,9 +17,11 @@ import {
 } from "./base"
 
 /** Generate section content from RTFSection */
-export function generateSection(model: OOXMLDocumentModel, section: RTFSection, index: number): JSX.IntrinsicElements[] {
+export function generateSection(model: OOXMLDocumentModel, unresolvedSection: RTFSection, index: number): JSX.IntrinsicElements[] {
   const content: JSX.IntrinsicElements[] = []
-  const geometry = generateSectionGeometry(model, section)
+  // the properties of the section style (and its base styles) are written with the section, like in rtf
+  const section: RTFSection = { ...unresolvedSection, formatting: resolveSectionFormatting(model, unresolvedSection.formatting) }
+  const geometry = generateSectionGeometry(model, section, index)
 
   content.push(...generateElements(model, model.relationshipRegistries["document.xml"], geometry, section.content))
 
@@ -43,7 +46,7 @@ export function generateSection(model: OOXMLDocumentModel, section: RTFSection, 
 }
 
 /** Compute the page geometry of a section */
-function generateSectionGeometry(model: OOXMLDocumentModel, section: RTFSection): SectionGeometry {
+function generateSectionGeometry(model: OOXMLDocumentModel, section: RTFSection, sectionIndex: number): SectionGeometry {
   const formatting = section.formatting
   // the paper size is the one of the document orientation: swap it for sections with the other orientation
   const swapped = formatting.landscape !== undefined && formatting.landscape !== (model.pageSetup.landscape ?? false)
@@ -64,6 +67,7 @@ function generateSectionGeometry(model: OOXMLDocumentModel, section: RTFSection)
     gutter,
     contentWidth: pageWidth - marginLeft - marginRight - gutter,
     contentHeight: pageHeight - marginTop - marginBottom,
+    sectionIndex,
   }
 }
 
@@ -216,15 +220,10 @@ function generateSectionProperties(model: OOXMLDocumentModel, section: RTFSectio
     )
   }
 
-  // Columns
-  if ((section.formatting.columnCount || 1) > 1) {
+  // Columns (spaced by 720 twips by default, like rtf)
+  if ((formatting.columnCount || 1) > 1) {
     sectPrChildren.push(
-      <w:cols
-        w:num={section.formatting.columnCount}
-        w:space={toTwip(section.formatting.columnSpacing)}
-        w:equalWidth
-        w:sep={section.formatting.lineBetweenColumns}
-      />
+      <w:cols w:num={formatting.columnCount} w:space={toTwip(formatting.columnSpacing, 720)} w:equalWidth w:sep={formatting.lineBetweenColumns} />
     )
   }
 
@@ -238,6 +237,11 @@ function generateSectionProperties(model: OOXMLDocumentModel, section: RTFSectio
     }
 
     sectPrChildren.push(<w:vAlign w:val={alignMap[formatting.valign]} />)
+  }
+
+  // Endnotes collected at the end of this section are deferred to the next one (endnotesHere is the docx default)
+  if (formatting.suppressEndnotes && !formatting.endnotesHere) {
+    sectPrChildren.push(<w:noEndnote />)
   }
 
   if (formatting.titlePage) {

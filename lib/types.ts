@@ -443,7 +443,6 @@ export type RTFSectionFormatting = {
   lineBetweenColumns: boolean // \linebetcol - draw line between columns
 
   // Page numbering
-  pageNumberPosition: { x: RTFSize; y: RTFSize } // \pgnxN, \pgnyN - position of page number
   pageNumberStart: number // \pgnstartsN - starting page number (default: 1)
   pageNumberRestart: boolean // \pgnrestart - restart numbering each section (vs \pgncont)
   pageNumberFormat: "decimal" | "upperRoman" | "lowerRoman" | "upperLetter" | "lowerLetter" // \pgndec, \pgnucrm, \pgnlcrm, \pgnucltr, \pgnlcltr

@@ -1,4 +1,4 @@
-import { RichTextDocumentModel } from "../document"
+import { resolveSectionFormatting, RichTextDocumentModel } from "../document"
 import { RTFSection, RTFSectionFormatting } from "../types"
 import { toTwip } from "../utils"
 
@@ -79,10 +79,6 @@ export function generateSectionFormatting(model: RichTextDocumentModel, formatti
   }
 
   // Page numbering
-  if (formatting.pageNumberPosition !== undefined) {
-    parts.push(`\\pgnx${toTwip(formatting.pageNumberPosition.x)}`)
-    parts.push(`\\pgny${toTwip(formatting.pageNumberPosition.y)}`)
-  }
   if (formatting.pageNumberStart !== undefined) parts.push(`\\pgnstarts${formatting.pageNumberStart}`)
   if (formatting.pageNumberRestart !== undefined) parts.push(formatting.pageNumberRestart ? "\\pgnrestart" : "\\pgncont")
   if (formatting.pageNumberFormat !== undefined) {
@@ -123,14 +119,8 @@ export function generateSectionFormatting(model: RichTextDocumentModel, formatti
 /** Generate a document section */
 export function generateSection(model: RichTextDocumentModel, section: RTFSection): string {
   const parts: string[] = []
-  let style = section.formatting.styleAlias !== undefined ? model.styleRegistry.get(section.formatting.styleAlias) : undefined
-  let formatting: Partial<RTFSectionFormatting> = { ...(style?.item.sectionFormatting || {}), ...section.formatting, styleAlias: undefined }
-
   // style properties must be written with the section (like paragraph styles)
-  while (style?.item.baseStyleAlias !== undefined && style.item.baseStyleAlias !== style.name) {
-    style = model.styleRegistry.get(style.item.baseStyleAlias)
-    formatting = { ...(style.item.sectionFormatting || {}), ...formatting, styleAlias: undefined }
-  }
+  const formatting = resolveSectionFormatting(model, section.formatting)
 
   // Section preamble
   const [sectionFormattingData, geometry] = generateSectionFormatting(model, formatting)
