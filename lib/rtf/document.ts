@@ -234,9 +234,12 @@ export function generateDocumentInfo(model: RichTextDocumentModel, options: Part
   if (info.author) parts.push(`{\\author ${escapeRTFText(info.author)}}`)
   if (info.manager) parts.push(`{\\manager ${escapeRTFText(info.manager)}}`)
   if (info.company) parts.push(`{\\company ${escapeRTFText(info.company)}}`)
+  if (info.operator) parts.push(`{\\operator ${escapeRTFText(info.operator)}}`)
   if (info.category) parts.push(`{\\category ${escapeRTFText(info.category)}}`)
   if (info.keywords) parts.push(`{\\keywords ${escapeRTFText(info.keywords)}}`)
   if (info.comment) parts.push(`{\\comment ${escapeRTFText(info.comment)}}`)
+  if (info.doccomm) parts.push(`{\\doccomm ${escapeRTFText(info.doccomm)}}`)
+  if (info.hlinkbase) parts.push(`{\\hlinkbase ${escapeRTFText(info.hlinkbase)}}`)
 
   // General informations
   if (options.creationTime) parts.push(`{\\creatim${generateTimestamp(options.creationTime)}}`)

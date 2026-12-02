@@ -641,7 +641,7 @@ describe("known bugs", () => {
     expect(words).toContain("\\sbknone")
   })
 
-  it.fails("bug: operator, doccomm and hlinkbase document properties are not written", () => {
+  it("writes the operator, doccomm and hlinkbase document properties", () => {
     const rtf = rtfOf(
       doc((b) => {
         b.info({ operator: "Op", doccomm: "Doc comment", hlinkbase: "https://example.com/" })
