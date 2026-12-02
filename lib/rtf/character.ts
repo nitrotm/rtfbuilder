@@ -79,6 +79,9 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
     needSpace = true
   }
 
+  // Any formatting control word written above must be scoped to this run with a group
+  const grouped = parts.length > 0
+
   // Bookmark start
   if (element.bookmarkAlias !== undefined) {
     parts.push(`{\\*\\bkmkstart bk${model.bookmarkRegistry.index(element.bookmarkAlias)}}`)
@@ -222,20 +225,7 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
   }
 
   // Content postamble
-  if (
-    formatting.fontAlias !== undefined ||
-    formatting.fontSize !== undefined ||
-    formatting.kerning !== undefined ||
-    formatting.characterSpacing !== undefined ||
-    formatting.horizontalScaling !== undefined ||
-    formatting.colorAlias !== undefined ||
-    formatting.highlightColorAlias !== undefined ||
-    formatting.bold ||
-    formatting.italic ||
-    formatting.underline !== undefined ||
-    formatting.strikethrough !== undefined ||
-    formatting.flags !== undefined
-  ) {
+  if (grouped) {
     parts.unshift("{")
     parts.push("}")
     needSpace = false

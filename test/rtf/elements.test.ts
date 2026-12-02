@@ -683,7 +683,7 @@ describe("known bugs", () => {
     expect(literalText(onlyGroup(rtf, "fldinst"))).toBe('HYPERLINK "https://example.com/a{b}c\\\\d\\"e"')
   })
 
-  it.fails("bug: \\lang of a run leaks into the following runs", () => {
+  it("keeps the \\lang of a run out of the following runs", () => {
     const rtf = rtfOf(section((s) => s.body.withParagraph((p) => p.withChunk((c) => c.language(1036).text("français")).withChunk((c) => c.text(" english")))))
     const body = bodyOf(rtf).children
     const lang = body.findIndex((node) => node.kind === "word" && node.name === "lang")
@@ -692,7 +692,7 @@ describe("known bugs", () => {
     expect(lang === -1 || english < lang).toBe(true)
   })
 
-  it.fails("bug: \\cs of a character style without grouped formatting leaks into the following runs", () => {
+  it("keeps the \\cs of a character style without other formatting out of the following runs", () => {
     const rtf = rtfOf(
       doc((b) => {
         b.withStyle("marker", { type: "character", name: "Marker" })
