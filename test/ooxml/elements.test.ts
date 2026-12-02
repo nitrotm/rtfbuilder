@@ -667,7 +667,7 @@ describe("ooxml elements", () => {
       expect(packageProblems(docx)).toEqual([])
     })
 
-    it.fails("bug: the custom mark of a footnote is missing from the footnote body", () => {
+    it("writes the custom mark of a footnote in the footnote body", () => {
       const docx = renderDocx(
         section((s) =>
           s.body.withParagraph((p) =>

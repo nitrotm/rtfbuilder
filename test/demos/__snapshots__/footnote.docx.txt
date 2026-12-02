@@ -608,6 +608,14 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         <w:pStyle w:val="default" />
       </w:pPr>
       <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>†</w:t>
+      </w:r>
+      <w:r>
         <w:tab />
       </w:r>
       <w:r>

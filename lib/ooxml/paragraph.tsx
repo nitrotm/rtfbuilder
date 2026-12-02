@@ -150,12 +150,10 @@ export function generateParagraph(
       {formattingChildren.length > 0 && <w:pPr>{formattingChildren}</w:pPr>}
       {formatting.footnoteMark && (
         <>
-          {formatting.footnoteMark === true && (
-            <w:r>
-              {footnoteMarkFormatting.length > 0 && <w:rPr>{footnoteMarkFormatting}</w:rPr>}
-              {typeof formatting.footnoteMark === "string" ? <w:t>{formatting.footnoteMark}</w:t> : <w:footnoteRef />}
-            </w:r>
-          )}
+          <w:r>
+            {footnoteMarkFormatting.length > 0 && <w:rPr>{footnoteMarkFormatting}</w:rPr>}
+            {typeof formatting.footnoteMark === "string" ? <w:t>{formatting.footnoteMark}</w:t> : <w:footnoteRef />}
+          </w:r>
           <w:r>
             <w:tab />
           </w:r>
