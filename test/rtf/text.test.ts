@@ -113,7 +113,7 @@ describe("known bugs", () => {
     expect(words.filter((word) => word.startsWith("\\u"))).toEqual(["\\u-10179", "\\u-8704"])
   })
 
-  it.fails("bug: a visible space is added after text ending with an escaped backslash and a word", () => {
+  it("adds no space after text ending with an escaped backslash and a word", () => {
     const rtf = rtfOf(section((s) => s.body.withText("C:\\dir").withText({ bold: true }, "next").closeParagraph()))
 
     expect(plainText(rtf)).toBe("C:\\dirnext")

@@ -126,7 +126,8 @@ export function generateParagraph(model: RichTextDocumentModel, geometry: Sectio
 
     if (needSpace) parts.push(" ")
     parts.push(data)
-    needSpace = /\\[a-zA-Z0-9]+$/.test(data)
+    // data ends with a control word (a backslash that is not itself escaped, i.e. preceded by an even number of backslashes)
+    needSpace = /(?:^|[^\\])(?:\\\\)*\\[a-zA-Z]+-?[0-9]*$/.test(data)
   }
 
   // Paragraph postamble
