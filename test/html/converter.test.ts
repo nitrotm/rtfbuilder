@@ -396,10 +396,25 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
       expect(text(paragraphs(model)[0])).toBe("a\u00a0\u00a0b")
     })
 
-    it.fails("bug: paragraphs nested in a blockquote are merged into one", async () => {
+    it("keeps paragraphs nested in a blockquote apart", async () => {
       const model = await convert(dom, "<blockquote><p>one</p><p>two</p></blockquote>")
 
       expect(paragraphs(model).map(text)).toEqual(["one", "two"])
+    })
+
+    it("quotes the blocks and the inline content of a blockquote in separate paragraphs", async () => {
+      const model = await convert(
+        dom,
+        "<blockquote>\n  intro <b>bold</b>\n  <p>para</p>\n  <blockquote><p>nested</p></blockquote>\n  <ul><li>item</li></ul>\n  outro\n</blockquote>"
+      )
+
+      expect(paragraphs(model).map((p) => [p.formatting.styleAlias, text(p)])).toEqual([
+        [HTML_STYLE_QUOTE, "intro bold"],
+        [HTML_STYLE_QUOTE, "para"],
+        [HTML_STYLE_QUOTE, "nested"],
+        [undefined, "item"],
+        [HTML_STYLE_QUOTE, "outro"],
+      ])
     })
 
     it("puts text after a block element in a new paragraph", async () => {

@@ -147,7 +147,7 @@ async function visitRootNode(node: ChildNode, section: SectionBuilder) {
         await visitParagraphElement(node, blockParagraph(section, HTML_STYLE_CODE), {}, { preformatted: true, trimBefore: true, trimAfter: true })
         break
       case "blockquote":
-        await visitParagraphElement(node, blockParagraph(section, HTML_STYLE_QUOTE), {}, { trimBefore: true, trimAfter: true })
+        await visitBlockquoteElement(node, section)
         break
       case "ul":
       case "ol":
@@ -186,6 +186,54 @@ async function visitRootNode(node: ChildNode, section: SectionBuilder) {
     }
   } else if (node.nodeType === TEXT_NODE) {
     await visitRootInline(node, section)
+  }
+}
+
+/** Elements of a blockquote that are quoted in paragraphs of their own */
+const QUOTE_BLOCK_ELEMENTS = ["p", "div", "h1", "h2", "h3", "h4", "h5", "h6", "pre", "blockquote"]
+
+/** Elements of a blockquote that are converted like root elements */
+const QUOTE_ROOT_ELEMENTS = ["ul", "ol", "table", "hr"]
+
+/** Blockquote: block children become quote paragraphs of their own, inline content between them is grouped in quote paragraphs */
+async function visitBlockquoteElement(node: ChildNode, section: SectionBuilder) {
+  const children = Array.from(node.childNodes)
+  const blockName = (child: ChildNode | undefined) =>
+    child !== undefined && child.nodeType === ELEMENT_NODE && [...QUOTE_BLOCK_ELEMENTS, ...QUOTE_ROOT_ELEMENTS].includes(child.nodeName.toLowerCase())
+      ? child.nodeName.toLowerCase()
+      : null
+  let paragraph: ParagraphBuilder | null = null
+
+  for (let i = 0; i < children.length; i++) {
+    const child = children[i]
+    const name = blockName(child)
+
+    if (name === "blockquote") {
+      await visitBlockquoteElement(child, section)
+    } else if (name !== null && QUOTE_ROOT_ELEMENTS.includes(name)) {
+      await visitRootNode(child, section)
+    } else if (name !== null) {
+      await visitParagraphElement(child, blockParagraph(section, HTML_STYLE_QUOTE), {}, { preformatted: name === "pre", trimBefore: true, trimAfter: true })
+    } else {
+      // white space between block elements does not start a paragraph
+      if (paragraph === null && child.nodeType === TEXT_NODE && !/[^ \t\n\f\r]/.test(child.textContent || "")) {
+        continue
+      }
+      if (paragraph === null) {
+        paragraph = blockParagraph(section, HTML_STYLE_QUOTE)
+      }
+      await visitParagraphElement(
+        child,
+        paragraph,
+        {},
+        {
+          trimBefore: i === 0 || blockName(children[i - 1]) !== null,
+          trimAfter: i === children.length - 1 || blockName(children[i + 1]) !== null,
+        }
+      )
+      continue
+    }
+    paragraph = null
   }
 }
 
