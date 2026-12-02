@@ -10,6 +10,7 @@ export class CommentBuilder extends RTFBuilder<RTFComment> {
   private _author?: string
   private _highlight: "firstWord" | "all" = "all"
   private _lastParagraph: ParagraphBuilder | null = null
+  private _alias?: string
 
   constructor(parent: RTFBuilder<unknown>) {
     super(parent)
@@ -97,8 +98,14 @@ export class CommentBuilder extends RTFBuilder<RTFComment> {
     if (data.content.length === 0) {
       return null
     }
+    // register once: building the document again must not add the comment twice
+    if (this._alias === undefined) {
+      this._alias = this.document.newComment(data)
+    } else {
+      this.document.updateComment(this._alias, data)
+    }
     return {
-      alias: this.document.newComment(data),
+      alias: this._alias,
       ...data,
     }
   }

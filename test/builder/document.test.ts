@@ -278,7 +278,7 @@ describe("RichTextDocumentBuilder", () => {
       expect(model.fontRegistry.get(fontAlias).item.name).toBe("Generated")
     })
 
-    it.fails("bug: a second buildInto() registers the comments again", () => {
+    it("a second buildInto() does not register the comments again", () => {
       const builder = section((s) =>
         s.body.withParagraph((p) =>
           p.withChunk((c) => {

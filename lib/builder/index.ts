@@ -196,6 +196,13 @@ export class RichTextDocumentBuilder {
     this._comments[commentAlias] = { ...comment, alias: commentAlias }
     return commentAlias
   }
+  updateComment(alias: string, comment: Omit<RTFComment, "alias">): this {
+    if (!this._comments[alias]) {
+      throw new Error(`Comment for alias '${alias}' does not exist`)
+    }
+    this._comments[alias] = { ...comment, alias }
+    return this
+  }
 
   buildInto<T extends RichTextDocument<unknown>>(document: T): T {
     document
