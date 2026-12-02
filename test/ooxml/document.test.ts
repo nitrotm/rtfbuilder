@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { RTFCharacterFormatting, inch, mm, pt } from "../../lib"
+import { RTFCharacterFormatting, RTFSectionFormatting, inch, mm, pt } from "../../lib"
 import { RTFSpecialContent } from "../../lib/builder/base"
 import { FIXED_DATE, doc, section, useFixedTime } from "../helpers/fixtures"
 import { Docx, attr, childNames, children, el, els, packageProblems, paragraphText, renderDocx } from "../helpers/ooxml"
@@ -465,6 +465,25 @@ describe("ooxml document.xml", () => {
       const pgNumType = el(sectPr, "w:pgNumType")
 
       expect([attr(pgNumType, "w:fmt"), attr(pgNumType, "w:start")]).toEqual(["lowerRoman", "3"])
+    })
+
+    it("writes a page numbering restart without a page number format", () => {
+      const restartAt = (formatting: Partial<RTFSectionFormatting>) =>
+        els(
+          lastSectPr(
+            renderDocx(
+              section((s) => {
+                s.with(formatting)
+                s.body.withText("x").closeParagraph()
+              })
+            )
+          ),
+          "w:pgNumType"
+        ).map((pgNumType) => [attr(pgNumType, "w:fmt"), attr(pgNumType, "w:start")])
+
+      expect(restartAt({ pageNumberRestart: true, pageNumberStart: 5 })).toEqual([[null, "5"]])
+      expect(restartAt({ pageNumberRestart: true })).toEqual([[null, "1"]])
+      expect(restartAt({ pageNumberStart: 5 })).toEqual([])
     })
 
     it("ends every section but the last with a paragraph holding its properties", () => {

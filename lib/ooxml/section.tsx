@@ -199,8 +199,10 @@ function generateSectionProperties(model: OOXMLDocumentModel, section: RTFSectio
     />
   )
 
-  // Page numbering
-  if (formatting.pageNumberFormat !== undefined) {
+  // Page numbering (w:start restarts the numbering, at 1 unless pageNumberStart says otherwise)
+  const pageNumberStart = formatting.pageNumberRestart ? (formatting.pageNumberStart ?? 1) : undefined
+
+  if (formatting.pageNumberFormat !== undefined || pageNumberStart !== undefined) {
     const numberingMap: Record<RTFSectionFormatting["pageNumberFormat"], string> = {
       decimal: "decimal",
       upperRoman: "upperRoman",
@@ -210,7 +212,7 @@ function generateSectionProperties(model: OOXMLDocumentModel, section: RTFSectio
     }
 
     sectPrChildren.push(
-      <w:pgNumType w:fmt={numberingMap[formatting.pageNumberFormat]} w:start={formatting.pageNumberRestart ? formatting.pageNumberStart : undefined} />
+      <w:pgNumType w:fmt={formatting.pageNumberFormat !== undefined ? numberingMap[formatting.pageNumberFormat] : undefined} w:start={pageNumberStart} />
     )
   }
 
