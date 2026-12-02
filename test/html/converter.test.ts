@@ -359,10 +359,23 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
       await expect(convert(dom, '<p id="x">a <b>b</b></p>')).resolves.toBeDefined()
     })
 
-    it.fails("bug: bookmarks from id attributes are never placed in the content", async () => {
+    it("places bookmarks from id attributes in the content", async () => {
       const model = await convert(dom, '<h2 id="sec">Title</h2>')
 
       expect(paragraphs(model)[0].content.some((chunk) => chunk.bookmarkAlias === "sec")).toBe(true)
+    })
+
+    it("places each bookmark once, on the first content of its element", async () => {
+      const model = await convert(dom, '<p id="x">a <b>b</b></p><p><a id="y" href="https://example.com/">link</a> <img id="z" src="x.png"/></p>')
+      const bookmarked = paragraphs(model).flatMap((p) =>
+        p.content.filter((chunk) => chunk.bookmarkAlias !== undefined).map((chunk) => [chunk.bookmarkAlias, chunkText(chunk), chunk.link?.type])
+      )
+
+      expect(bookmarked).toEqual([
+        ["x", "a ", undefined],
+        ["y", "link", "external"],
+        ["z", "[picture]", undefined],
+      ])
     })
 
     it("keeps the line breaks of pre", async () => {

@@ -1,6 +1,7 @@
 import { RichTextDocumentBuilder } from "../builder"
 import { CommentBuilder } from "../builder/comment"
 import { RTFSpecialContent } from "../builder/base"
+import { CharacterBuilder } from "../builder/character"
 import { ListItemBuilder } from "../builder/list"
 import { ParagraphBuilder } from "../builder/paragraph"
 import { SectionBuilder } from "../builder/section"
@@ -309,7 +310,7 @@ async function visitParagraphElement(
         }
         return
       case "img":
-        paragraph.withPicture(await createPictureDataFromImage(node as HTMLImageElement, "jpeg"))
+        newChunk(paragraph, childBookmark).picture(await createPictureDataFromImage(node as HTMLImageElement, "jpeg"))
         endsWithSpace.set(paragraph, false)
         return
       case "cite":
@@ -369,25 +370,38 @@ async function visitParagraphElement(
       .filter((item) => item.length > 0)
       .map((item) => (item === "\t" ? { special: "tab" } : /^[\r\n]/.test(item) ? { special: "lineBreak" } : item))
 
-    // the bookmark is shared by the descendants of the element: place it once
-    if (options.bookmark?.alias !== undefined) {
-      childParagraph.newChunk().bookmark(options.bookmark.alias)
-      options.bookmark.alias = undefined
-    }
     if (options.externalUrl) {
       for (const item of items) {
         if (typeof item !== "string") {
           childParagraph.withText(item)
-        } else if (options.externalUrl.startsWith("#")) {
-          childParagraph.withBookmarkLink(options.externalUrl.substring(1), item, formatting)
-        } else {
-          childParagraph.withExternalLink(options.externalUrl, item, formatting)
+          continue
         }
+
+        const chunk = newChunk(childParagraph, options.bookmark)
+
+        if (options.externalUrl.startsWith("#")) {
+          chunk.bookmarkLink(options.externalUrl.substring(1))
+        } else {
+          chunk.externalLink(options.externalUrl)
+        }
+        chunk.with(formatting).text(item)
       }
     } else {
-      childParagraph.withText(formatting, ...items)
+      newChunk(childParagraph, options.bookmark).with(formatting)
+      childParagraph.withText(...items)
     }
   }
+}
+
+/** New chunk carrying the pending bookmark, if any: the bookmark is shared by the descendants of the element and placed once */
+function newChunk(paragraph: ParagraphBuilder, bookmark?: { alias?: string }): CharacterBuilder {
+  const chunk = paragraph.newChunk()
+
+  if (bookmark?.alias !== undefined) {
+    chunk.bookmark(bookmark.alias)
+    bookmark.alias = undefined
+  }
+  return chunk
 }
 
 function normalizeText(text: string, trimBefore?: boolean, trimAfter?: boolean): string {
