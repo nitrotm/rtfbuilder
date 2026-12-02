@@ -266,13 +266,16 @@ describe("RichTextDocumentBuilder", () => {
       expect(() => builder.typography({ tabWidth: pt(36) })).toThrow("Typography settings must be defined before adding content")
     })
 
-    it.fails("bug: newColor() overwrites an explicit alias it collides with", () => {
-      const builder = doc((b) => b.withColor("c2", RED))
+    it("newColor() and newFont() do not overwrite an explicit alias", () => {
+      const builder = doc((b) => b.withColor("c2", RED).withFont("f1", { name: "Explicit", family: "swiss" }))
       const alias = builder.newColor(BLUE)
-      const registry = buildModel(builder).colorRegistry
+      const fontAlias = builder.newFont({ name: "Generated", family: "roman" })
+      const model = buildModel(builder)
 
-      expect(registry.get("c2").item).toEqual(RED)
-      expect(registry.get(alias).item).toEqual(BLUE)
+      expect(model.colorRegistry.get("c2").item).toEqual(RED)
+      expect(model.colorRegistry.get(alias).item).toEqual(BLUE)
+      expect(model.fontRegistry.get("f1").item.name).toBe("Explicit")
+      expect(model.fontRegistry.get(fontAlias).item.name).toBe("Generated")
     })
 
     it.fails("bug: a second buildInto() registers the comments again", () => {

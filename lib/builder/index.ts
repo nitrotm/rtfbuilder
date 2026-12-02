@@ -4,6 +4,16 @@ import { mm, toTwip } from "../utils"
 
 import { SectionBuilder } from "./section"
 
+/** Generated alias that does not overwrite an alias already in the record */
+function newAlias(record: Record<string, unknown>, prefix: string): string {
+  let n = Object.keys(record).length + 1
+
+  while (`${prefix}${n}` in record) {
+    n++
+  }
+  return `${prefix}${n}`
+}
+
 export class RichTextDocumentBuilder {
   // Document metadata and settings
   private _charset: RTFCharset = "ansi"
@@ -102,7 +112,7 @@ export class RichTextDocumentBuilder {
   }
 
   newVariable(value: string): string {
-    const name = `v${Object.keys(this._variables).length + 1}`
+    const name = newAlias(this._variables, "v")
 
     this._variables[name] = value
     return name
@@ -113,7 +123,7 @@ export class RichTextDocumentBuilder {
   }
 
   newColor(value: RTFColor): string {
-    const alias = `c${Object.keys(this._colors).length + 1}`
+    const alias = newAlias(this._colors, "c")
 
     this._colors[alias] = value
     return alias
@@ -124,7 +134,7 @@ export class RichTextDocumentBuilder {
   }
 
   newFont(value: RTFFont): string {
-    const alias = `f${Object.keys(this._fonts).length + 1}`
+    const alias = newAlias(this._fonts, "f")
 
     this._fonts[alias] = value
     return alias
@@ -135,7 +145,7 @@ export class RichTextDocumentBuilder {
   }
 
   newStyle(value: RTFStyle): string {
-    const alias = `s${Object.keys(this._styles).length + 1}`
+    const alias = newAlias(this._styles, "s")
 
     this._styles[alias] = value
     return alias
@@ -157,7 +167,7 @@ export class RichTextDocumentBuilder {
   }
 
   newList(): string {
-    const listAlias = `li${Object.keys(this._lists).length + 1}`
+    const listAlias = newAlias(this._lists, "li")
 
     this._lists[listAlias] = {
       levels: [],
@@ -181,7 +191,7 @@ export class RichTextDocumentBuilder {
   }
 
   newComment(comment: Omit<RTFComment, "alias">): string {
-    const commentAlias = `cm${Object.keys(this._comments).length + 1}`
+    const commentAlias = newAlias(this._comments, "cm")
 
     this._comments[commentAlias] = { ...comment, alias: commentAlias }
     return commentAlias
