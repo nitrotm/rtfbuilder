@@ -300,7 +300,7 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
       expect(xsdProblems(docx)).toEqual([])
     })
 
-    it.fails("bug: the font alternate name is written after the family", () => {
+    it("writes the font alternate name before the family", () => {
       const docx = renderDocx(doc((b) => b.withFont("sans", { name: "Arial", family: "swiss", falt: "Helvetica" })))
 
       expect(xsdProblems(docx)).toEqual([])

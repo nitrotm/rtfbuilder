@@ -276,6 +276,11 @@ export function generateFontTable(model: OOXMLDocumentModel): string {
 
     const fontChildren: JSX.IntrinsicElements[] = []
 
+    // Add font alternate name if present
+    if (font.falt) {
+      fontChildren.push(<w:altName w:val={font.falt} />)
+    }
+
     // <w:charset w:val="00" w:characterSet="windows-1252" />
     // <w:charset w:val="01" w:characterSet="utf-8" />
     // <w:charset w:val="02" />
@@ -303,11 +308,6 @@ export function generateFontTable(model: OOXMLDocumentModel): string {
     // Add font signature - use defaults for now
     // In a full implementation, this would be based on the actual font characteristics
     // fontChildren.push(<w:sig w:usb="E0002AFF" w:usb1="C0007841" w:usb2="00000009" w:usb3="00000000" w:csb0="000001FF" w:csb1="00000000" />)
-
-    // Add font alternate name if present
-    if (font.falt) {
-      fontChildren.push(<w:altName w:val={font.falt} />)
-    }
 
     fonts.push(<w:font {...fontProps}>{fontChildren}</w:font>)
   }
