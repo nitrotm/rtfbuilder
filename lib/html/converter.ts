@@ -256,7 +256,8 @@ async function visitParagraphElement(
   paragraph: ParagraphBuilder,
   formatting: Partial<RTFCharacterFormatting>,
   options: Partial<{
-    bookmarkAlias: string
+    /** bookmark of the closest element with an id, placed with the first content of that element */
+    bookmark: { alias?: string }
     externalUrl: string
     comment: CommentBuilder
     /** keep white space and line breaks (inside <pre>) */
@@ -270,7 +271,8 @@ async function visitParagraphElement(
   if (node.nodeType === ELEMENT_NODE) {
     const el = node as Element
     const childFormatting = { ...formatting }
-    const childBookmarkAlias = el.getAttribute("id") || options.bookmarkAlias
+    const id = el.getAttribute("id")
+    const childBookmark = id ? { alias: id } : options.bookmark
     const childExternalUrl = el.nodeName.toLowerCase() === "a" ? el.getAttribute("href") || options.externalUrl : options.externalUrl
     let childComment = options.comment
 
@@ -328,7 +330,7 @@ async function visitParagraphElement(
 
     for (const child of iterator(node.childNodes)) {
       await visitParagraphElement(child, childParagraph, childFormatting, {
-        bookmarkAlias: childBookmarkAlias,
+        bookmark: childBookmark,
         externalUrl: childExternalUrl,
         comment: childComment,
         preformatted: options.preformatted,
@@ -367,8 +369,10 @@ async function visitParagraphElement(
       .filter((item) => item.length > 0)
       .map((item) => (item === "\t" ? { special: "tab" } : /^[\r\n]/.test(item) ? { special: "lineBreak" } : item))
 
-    if (options.bookmarkAlias) {
-      childParagraph.newChunk().bookmark(options.bookmarkAlias)
+    // the bookmark is shared by the descendants of the element: place it once
+    if (options.bookmark?.alias !== undefined) {
+      childParagraph.newChunk().bookmark(options.bookmark.alias)
+      options.bookmark.alias = undefined
     }
     if (options.externalUrl) {
       for (const item of items) {

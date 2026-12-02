@@ -355,7 +355,7 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
       expect(text(paragraphs(model)[0])).toBe("one")
     })
 
-    it.fails("bug: an id on an element with several text nodes throws a duplicate bookmark error", async () => {
+    it("accepts an id on an element with several text nodes", async () => {
       await expect(convert(dom, '<p id="x">a <b>b</b></p>')).resolves.toBeDefined()
     })
 
