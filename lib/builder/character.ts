@@ -34,9 +34,6 @@ export class CharacterBuilder extends RTFBuilder<RTFCharacterElement> {
   get empty(): boolean {
     return this._children.length === 0
   }
-  get formatting(): Partial<RTFCharacterFormatting> {
-    return this._formatting
-  }
   get link(): RTFHyperlink | undefined {
     return this._link
   }

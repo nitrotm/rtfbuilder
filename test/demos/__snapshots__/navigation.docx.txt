@@ -422,10 +422,8 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:r>
         <w:rPr>
           <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
-          <w:color w:val="0000ff" />
           <w:sz w:val="24" />
           <w:szCs w:val="24" />
-          <w:u w:val="single" />
         </w:rPr>
         <w:t xml:space="preserve"> for more information.</w:t>
       </w:r>
@@ -696,10 +694,8 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:r>
         <w:rPr>
           <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
-          <w:color w:val="0000ff" />
           <w:sz w:val="24" />
           <w:szCs w:val="24" />
-          <w:u w:val="single" />
         </w:rPr>
         <w:t xml:space="preserve"> (simple.rtf in current directory)</w:t>
       </w:r>

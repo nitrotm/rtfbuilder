@@ -183,10 +183,8 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:r>
         <w:rPr>
           <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
-          <w:color w:val="0064c8" />
           <w:sz w:val="24" />
           <w:szCs w:val="24" />
-          <w:u w:val="single" />
         </w:rPr>
         <w:t xml:space="preserve"> and </w:t>
       </w:r>
@@ -205,10 +203,8 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:r>
         <w:rPr>
           <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
-          <w:color w:val="0064c8" />
           <w:sz w:val="24" />
           <w:szCs w:val="24" />
-          <w:u w:val="single" />
         </w:rPr>
         <w:t xml:space="preserve"> are great development resources.</w:t>
       </w:r>
@@ -278,7 +274,6 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:r>
         <w:rPr>
           <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
-          <w:b />
           <w:sz w:val="24" />
           <w:szCs w:val="24" />
         </w:rPr>
@@ -314,7 +309,6 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:r>
         <w:rPr>
           <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
-          <w:color w:val="0064c8" />
           <w:sz w:val="24" />
           <w:szCs w:val="24" />
         </w:rPr>
@@ -351,8 +345,6 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:r>
         <w:rPr>
           <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
-          <w:b />
-          <w:color w:val="009600" />
           <w:sz w:val="24" />
           <w:szCs w:val="24" />
         </w:rPr>
