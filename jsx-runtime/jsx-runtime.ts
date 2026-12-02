@@ -76,10 +76,16 @@ class XmlElement extends XmlFragment {
   }
 }
 
+/** Children of an element as a list: a single child is kept even when falsy (0, ""), only a missing one gives no children */
+function childList(children: unknown): (Element | XmlComment | XmlCData | string | number | boolean)[] {
+  if (children === undefined || children === null) return []
+  return Array.isArray(children) ? children : [children as Element | XmlComment | XmlCData | string | number | boolean]
+}
+
 /** stringifies a JSX tree */
 export const jsx = (name: string | ((props: unknown) => unknown), { children, ...props }: Record<string, unknown>) => {
   // JSX fragment
-  if (name === undefined || name === Fragment) return new XmlFragment(children ? (Array.isArray(children) ? children : [children]) : [])
+  if (name === undefined || name === Fragment) return new XmlFragment(childList(children))
 
   // special components
   if (name === Comment) return new XmlComment(children)
@@ -89,7 +95,7 @@ export const jsx = (name: string | ((props: unknown) => unknown), { children, ..
   if (typeof name === "function") {
     throw new Error("Custom components are not supported in this JSX runtime.")
   }
-  return new XmlElement(name, props, children ? (Array.isArray(children) ? children : [children]) : [])
+  return new XmlElement(name, props, childList(children))
 }
 
 export { jsx as jsxs }

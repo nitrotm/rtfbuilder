@@ -114,6 +114,16 @@ describe("jsx runtime", () => {
       expect(() => xml("w:r", { children: [[undefined]] })).not.toThrow()
     })
 
+    it("writes a single zero child, in elements and fragments", () => {
+      expect(xml("wp:posOffset", { children: 0 })).toBe("<wp:posOffset>0</wp:posOffset>")
+      expect(String(jsx(Fragment, { children: 0 }))).toBe("0")
+      expect(xml("w:r", { children: [0, 1] })).toBe("<w:r>01</w:r>")
+    })
+
+    it("self-closes an element whose single child is an empty string", () => {
+      expect(xml("w:t", { children: "" })).toBe("<w:t />")
+    })
+
     it("drops characters that are illegal in XML", () => {
       expect(xml("w:t", { children: "a\u0001b\u000Bc" })).not.toMatch(ILLEGAL_XML_CHARS)
       expect(xml("a", { v: "a\u0001b" })).not.toMatch(ILLEGAL_XML_CHARS)
