@@ -441,6 +441,17 @@ describe("pictures", () => {
     expect(plainText(rtf)).toBe("")
   })
 
+  it("writes the alternative text and title as picture shape properties", () => {
+    const pict = onlyGroup(rtfOf(section((s) => s.body.withPicture(PNG_PICTURE, { altText: "A {red} square", title: "Logo" }))), "pict")
+    const properties = findGroups(onlyGroup(pict, "picprop"), "sp").map((sp) => [literalText(onlyGroup(sp, "sn")), literalText(onlyGroup(sp, "sv"))])
+
+    expect(properties).toEqual([
+      ["wzDescription", "A {red} square"],
+      ["wzName", "Logo"],
+    ])
+    expect(controlWords(pict).slice(0, 2)).toEqual(["\\pict", "\\picprop"])
+  })
+
   it("embeds JPEG pictures with \\jpegblip", () => {
     const pict = onlyGroup(rtfOf(section((s) => s.body.withPicture(JPEG_PICTURE))), "pict")
 
@@ -789,6 +800,42 @@ describe("lists", () => {
 
     expect(words).toContain("\\ls1")
     expect(words).toContain("\\ls2")
+  })
+})
+
+describe("captions", () => {
+  it("writes the caption and description of a table in its row definitions", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withTable((t) =>
+          t
+            .caption("Sales")
+            .description("Sales {by} month")
+            .withRow((r) => r.newCell().withText("x"))
+        )
+      )
+    )
+
+    expect(findGroups(rows(rtf)[0], "tblcaption").map(literalText)).toEqual(["Sales"])
+    expect(findGroups(rows(rtf)[0], "tbldescription").map(literalText)).toEqual(["Sales {by} month"])
+    expect(plainText(rtf)).toBe("x|\n")
+  })
+
+  it("writes numbered caption paragraphs with a sequence field, and references to them", () => {
+    const rtf = rtfOf(
+      section((s) => {
+        s.body.withTable((t) => t.withCaptionParagraph("Sales").withRow((r) => r.newCell().withText("x")))
+        s.body.withPicture(PNG_PICTURE).closeParagraph()
+        s.body.withCaption("Figure", "Logo", { bookmark: "logo" })
+        s.body.withText("See ", { special: "ref", bookmark: "logo" }, ".")
+      })
+    )
+    const caption = findGroups(onlyGroup(rtf, "stylesheet"), "s").find((group) => literalText(group) === "caption;")!
+    const fields = findGroups(bodyOf(rtf), "fldinst").map((group) => literalText(group).trim())
+
+    expect(fields).toEqual(["SEQ Table \\* ARABIC", "SEQ Figure \\* ARABIC", "REF logo \\h"])
+    expect(countWord(bodyWords(rtf), controlWords(caption)[0].slice(1))).toBe(2)
+    expect(plainText(rtf)).toBe("Table 1: Sales\nx|\n\nFigure 1: Logo\nSee Figure 1.")
   })
 })
 

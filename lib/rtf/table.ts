@@ -2,7 +2,7 @@ import { RichTextDocumentModel } from "../document"
 import { RTFTableCellFormatting, RTFTableElement, RTFTableFormatting, RTFTableRow, RTFTableRowFlag, RTFTableRowFormatting } from "../types"
 import { computeTableGeometry, mergeCellBorders, RTFTableGeometry, toTwip } from "../utils"
 
-import { generateBorderStyle, generateElements, SectionGeometry } from "./base"
+import { escapeRTFText, generateBorderStyle, generateElements, SectionGeometry } from "./base"
 
 /** Generate table cell formatting control words */
 export function generateTableCellFormatting(model: RichTextDocumentModel, formatting: Partial<RTFTableCellFormatting>): string {
@@ -91,6 +91,10 @@ export function generateTableRowFormatting(
   const flags: RTFTableRowFlag[] = formatting.flags || []
 
   flags.forEach((flag) => parts.push(flagsMap[flag] || ""))
+
+  // Title and description of the table for accessibility, starred: readers that do not know them (LibreOffice) skip them
+  if (tableFormatting.caption !== undefined) parts.push(`{\\*\\tblcaption ${escapeRTFText(tableFormatting.caption)}}`)
+  if (tableFormatting.description !== undefined) parts.push(`{\\*\\tbldescription ${escapeRTFText(tableFormatting.description)}}`)
   return parts.join("")
 }
 

@@ -186,6 +186,24 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
     expect(xsdProblems(docx)).toEqual([])
   })
 
+  it("validates picture alternative texts, table captions and caption paragraphs", () => {
+    const docx = renderDocx(
+      section((s) => {
+        s.body.withTable((t) =>
+          t
+            .caption("Sales")
+            .description("Sales by month")
+            .withCaptionParagraph("Sales")
+            .withRow((r) => r.newCell().withCaption("Figure", "In a cell"))
+        )
+        s.body.withPicture(PNG_PICTURE, { ...SIZE, altText: "A square", title: "Logo" }).closeParagraph()
+        s.body.withCaption("Figure", "Logo", { bookmark: "logo" })
+      })
+    )
+
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
   it("validates general fields and tables of contents", () => {
     const docx = renderDocx(
       doc((b) => {

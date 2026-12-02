@@ -48,8 +48,11 @@ builder.withSection((section) => {
     .withPicture(pictureData, {
       displayWidth: inch(1),
       displayHeight: inch(1),
+      altText: "A small sample picture scaled to one inch",
+      title: "Sample picture",
     })
     .closeParagraph()
+  section.body.withCaption("Figure", "The sample picture with an alternative text and a numbered caption")
 
   section.body
     .withText("Scaled to 2 inches wide, 1 inch tall: ")

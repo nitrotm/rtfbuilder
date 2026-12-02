@@ -290,6 +290,43 @@ describe("ooxml elements", () => {
     })
   })
 
+  describe("captions", () => {
+    it("writes the caption and description of a table after its cell margins", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withTable((t) =>
+            t
+              .caption("Sales")
+              .description("By month")
+              .withRow((r) => r.newCell().withText("x"))
+          )
+        )
+      )
+      const tblPr = el(docx.xml("word/document.xml"), "w:tblPr")
+
+      expect(childNames(tblPr).slice(-3)).toEqual(["tblCellMar", "tblCaption", "tblDescription"])
+      expect([attr(el(tblPr, "w:tblCaption"), "w:val"), attr(el(tblPr, "w:tblDescription"), "w:val")]).toEqual(["Sales", "By month"])
+    })
+
+    it("writes caption paragraphs above or below their table in the caption style", () => {
+      const docx = renderDocx(
+        section((s) => {
+          s.body.withTable((t) => t.withCaptionParagraph("Sales").withRow((r) => r.newCell().withText("a")))
+          s.body.withTable((t) =>
+            t.withCaptionParagraph("Costs", { position: "below", label: "Tab.", numbered: false }).withRow((r) => r.newCell().withText("b"))
+          )
+        })
+      )
+      const body = el(docx.xml("word/document.xml"), "w:body")
+
+      expect(childNames(body).slice(0, 4)).toEqual(["p", "tbl", "tbl", "p"])
+      expect(children(body, "w:p").map((p) => [attr(el(p, "w:pStyle"), "w:val"), paragraphText(p)])).toEqual([
+        ["caption", "Table 1: Sales"],
+        ["caption", "Costs"],
+      ])
+    })
+  })
+
   describe("pictures", () => {
     it("writes an inline drawing sized in EMU", () => {
       const docx = renderDocx(section((s) => s.body.withPicture(PNG_PICTURE, { displayWidth: inch(1), displayHeight: pt(36) }).closeParagraph()))
@@ -300,6 +337,21 @@ describe("ooxml elements", () => {
       expect(els(el(document, "w:r"), "w:drawing")).toHaveLength(1)
       expect([extent.getAttribute("cx"), extent.getAttribute("cy")]).toEqual(["914400", "457200"])
       expect([ext.getAttribute("cx"), ext.getAttribute("cy")]).toEqual(["914400", "457200"])
+    })
+
+    it("writes the alternative text and title of a picture", () => {
+      const docx = renderDocx(
+        section((s) => s.body.withPicture(PNG_PICTURE, { altText: "A <red> square", title: "Logo" }).withPicture(JPEG_PICTURE).closeParagraph())
+      )
+      const document = docx.xml("word/document.xml")
+      const props = [...els(document, "wp:docPr"), ...els(document, "pic:cNvPr")].map((e) => [e.getAttribute("descr"), e.getAttribute("title")])
+
+      expect(props).toEqual([
+        ["A <red> square", "Logo"],
+        ["", ""],
+        ["A <red> square", "Logo"],
+        ["", ""],
+      ])
     })
 
     it("embeds the picture through an image relationship", () => {

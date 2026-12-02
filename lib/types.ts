@@ -182,6 +182,8 @@ export type RTFPictureFormatting = {
   cropBottom: number // \piccropbN - pixels to crop from bottom
   cropLeft: number // \piccroplN - pixels to crop from left
   cropRight: number // \piccroprN - pixels to crop from right
+  altText: string // {\sp{\sn wzDescription}} / wp:docPr descr - text alternative for readers that cannot see the picture
+  title: string // {\sp{\sn wzName}} / wp:docPr title - title of the picture
 }
 
 /** Raw text element */
@@ -380,8 +382,8 @@ export type RTFTableFormatting = {
   // Table type and alignment
   align: "left" | "center" | "right" // \trqc, \trql, \trqr - Table alignment
   nestedLevel: number // \itapN - Nesting level (0=document, 1=table, 2=nested, etc.)
-  // tableCaption: string // \tblcaption - Table caption
-  // tableDescription: string // \tbldescription - Table description
+  caption: string // {\*\tblcaption} / w:tblCaption - title of the table for accessibility (not displayed)
+  description: string // {\*\tbldescription} / w:tblDescription - description of the table for accessibility (not displayed)
 
   // Table dimensions and sizing
   width: RTFSize // fixed table width (default: the content width between the left and right indents)

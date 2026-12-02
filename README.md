@@ -195,6 +195,20 @@ section.body.withList((list) => {
 
 ### Advanced Features
 
+#### Pictures and captions
+
+```typescript
+// alternative text and title for accessibility, then a numbered caption ("Figure 1: ...")
+section.body.withPicture(pictureData, { displayWidth: inch(2), altText: "Sales by month", title: "Chart" }).closeParagraph();
+section.body.withCaption("Figure", "Sales by month", { bookmark: "chart" }); // { special: "ref", bookmark: "chart" } shows "Figure 1"
+
+section.body.withTable((table) => {
+  table.caption("Sales").description("Sales by month"); // for accessibility (not displayed)
+  table.withCaptionParagraph("Sales by month"); // visible "Table 1: ..." above the table (position: "below" for below)
+  table.withRow((row) => row.newCell().withText("..."));
+});
+```
+
 #### Footnotes and Endnotes
 
 ```typescript

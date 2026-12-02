@@ -18,7 +18,7 @@ import {
   HtmlConverterOptions,
 } from "../../lib/html"
 import { RTFCharacterElement, RTFElement, RTFParagraphElement, RTFTableElement } from "../../lib/types"
-import { createPictureDataFromImage } from "../../lib/utils"
+import { createPictureDataFromImage, pt } from "../../lib/utils"
 import { RTF_DOCUMENT_VALIDATOR } from "../../lib/validation"
 import { JPEG_PICTURE, PNG_PICTURE, section } from "../helpers/fixtures"
 import { DOMS, HAPPY_DOM, HtmlDom, page, XMLDOM } from "../helpers/html"
@@ -683,6 +683,20 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
       )
 
       expect(paragraphs(model).map(text)).toEqual(["[picture]", "Figure 1", "Table 1"])
+      expect(
+        paragraphs(model)
+          .map((p) => p.formatting.styleAlias)
+          .slice(1)
+      ).toEqual(["caption", "caption"])
+      expect(tables(model)[0].formatting.caption).toBe("Table 1")
+      expect(model.styleRegistry.get("caption").item.characterFormatting).toEqual({ italic: true, fontSize: pt(10) })
+    })
+
+    it("writes the alternative text and title of images", async () => {
+      const model = await convert(dom, '<p><img src="x.png" alt=" a  diagram " title="Flow"/><img src="y.png"/></p>', { loadImage: async () => JPEG_PICTURE })
+      const items = paragraphs(model)[0].content.flatMap((chunk) => chunk.content)
+
+      expect(items.map((item) => item.type === "picture" && item.formatting)).toEqual([{ altText: "a diagram", title: "Flow" }, {}])
     })
 
     it("converts each nested list into a list of its own, so that sibling ordered lists restart", async () => {

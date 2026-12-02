@@ -114,7 +114,76 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           <w:sz w:val="24" />
           <w:szCs w:val="24" />
         </w:rPr>
-        <w:t>A simple table with headers and data:</w:t>
+        <w:t>A simple table with headers and data, a numbered caption and a description for accessibility:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="caption" />
+        <w:spacing w:before="80" w:after="200" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="20" />
+          <w:szCs w:val="20" />
+        </w:rPr>
+        <w:t xml:space="preserve">Table </w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="20" />
+          <w:szCs w:val="20" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="begin" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="20" />
+          <w:szCs w:val="20" />
+        </w:rPr>
+        <w:instrText xml:space="preserve"> SEQ Table \* ARABIC </w:instrText>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="20" />
+          <w:szCs w:val="20" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="separate" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="20" />
+          <w:szCs w:val="20" />
+        </w:rPr>
+        <w:t>1</w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="20" />
+          <w:szCs w:val="20" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="end" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="20" />
+          <w:szCs w:val="20" />
+        </w:rPr>
+        <w:t>: People and the city they live in</w:t>
       </w:r>
     </w:p>
     <w:tbl>
@@ -129,6 +198,8 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           <w:bottom w:type="dxa" w:w="0" />
           <w:end w:type="dxa" w:w="0" />
         </w:tblCellMar>
+        <w:tblCaption w:val="People" />
+        <w:tblDescription w:val="Name, age and city of three people" />
       </w:tblPr>
       <w:tblGrid>
         <w:gridCol w:w="3212" />
@@ -2594,6 +2665,20 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:b />
       <w:sz w:val="48" />
       <w:szCs w:val="48" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="caption">
+    <w:name w:val="caption" />
+    <w:basedOn w:val="default" />
+    <w:next w:val="default" />
+    <w:qFormat />
+    <w:pPr>
+      <w:spacing w:before="80" w:after="200" />
+    </w:pPr>
+    <w:rPr>
+      <w:i />
+      <w:sz w:val="20" />
+      <w:szCs w:val="20" />
     </w:rPr>
   </w:style>
 </w:styles>

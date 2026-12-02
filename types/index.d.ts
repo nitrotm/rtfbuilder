@@ -130,6 +130,8 @@ declare global {
       "w:tbl": { children?: any }
       "w:tblBorders": { children?: any }
       "w:tblCellMar": { children?: any }
+      "w:tblCaption": { "w:val": string }
+      "w:tblDescription": { "w:val": string }
       "w:tblCellSpacing": { "w:w": number; "w:type": string }
       "w:tblGrid": { children?: any }
       "w:tblHeader": { "w:val"?: boolean }

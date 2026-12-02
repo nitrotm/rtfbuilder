@@ -57,14 +57,21 @@ const INFO_PROPERTIES: Record<string, keyof RTFDocumentInfo> = {
   comments: "comment",
 }
 
-/** Plain text of a paragraph (text, tabs as spaces, non-breaking spaces and hyphens), without notes and fields */
-export function paragraphText(paragraph: RTFParagraphElement): string {
+/**
+ * Plain text of a paragraph (text, tabs as spaces, non-breaking spaces and hyphens, the numbers of sequence fields when the
+ * results are known), without notes and other fields
+ */
+export function paragraphText(paragraph: RTFParagraphElement, results?: FieldResults): string {
   return paragraph.content
     .flatMap((chunk) => chunk.content)
     .map((item) => {
       switch (item.type) {
         case "text":
           return item.text
+        case "field":
+          return item.field.kind === "sequence" && results !== undefined
+            ? formatNumber(results.sequences.get(item) ?? 1, item.field.format ?? "decimal")
+            : (item.result ?? "")
         case "tab":
         case "nonBreakingSpace":
           return " "
@@ -138,7 +145,7 @@ export function computeFieldResults(model: RichTextDocumentModel): FieldResults 
         bookmark = { name: `_Toc${bookmarkCount + 1}`, number: ++bookmarkCount }
         results.headingBookmarks.set(heading.paragraph, bookmark)
       }
-      entries.push({ level: heading.level, text: paragraphText(heading.paragraph), bookmark: bookmark.name })
+      entries.push({ level: heading.level, text: paragraphText(heading.paragraph, results), bookmark: bookmark.name })
     }
     results.tableOfContents.set(table, entries)
     results.updateOnOpen ||= table.updateOnOpen !== false
@@ -211,7 +218,7 @@ function bookmarkText(model: RichTextDocumentModel, alias: string): string {
       const chunks = paragraph.content.filter((chunk) => chunk.bookmarkAlias === alias)
 
       if (chunks.length > 0) {
-        text = paragraphText({ ...paragraph, content: chunks })
+        text = paragraphText({ ...paragraph, content: chunks }, fieldResults(model))
       }
     }
   })

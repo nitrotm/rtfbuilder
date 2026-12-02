@@ -282,12 +282,12 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           <wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0">
             <wp:extent cx="914400" cy="914400" />
             <wp:effectExtent l="0" t="0" r="0" b="0" />
-            <wp:docPr id="3" name="Image" descr="" title="" />
+            <wp:docPr id="3" name="Image" descr="A small sample picture scaled to one inch" title="Sample picture" />
             <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
               <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
                 <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
                   <pic:nvPicPr>
-                    <pic:cNvPr id="3" name="Image" descr="" title="" />
+                    <pic:cNvPr id="3" name="Image" descr="A small sample picture scaled to one inch" title="Sample picture" />
                     <pic:cNvPicPr>
                       <a:picLocks noChangeAspect="1" noChangeArrowheads="1" />
                     </pic:cNvPicPr>
@@ -314,6 +314,75 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
             </a:graphic>
           </wp:inline>
         </w:drawing>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="caption" />
+        <w:spacing w:before="80" w:after="200" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="20" />
+          <w:szCs w:val="20" />
+        </w:rPr>
+        <w:t xml:space="preserve">Figure </w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="20" />
+          <w:szCs w:val="20" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="begin" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="20" />
+          <w:szCs w:val="20" />
+        </w:rPr>
+        <w:instrText xml:space="preserve"> SEQ Figure \* ARABIC </w:instrText>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="20" />
+          <w:szCs w:val="20" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="separate" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="20" />
+          <w:szCs w:val="20" />
+        </w:rPr>
+        <w:t>1</w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="20" />
+          <w:szCs w:val="20" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="end" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="20" />
+          <w:szCs w:val="20" />
+        </w:rPr>
+        <w:t>: The sample picture with an alternative text and a numbered caption</w:t>
       </w:r>
     </w:p>
     <w:p>
@@ -1201,6 +1270,20 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:b />
       <w:sz w:val="48" />
       <w:szCs w:val="48" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="caption">
+    <w:name w:val="caption" />
+    <w:basedOn w:val="default" />
+    <w:next w:val="default" />
+    <w:qFormat />
+    <w:pPr>
+      <w:spacing w:before="80" w:after="200" />
+    </w:pPr>
+    <w:rPr>
+      <w:i />
+      <w:sz w:val="20" />
+      <w:szCs w:val="20" />
     </w:rPr>
   </w:style>
 </w:styles>

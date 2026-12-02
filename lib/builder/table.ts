@@ -2,6 +2,7 @@ import {
   RTFBorder,
   RTFCharacterFormatting,
   RTFColumnBreakElement,
+  RTFContainerElement,
   RTFElement,
   RTFPictureData,
   RTFPictureFormatting,
@@ -21,11 +22,13 @@ import { pt } from "../utils"
 import { RTFBuilder, RTFTextItem } from "./base"
 import { ListBuilder } from "./list"
 import { ParagraphBuilder } from "./paragraph"
+import { CaptionOptions, captionParagraph } from "./styles"
 
-export class TableBuilder extends RTFBuilder<RTFTableElement> {
+export class TableBuilder extends RTFBuilder<RTFTableElement | RTFContainerElement> {
   private readonly _children: TableRowBuilder[] = []
   private readonly _columns: Partial<RTFTableColumn>[] = []
   private readonly _formatting: Partial<RTFTableFormatting> = {}
+  private _caption: { paragraph: ParagraphBuilder; position: "above" | "below" } | null = null
 
   constructor(
     parent: RTFBuilder<unknown>,
@@ -142,18 +145,53 @@ export class TableBuilder extends RTFBuilder<RTFTableElement> {
     return this
   }
 
+  /** Title of the table for accessibility (not displayed, see withCaptionParagraph for a visible caption) */
+  caption(text: string): this {
+    this._formatting.caption = text
+    return this
+  }
+
+  /** Description of the table for accessibility (not displayed) */
+  description(text: string): this {
+    this._formatting.description = text
+    return this
+  }
+
+  /**
+   * Visible caption paragraph above (or below) the table, in the built-in caption style: "Table 1: text" with a sequence
+   * field numbering the tables (or the label asked), or the text alone when not numbered
+   */
+  withCaptionParagraph(text: string, options: Partial<CaptionOptions & { position: "above" | "below"; label: string }> = {}): this {
+    const { position = "above", label = "Table", ...captionOptions } = options
+
+    this._caption = { paragraph: captionParagraph(new ParagraphBuilder(this), label, text, captionOptions), position }
+    return this
+  }
+
   with(formatting: Partial<RTFTableFormatting>): this {
     Object.assign(this._formatting, formatting)
     return this
   }
 
-  build(): RTFTableElement {
-    return {
+  /** The table, in a container with its caption paragraph when it has one */
+  build(): RTFTableElement | RTFContainerElement {
+    const table: RTFTableElement = {
       type: "table",
       formatting: this._formatting,
       columns: this._columns,
       rows: this._children.map((x) => x.build()),
     }
+
+    if (this._caption === null) {
+      return table
+    }
+
+    const caption = this._caption.paragraph.build()
+
+    if (caption === null) {
+      return table
+    }
+    return { type: "container", content: this._caption.position === "above" ? [caption, table] : [table, caption] }
   }
 }
 
@@ -304,6 +342,13 @@ export class TableCellBuilder extends RTFBuilder<RTFTableCell> {
 
   withParagraph(f: (builder: ParagraphBuilder) => void): this {
     f(this.newParagraph())
+    this._lastParagraph = null
+    return this
+  }
+
+  /** Caption paragraph, in the built-in caption style: "Figure 1: text" with a sequence field numbering the label */
+  withCaption(label: string, text: string, options: Partial<CaptionOptions> = {}): this {
+    captionParagraph(this.newParagraph(), label, text, options)
     this._lastParagraph = null
     return this
   }

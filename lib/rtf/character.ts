@@ -305,8 +305,15 @@ export function generatePicture(_model: RichTextDocumentModel, _geometry: Sectio
   const formatting = element.formatting
   const parts: string[] = []
 
-  // Start picture group
+  // Start picture group, with the alternative text and title as shape properties (as Word and LibreOffice write them: the
+  // title is wzName; LibreOffice does not read them back from inline pictures)
   parts.push("{\\pict")
+  if (formatting.altText !== undefined || formatting.title !== undefined) {
+    parts.push("{\\*\\picprop")
+    if (formatting.altText !== undefined) parts.push(`{\\sp{\\sn wzDescription}{\\sv ${escapeRTFText(formatting.altText)}}}`)
+    if (formatting.title !== undefined) parts.push(`{\\sp{\\sn wzName}{\\sv ${escapeRTFText(formatting.title)}}}`)
+    parts.push("}")
+  }
 
   // Picture preamble
   const formatMap: Record<RTFPictureType, string> = {

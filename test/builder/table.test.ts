@@ -212,6 +212,49 @@ describe("TableBuilder", () => {
     })
   })
 
+  describe("captions", () => {
+    it("sets the caption and description of a table for accessibility", () => {
+      expect(table((t) => t.caption("Sales").description("By month")).formatting).toEqual({ nestedLevel: 0, caption: "Sales", description: "By month" })
+    })
+
+    it("builds a table with its caption paragraph above or below it", () => {
+      const [above, below] = body(
+        section((s) =>
+          s.body
+            .withTable((t) => t.withCaptionParagraph("Sales", { bookmark: "sales" }).withRow((r) => r.newCell().withText("a")))
+            .withTable((t) => t.withCaptionParagraph("Costs", { position: "below", numbered: false }).withRow((r) => r.newCell().withText("b")))
+        )
+      )
+
+      expect(above.type === "container" && above.content.map((e) => e.type)).toEqual(["paragraph", "table"])
+      expect(below.type === "container" && below.content.map((e) => e.type)).toEqual(["table", "paragraph"])
+
+      const caption = asParagraph(above.type === "container" ? above.content[0] : undefined)
+
+      expect(caption.formatting.styleAlias).toBe("caption")
+      expect(caption.content.map((chunk) => [chunk.bookmarkAlias, chunk.content])).toEqual([
+        [
+          "sales",
+          [
+            { type: "text", text: "Table " },
+            { type: "field", field: { kind: "sequence", name: "Table" } },
+          ],
+        ],
+        [undefined, [{ type: "text", text: ": Sales" }]],
+      ])
+      expect(paragraphText(asParagraph(below.type === "container" ? below.content[1] : undefined))).toBe("Costs")
+    })
+
+    it("names the sequence of a caption after its label", () => {
+      const [caption] = body(section((s) => s.body.withCaption("Fig. 1", "")))
+
+      expect(asParagraph(caption).content[0].content).toEqual([
+        { type: "text", text: "Fig. 1 " },
+        { type: "field", field: { kind: "sequence", name: "Fig__1" } },
+      ])
+    })
+  })
+
   describe("withSimpleTable", () => {
     it("builds a header row and body rows of text cells", () => {
       const t = asTable(

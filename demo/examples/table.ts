@@ -23,8 +23,10 @@ builder.withSection((section) => {
 
   // Section 1: Basic Table
   section.body.withHeading("1. Basic Table", 1)
-  section.body.withText("A simple table with headers and data:").closeParagraph()
+  section.body.withText("A simple table with headers and data, a numbered caption and a description for accessibility:").closeParagraph()
   section.body.withTable((table) => {
+    table.withCaptionParagraph("People and the city they live in")
+    table.caption("People").description("Name, age and city of three people")
     table.withHeaderRow((row) => {
       row.withCell((cell) => cell.withText({ bold: true }, "Name"))
       row.withCell((cell) => cell.withText({ bold: true }, "Age"))

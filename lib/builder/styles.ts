@@ -2,11 +2,15 @@ import { DEFAULT_PARAGRAPH_STYLE_ALIAS } from "../document"
 import { RTFStyle } from "../types"
 import { pt } from "../utils"
 
+import type { ParagraphBuilder } from "./paragraph"
+
 /** Heading level: 0 is the title, 1-9 are the headings (with the outline levels 0-8) */
 export type HeadingLevel = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9
 
 /** Alias of the built-in title style (Word's "Title") */
 export const TITLE_STYLE_ALIAS = "Title"
+/** Alias of the built-in caption style (Word's "caption") */
+export const CAPTION_STYLE_ALIAS = "caption"
 /** Alias of the built-in style of a table of contents title (Word's "TOC Heading") */
 export const TOC_HEADING_STYLE_ALIAS = "TOC Heading"
 
@@ -80,5 +84,43 @@ export function builtinStyle(alias: string, options: Partial<BuiltinStyleOptions
       },
     })
   }
+  if (alias === CAPTION_STYLE_ALIAS) {
+    return paragraphStyle(alias, {
+      paragraphFormatting: { spaceBefore: pt(4), spaceAfter: pt(10) },
+      characterFormatting: { italic: true, fontSize: pt(10) },
+    })
+  }
   return undefined
+}
+
+/** Options of a caption paragraph */
+export type CaptionOptions = {
+  /** Number the caption with a sequence field named after its label, e.g. "Figure 1: text" (default: true) */
+  numbered: boolean
+  /** Bookmark around the label and number, the target of references to the caption ("Figure 1") */
+  bookmark: string
+}
+
+/** Fill a caption paragraph: the label and number (a sequence field named after the label), then the text */
+export function captionParagraph(paragraph: ParagraphBuilder, label: string, text: string, options: Partial<CaptionOptions> = {}): ParagraphBuilder {
+  const { numbered = true, bookmark } = options
+
+  paragraph.style(paragraph.document.ensureStyle(CAPTION_STYLE_ALIAS))
+  if (!numbered) {
+    paragraph.withText(text)
+    return paragraph
+  }
+
+  const number = paragraph.newChunk()
+  // sequence names are words: letters, digits and underscores, starting with a letter
+  const sequence = label.replace(/[^A-Za-z0-9_]/g, "_").replace(/^(?![A-Za-z])/, "S")
+
+  if (bookmark !== undefined) {
+    number.bookmark(bookmark)
+  }
+  number.text(`${label} `).sequence(sequence)
+  if (text.length > 0) {
+    paragraph.newChunk().text(`: ${text}`)
+  }
+  return paragraph
 }

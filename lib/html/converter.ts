@@ -1,4 +1,5 @@
 import { RichTextDocumentBuilder } from "../builder"
+import { CAPTION_STYLE_ALIAS } from "../builder/styles"
 import { CommentBuilder } from "../builder/comment"
 import { RTFSpecialContent } from "../builder/base"
 import { CharacterBuilder } from "../builder/character"
@@ -249,8 +250,7 @@ async function visitRootNode(node: ChildNode, section: SectionBuilder) {
         await visitDefinitionList(node as Element, rootFlow(section))
         break
       case "figcaption":
-        // a plain paragraph for now (captions are not supported yet)
-        await visitParagraphElement(node, blockParagraph(section, HTML_STYLE_NORMAL), {}, { trimBefore: true, trimAfter: true })
+        await visitParagraphElement(node, blockParagraph(section, section.document.ensureStyle(CAPTION_STYLE_ALIAS)), {}, { trimBefore: true, trimAfter: true })
         break
       case "hr":
         section.body.withParagraph((p) =>
@@ -431,7 +431,9 @@ async function visitBlockContent(container: ChildNode, flow: BlockFlow, formatti
 /** Block element in block content */
 async function visitBlock(el: Element, name: string, flow: BlockFlow, formatting: Partial<RTFCharacterFormatting>) {
   if (name in PARAGRAPH_ELEMENTS) {
-    await visitParagraphElement(el, flow.newParagraph(PARAGRAPH_ELEMENTS[name]), formatting, {
+    const styleAlias = name === "figcaption" ? flow.document.ensureStyle(CAPTION_STYLE_ALIAS) : PARAGRAPH_ELEMENTS[name]
+
+    await visitParagraphElement(el, flow.newParagraph(styleAlias), formatting, {
       preformatted: name === "pre",
       trimBefore: true,
       trimAfter: true,
@@ -548,13 +550,20 @@ async function visitDefinitionList(el: Element, flow: BlockFlow, formatting: Par
   }
 }
 
-/** Table with its caption before it (a plain paragraph for now, captions are not supported yet) */
+/** Table with its caption before it: a caption paragraph, and the title of the table for accessibility */
 async function visitTable(el: Element, flow: BlockFlow, formatting: Partial<RTFCharacterFormatting> = {}) {
-  for (const caption of elementChildren(el, "caption")) {
-    await visitParagraphElement(caption, flow.newParagraph(), formatting, { trimBefore: true, trimAfter: true })
+  const captions = elementChildren(el, "caption")
+
+  for (const caption of captions) {
+    await visitParagraphElement(caption, flow.newParagraph(flow.document.ensureStyle(CAPTION_STYLE_ALIAS)), formatting, { trimBefore: true, trimAfter: true })
   }
 
   const table = flow.newTable()
+  const title = captions.map((caption) => normalizeText(caption.textContent || "", true, true)).join(" ")
+
+  if (table !== undefined && title.length > 0) {
+    table.caption(title)
+  }
 
   if (table === undefined) {
     // the cells of a table that cannot be nested here become paragraphs
@@ -753,9 +762,11 @@ async function visitParagraphElement(
         const picture = await conversionOf(paragraph).options.loadImage(node as HTMLImageElement)
         const alt = normalizeText(el.getAttribute("alt") || "", true, true)
 
+        const title = normalizeText(el.getAttribute("title") || "", true, true)
+
         // an image that cannot be loaded is replaced by its alternative text
         if (picture !== null) {
-          newChunk(paragraph).picture(picture)
+          newChunk(paragraph).picture(picture, { ...(alt.length > 0 ? { altText: alt } : {}), ...(title.length > 0 ? { title } : {}) })
           endsWithSpace.set(paragraph, false)
         } else if (alt.length > 0) {
           newChunk(paragraph).with(formatting).text(alt)

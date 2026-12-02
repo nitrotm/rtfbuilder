@@ -51,6 +51,13 @@ export function generateTable(
       <w:end w:type="dxa" w:w={toTwip(formatting.cellPadding?.right)} />
     </w:tblCellMar>
   )
+  // title and description of the table for accessibility
+  if (formatting.caption !== undefined) {
+    formattingChildren.push(<w:tblCaption w:val={formatting.caption} />)
+  }
+  if (formatting.description !== undefined) {
+    formattingChildren.push(<w:tblDescription w:val={formatting.description} />)
+  }
 
   // Generate table rows
   const children: JSX.IntrinsicElements[] = []

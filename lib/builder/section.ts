@@ -19,7 +19,7 @@ import { RTFBuilder, RTFTextItem } from "./base"
 import { ParagraphBuilder } from "./paragraph"
 import { TableBuilder } from "./table"
 import { ListBuilder } from "./list"
-import { HeadingLevel, headingStyleAlias, TOC_HEADING_STYLE_ALIAS } from "./styles"
+import { CaptionOptions, captionParagraph, HeadingLevel, headingStyleAlias, TOC_HEADING_STYLE_ALIAS } from "./styles"
 
 class StaticBuilder<T> extends RTFBuilder<T> {
   readonly empty = false
@@ -126,6 +126,12 @@ export class SectionContentBuilder extends RTFBuilder<RTFContainerElement> {
   }
   withParagraph(f: (builder: ParagraphBuilder) => void): this {
     f(this.newParagraph())
+    this._lastParagraph = null
+    return this
+  }
+  /** Caption paragraph, in the built-in caption style: "Figure 1: text" with a sequence field numbering the label */
+  withCaption(label: string, text: string, options: Partial<CaptionOptions> = {}): this {
+    captionParagraph(this.newParagraph(), label, text, options)
     this._lastParagraph = null
     return this
   }
