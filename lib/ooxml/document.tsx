@@ -16,7 +16,7 @@ import {
   XML_STANDALONE_HEADER,
 } from "./base"
 import { generateSection } from "./section"
-import { RTFListLevel, RTFPageSetup, RTFParagraphFormatting, RTFViewSettings } from "../types"
+import { RTFFont, RTFListLevel, RTFPageSetup, RTFParagraphFormatting, RTFViewSettings } from "../types"
 import { pt, toHalfPoint, toTwip } from "../utils"
 import { generateParagraph } from "./paragraph"
 
@@ -282,7 +282,17 @@ export function generateFontTable(model: OOXMLDocumentModel): string {
 
     // Add font family
     if (font.family) {
-      fontChildren.push(<w:family w:val={font.family} />)
+      const familyMap: Record<RTFFont["family"], string> = {
+        roman: "roman",
+        swiss: "swiss",
+        modern: "modern",
+        script: "script",
+        decor: "decorative",
+        tech: "auto",
+        nil: "auto",
+      }
+
+      fontChildren.push(<w:family w:val={familyMap[font.family]} />)
     }
 
     // Add font pitch

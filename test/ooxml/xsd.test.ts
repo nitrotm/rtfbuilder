@@ -288,7 +288,7 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
       expect(xsdProblems(docx)).toEqual([])
     })
 
-    it.fails("bug: the decor, tech and nil font families are written as is", () => {
+    it("maps the decor, tech and nil font families to valid OOXML families", () => {
       const docx = renderDocx(
         doc((b) => {
           b.withFont("decor", { name: "Fancy", family: "decor" })
