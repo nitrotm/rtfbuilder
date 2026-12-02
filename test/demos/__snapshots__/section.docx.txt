@@ -1947,7 +1947,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     </w:r>
     <w:fldSimple w:instr="TIME">
       <w:r>
-        <w:t>Mon Jan 15 2024</w:t>
+        <w:t>10:30:00</w:t>
       </w:r>
     </w:fldSimple>
   </w:p>

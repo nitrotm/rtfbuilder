@@ -648,7 +648,7 @@ describe("ooxml document.xml", () => {
       expect(attr(el(rPr(docx, "scaled"), "w:w"), "w:val")).toMatch(/^\d+%$/)
     })
 
-    it.fails("bug: time fields render the date instead of the time", () => {
+    it("renders the time as the cached result of time fields", () => {
       const docx = renderDocx(section((s) => s.body.withText({ special: "time" }).closeParagraph()))
       const field = el(docx.xml("word/document.xml"), "w:fldSimple")
 

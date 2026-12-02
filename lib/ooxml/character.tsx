@@ -316,7 +316,7 @@ export function generateCharacterElement(
         children.push(
           <w:fldSimple w:instr="TIME">
             <w:r>
-              <w:t>{(item.value || new Date()).toDateString()}</w:t>
+              <w:t>{(item.value || new Date()).toTimeString().slice(0, 8)}</w:t>
             </w:r>
           </w:fldSimple>
         )
