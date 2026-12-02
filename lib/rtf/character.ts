@@ -1,6 +1,6 @@
 import { RichTextDocumentModel, FOOTNOTE_BACKGROUND_COLOR_ALIAS, FOOTNOTE_COLOR_ALIAS } from "../document"
 import { RTFCharacterElement, RTFCharacterFlag, RTFCharacterFormatting, RTFFootnoteElement, RTFPictureElement, RTFPictureType } from "../types"
-import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, escapeFieldArgument, formatFieldDateTime, toHalfPoint, toTwip } from "../utils"
+import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, escapeFieldArgument, formatFieldDateTime, pictureLayout, toHalfPoint, toTwip } from "../utils"
 
 import { escapeRTFText, generateDTTMTimestamp, generateElements, SectionGeometry } from "./base"
 
@@ -302,19 +302,33 @@ export function generatePicture(_model: RichTextDocumentModel, _geometry: Sectio
   parts.push(`\\picw${picture.width}`)
   parts.push(`\\pich${picture.height}`)
 
-  // Display dimensions (in twips)
-  if (formatting.displayWidth !== undefined) parts.push(`\\picwgoal${toTwip(formatting.displayWidth)}`)
-  if (formatting.displayHeight !== undefined) parts.push(`\\pichgoal${toTwip(formatting.displayHeight)}`)
+  // Displayed size, the same as in docx
+  const layout = pictureLayout(picture, formatting)
+  const cropped = layout.crop.top > 0 || layout.crop.right > 0 || layout.crop.bottom > 0 || layout.crop.left > 0
 
-  // Scale percentages
-  // if (formatting.scaleX !== undefined) parts.push(`\\picscalex${Math.round(formatting.scaleX * 100)}`)
-  // if (formatting.scaleY !== undefined) parts.push(`\\picscaley${Math.round(formatting.scaleY * 100)}`)
+  if (cropped) {
+    // like Word: the goal is the uncropped picture size, the crop (in twips of that size) is taken off it, and the scale
+    // (in percent) sizes what remains to the displayed size
+    const goalWidth = picture.width * 15
+    const goalHeight = picture.height * 15
+    const crop = {
+      top: Math.round(layout.crop.top * goalHeight),
+      right: Math.round(layout.crop.right * goalWidth),
+      bottom: Math.round(layout.crop.bottom * goalHeight),
+      left: Math.round(layout.crop.left * goalWidth),
+    }
+    const scale = (displayed: number, visible: number) => (visible > 0 ? Math.round((displayed * 100) / visible) : 100)
 
-  // Crop values (in twips)
-  if (formatting.cropTop !== undefined) parts.push(`\\piccropt${formatting.cropTop}`)
-  if (formatting.cropBottom !== undefined) parts.push(`\\piccropb${formatting.cropBottom}`)
-  if (formatting.cropLeft !== undefined) parts.push(`\\piccropl${formatting.cropLeft}`)
-  if (formatting.cropRight !== undefined) parts.push(`\\piccropr${formatting.cropRight}`)
+    parts.push(`\\picscalex${scale(layout.width, goalWidth - crop.left - crop.right)}`)
+    parts.push(`\\picscaley${scale(layout.height, goalHeight - crop.top - crop.bottom)}`)
+    parts.push(`\\picwgoal${goalWidth}`)
+    parts.push(`\\pichgoal${goalHeight}`)
+    parts.push(`\\piccropt${crop.top}\\piccropb${crop.bottom}\\piccropl${crop.left}\\piccropr${crop.right}`)
+  } else if (formatting.displayWidth !== undefined || formatting.displayHeight !== undefined) {
+    // display size (both sides, keeping the aspect ratio when only one is given)
+    parts.push(`\\picwgoal${Math.round(layout.width)}`)
+    parts.push(`\\pichgoal${Math.round(layout.height)}`)
+  }
 
   // Add space before hex data
   parts.push(" ")

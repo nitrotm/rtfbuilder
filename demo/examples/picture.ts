@@ -59,6 +59,27 @@ builder.withSection((section) => {
     })
     .closeParagraph()
 
+  // Cropped pictures (crop values are in picture pixels)
+  section.body.withHeading("Picture Cropping", 1)
+
+  section.body
+    .withText("Left half cropped, 1 inch tall: ")
+    .withPicture(pictureData, {
+      displayHeight: inch(1),
+      cropLeft: 5,
+    })
+    .closeParagraph()
+
+  section.body
+    .withText("Two pixels cropped on each side, natural size: ")
+    .withPicture(pictureData, {
+      cropTop: 2,
+      cropRight: 2,
+      cropBottom: 2,
+      cropLeft: 2,
+    })
+    .closeParagraph()
+
   // Multiple pictures in a row
   section.body.withHeading("Multiple Pictures", 1)
   section.body.withText("Three images in a row: ")

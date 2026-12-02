@@ -384,7 +384,20 @@ describe("pictures", () => {
       "pict"
     )
 
-    expect(controlWords(pict)).toEqual(expect.arrayContaining(["\\picwgoal400", "\\pichgoal1440", "\\piccropt1", "\\piccropb2", "\\piccropl3", "\\piccropr4"]))
+    // like Word: the goal is the uncropped size (10 px = 150 twips), the crop is in twips of it, and the scale sizes the
+    // visible part (45 x 105 twips) to the display size (400 x 1440 twips)
+    expect(controlWords(pict)).toEqual(
+      expect.arrayContaining([
+        "\\picscalex889",
+        "\\picscaley1371",
+        "\\picwgoal150",
+        "\\pichgoal150",
+        "\\piccropt15",
+        "\\piccropb30",
+        "\\piccropl45",
+        "\\piccropr60",
+      ])
+    )
   })
 
   it("keeps surrounding text in place", () => {
@@ -800,6 +813,39 @@ describe("regressions", () => {
     expect(spacing((p) => p.lineSpacing(pt(14)).lineSpacingRule("atLeast"))).toEqual(["\\sl280", "\\slmult0"])
     expect(spacing((p) => p.lineSpacing(pt(14)).lineSpacingRule("exact"))).toEqual(["\\sl-280", "\\slmult0"])
     expect(spacing((p) => p.lineSpacingMultiple(1.5))).toEqual(["\\sl360", "\\slmult1"])
+  })
+
+  it("writes picture crop in twips: picture pixels at 96 dpi", () => {
+    const pict = onlyGroup(rtfOf(section((s) => s.body.withPicture(PNG_PICTURE, { cropLeft: 2, cropTop: 1 }))), "pict")
+
+    // without a display size, the cropped picture is displayed at its size (scale 100%)
+    expect(controlWords(pict)).toEqual(
+      expect.arrayContaining([
+        "\\picw10",
+        "\\pich10",
+        "\\picscalex100",
+        "\\picscaley100",
+        "\\picwgoal150",
+        "\\pichgoal150",
+        "\\piccropl30",
+        "\\piccropt15",
+        "\\piccropr0",
+        "\\piccropb0",
+      ])
+    )
+  })
+
+  it("scales a cropped picture to its display size, keeping the aspect ratio of the cropped picture like docx", () => {
+    const pict = onlyGroup(rtfOf(section((s) => s.body.withPicture(PNG_PICTURE, { displayWidth: pt(20), cropLeft: 5 }))), "pict")
+
+    // half of the picture is cropped: 75 x 150 twips are visible, displayed 400 twips wide and so 800 twips high
+    expect(controlWords(pict)).toEqual(expect.arrayContaining(["\\picscalex533", "\\picscaley533", "\\picwgoal150", "\\pichgoal150", "\\piccropl75"]))
+  })
+
+  it("writes both goal sides of a picture with one display side, keeping its aspect ratio like docx", () => {
+    const pict = onlyGroup(rtfOf(section((s) => s.body.withPicture(PNG_PICTURE, { displayWidth: pt(20) }))), "pict")
+
+    expect(controlWords(pict)).toEqual(expect.arrayContaining(["\\picwgoal400", "\\pichgoal400"]))
   })
 
   it("writes the line spacing rule of a paragraph style in the stylesheet like in paragraphs", () => {

@@ -313,7 +313,7 @@ describe("ooxml elements", () => {
       const docx = renderDocx(section((s) => s.body.withPicture(PNG_PICTURE, { displayWidth: inch(1), displayHeight: inch(1) }).closeParagraph()))
       const srcRect = el(docx.xml("word/document.xml"), "a:srcRect")
 
-      expect(["l", "r", "t", "b"].map((side) => srcRect.getAttribute(side))).toEqual(["0%", "0%", "0%", "0%"])
+      expect(["l", "r", "t", "b"].map((side) => srcRect.getAttribute(side))).toEqual(["0", "0", "0", "0"])
     })
   })
 
@@ -605,11 +605,27 @@ describe("ooxml elements", () => {
   })
 
   describe("regressions", () => {
-    it("writes picture crop as a percentage of the picture size", () => {
+    it("writes picture crop in thousandths of a percent of the picture size, like Word in transitional documents", () => {
       const docx = renderDocx(section((s) => s.body.withPicture(PNG_PICTURE, { displayWidth: inch(1), displayHeight: inch(1), cropLeft: 1 }).closeParagraph()))
       const srcRect = el(docx.xml("word/document.xml"), "a:srcRect")
 
-      expect(srcRect.getAttribute("l")).toBe("10%")
+      expect(srcRect.getAttribute("l")).toBe("10000")
+    })
+
+    it("displays a cropped picture without display size at its cropped size in pixels, like rtf", () => {
+      const docx = renderDocx(section((s) => s.body.withPicture(PNG_PICTURE, { cropLeft: 2, cropTop: 1 }).closeParagraph()))
+      const extent = el(docx.xml("word/document.xml"), "wp:extent")
+      const srcRect = el(docx.xml("word/document.xml"), "a:srcRect")
+
+      expect([extent.getAttribute("cx"), extent.getAttribute("cy")]).toEqual([String(8 * 9525), String(9 * 9525)])
+      expect([srcRect.getAttribute("l"), srcRect.getAttribute("t")]).toEqual(["20000", "10000"])
+    })
+
+    it("keeps the aspect ratio of the cropped picture when only one display side is given", () => {
+      const docx = renderDocx(section((s) => s.body.withPicture(PNG_PICTURE, { displayWidth: inch(1), cropLeft: 5 }).closeParagraph()))
+      const extent = el(docx.xml("word/document.xml"), "wp:extent")
+
+      expect([extent.getAttribute("cx"), extent.getAttribute("cy")]).toEqual(["914400", "1828800"])
     })
 
     it("gives each picture a unique drawing object id", () => {

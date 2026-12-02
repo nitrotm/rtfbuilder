@@ -22,6 +22,17 @@ const STRICT_NAMESPACES: [string, string][] = [
   ["http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing", "http://purl.oclc.org/ooxml/drawingml/wordprocessingDrawing"],
 ]
 
+/**
+ * Rewrite Transitional markup that the Strict schema writes differently, like the namespaces: crop values are written like
+ * Word writes them in Transitional documents, in thousandths of a percent ("12500"), which Strict writes as percentages
+ * ("12.5%")
+ */
+export function strictMarkup(xml: string): string {
+  return xml.replace(/<a:srcRect\b[^>]*>/g, (tag) =>
+    tag.replace(/\b([ltrb])="(-?\d+)"/g, (_, side: string, value: string) => `${side}="${Number(value) / 1000}%"`)
+  )
+}
+
 const WML_PART =
   /^word\/(document|styles|settings|fontTable|numbering|footnotes|endnotes|comments|(header|firstHeader|evenHeader|footer|firstFooter|evenFooter)\d*)\.xml$/
 
@@ -58,6 +69,7 @@ export function xsdProblems(docx: Docx): string[] {
         for (const [from, to] of STRICT_NAMESPACES) {
           xml = xml.split(from).join(to)
         }
+        xml = strictMarkup(xml)
 
         const file = join(dir, `${index}-${part.replace(/[^a-zA-Z0-9.]/g, "_")}`)
 

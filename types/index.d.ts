@@ -257,7 +257,7 @@ declare global {
       "a:graphic": { "xmlns:a": "http://purl.oclc.org/ooxml/drawingml/main" | "http://schemas.openxmlformats.org/drawingml/2006/main"; children?: any }
       "a:graphicData": { uri: string; children?: any }
       "a:blip": { "r:embed"?: string }
-      "a:srcRect": { l?: string; t?: string; r?: string; b?: string }
+      "a:srcRect": { l?: number; t?: number; r?: number; b?: number }
       "a:stretch": { children?: any }
       "a:fillRect": {}
       "a:picLocks": { noChangeAspect?: string; noChangeArrowheads?: string }

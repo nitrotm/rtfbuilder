@@ -1,10 +1,11 @@
-import { RTFCharacterElement, RTFCharacterFormatting, RTFPictureData, RTFPictureFormatting } from "../types"
+import { RTFCharacterElement, RTFCharacterFormatting } from "../types"
 import {
   DEFAULT_DATE_FORMAT,
   DEFAULT_TIME_FORMAT,
   escapeFieldArgument,
   formatFieldDateTime,
   lcidToLanguageTag,
+  pictureLayout,
   RTFRegistry,
   toHalfPoint,
   toTwip,
@@ -24,6 +25,14 @@ import {
 
 function spacePreserve(text: string): string | undefined {
   return text.match(/^\s/) || text.match(/\s$/) ? "preserve" : undefined
+}
+
+/** EMUs per twip */
+const EMU_PER_TWIP = 635
+
+/** Crop fraction in thousandths of a percent (a:srcRect values as Word writes them in transitional documents) */
+function cropValue(fraction: number): number {
+  return Math.round(fraction * 100000)
 }
 
 /**
@@ -55,34 +64,6 @@ function fieldRuns(instruction: string, result: string, formattingChildren: JSX.
       <w:fldChar w:fldCharType="end" />
     </w:r>,
   ]
-}
-
-/** EMUs per twip and per pixel (at 96 dpi) */
-const EMU_PER_TWIP = 635
-const EMU_PER_PIXEL = 9525
-
-/**
- * Displayed size of a picture in EMUs: the display size when given, keeping the aspect ratio when only one side is given,
- * otherwise the picture size in pixels at 96 dpi
- */
-function pictureExtent(picture: RTFPictureData, formatting: Partial<RTFPictureFormatting>): { cx: number; cy: number } {
-  const width = formatting.displayWidth !== undefined ? toTwip(formatting.displayWidth) * EMU_PER_TWIP : undefined
-  const height = formatting.displayHeight !== undefined ? toTwip(formatting.displayHeight) * EMU_PER_TWIP : undefined
-  const ratio = picture.width > 0 && picture.height > 0 ? picture.height / picture.width : 1
-
-  if (width !== undefined && height !== undefined) {
-    return { cx: width, cy: height }
-  } else if (width !== undefined) {
-    return { cx: width, cy: Math.round(width * ratio) }
-  } else if (height !== undefined) {
-    return { cx: Math.round(height / ratio), cy: height }
-  }
-  return { cx: picture.width * EMU_PER_PIXEL, cy: picture.height * EMU_PER_PIXEL }
-}
-
-/** Picture crop (in pixels) as a percentage of the picture size */
-function cropPercentage(crop: number | undefined, size: number): string {
-  return `${crop !== undefined && size > 0 ? (crop * 100) / size : 0}%`
 }
 
 function wrapHyperlink(
@@ -280,7 +261,8 @@ export function generateCharacterElement(
           data: item.picture.data,
         })
         const drawingId = ++model.drawingCount
-        const extent = pictureExtent(item.picture, item.formatting)
+        const layout = pictureLayout(item.picture, item.formatting)
+        const extent = { cx: Math.round(layout.width * EMU_PER_TWIP), cy: Math.round(layout.height * EMU_PER_TWIP) }
 
         lastRun.push(
           <w:drawing>
@@ -300,10 +282,10 @@ export function generateCharacterElement(
                     <pic:blipFill>
                       <a:blip r:embed={pictureId} />
                       <a:srcRect
-                        l={cropPercentage(item.formatting.cropLeft, item.picture.width)}
-                        r={cropPercentage(item.formatting.cropRight, item.picture.width)}
-                        t={cropPercentage(item.formatting.cropTop, item.picture.height)}
-                        b={cropPercentage(item.formatting.cropBottom, item.picture.height)}
+                        l={cropValue(layout.crop.left)}
+                        r={cropValue(layout.crop.right)}
+                        t={cropValue(layout.crop.top)}
+                        b={cropValue(layout.crop.bottom)}
                       />
                       <a:stretch>
                         <a:fillRect />

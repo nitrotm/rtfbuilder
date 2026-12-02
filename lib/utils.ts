@@ -1,4 +1,4 @@
-import type { RTFBorders, RTFPictureData, RTFPictureType, RTFSize, RTFTableBorders } from "./types"
+import type { RTFBorders, RTFPictureData, RTFPictureFormatting, RTFPictureType, RTFSize, RTFTableBorders } from "./types"
 
 // ============================================================================
 // Dimension Helper Functions
@@ -331,6 +331,42 @@ export function escapeFieldArgument(text: string): string {
 // ============================================================================
 // Image Helper Functions
 // ============================================================================
+
+/** Displayed size of a picture (in twips) and its crop (as fractions of the picture size on each side) */
+export type RTFPictureLayout = {
+  width: number
+  height: number
+  crop: { top: number; right: number; bottom: number; left: number }
+}
+
+/**
+ * Layout of a picture, the same in every format: the crop (in picture pixels) selects part of the picture, which is
+ * displayed at the display size when given (keeping the aspect ratio of the cropped picture when only one side is
+ * given), otherwise at the size of the cropped picture in pixels at 96 dpi
+ */
+export function pictureLayout(picture: RTFPictureData, formatting: Partial<RTFPictureFormatting>): RTFPictureLayout {
+  const fraction = (crop: number | undefined, size: number) => (crop !== undefined && size > 0 ? Math.min(Math.max(crop / size, 0), 1) : 0)
+  const crop = {
+    top: fraction(formatting.cropTop, picture.height),
+    right: fraction(formatting.cropRight, picture.width),
+    bottom: fraction(formatting.cropBottom, picture.height),
+    left: fraction(formatting.cropLeft, picture.width),
+  }
+  const croppedWidth = picture.width * Math.max(0, 1 - crop.left - crop.right)
+  const croppedHeight = picture.height * Math.max(0, 1 - crop.top - crop.bottom)
+  const ratio = croppedWidth > 0 && croppedHeight > 0 ? croppedHeight / croppedWidth : 1
+  const width = formatting.displayWidth !== undefined ? toTwip(formatting.displayWidth) : undefined
+  const height = formatting.displayHeight !== undefined ? toTwip(formatting.displayHeight) : undefined
+
+  if (width !== undefined && height !== undefined) {
+    return { width, height, crop }
+  } else if (width !== undefined) {
+    return { width, height: width * ratio, crop }
+  } else if (height !== undefined) {
+    return { width: height / ratio, height, crop }
+  }
+  return { width: croppedWidth * 15, height: croppedHeight * 15, crop }
+}
 
 type RTFBinarySource = File | Blob | ReadableStream<Uint8Array<ArrayBuffer>>
 type RTFImageSource = HTMLImageElement | HTMLCanvasElement | OffscreenCanvas
