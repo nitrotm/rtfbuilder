@@ -106,11 +106,11 @@ describe("jsx runtime", () => {
       expect([roundTrip('say "hi"'), roundTrip("C:\\dir"), roundTrip("a\tb"), roundTrip("a\nb")]).toEqual(['say "hi"', "C:\\dir", "a\tb", "a\nb"])
     })
 
-    it.fails("bug: nested child arrays are joined with commas and not escaped", () => {
+    it("flattens and escapes deeply nested child arrays", () => {
       expect(xml("w:r", { children: [["a", ["b<", "c"]]] })).toBe("<w:r>ab&lt;c</w:r>")
     })
 
-    it.fails("bug: an empty value inside a nested child array throws", () => {
+    it("skips empty values inside nested child arrays", () => {
       expect(() => xml("w:r", { children: [[undefined]] })).not.toThrow()
     })
 

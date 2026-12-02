@@ -44,9 +44,8 @@ class XmlFragment {
   constructor(public children: (Element | XmlComment | XmlCData | string | number | boolean)[]) {}
 
   toString(): string {
-    return this.children
+    return (this.children.flat(Infinity) as typeof this.children)
       .filter((child) => child !== undefined && child !== null && child !== false)
-      .flatMap((child) => (Array.isArray(child) ? child : [child]))
       .map((child) => (typeof child === "string" ? encodeXmlContent(child) : child.toString()))
       .join("")
   }
