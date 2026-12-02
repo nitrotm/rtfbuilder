@@ -102,7 +102,7 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
         parts.push(`{\\field{\\*\\fldinst HYPERLINK \\\\l "bk${model.bookmarkRegistry.index(element.link.bookmarkAlias)}"}{\\fldrslt{`)
         break
       case "external":
-        parts.push(`{\\field{\\*\\fldinst HYPERLINK "${element.link.url}"}{\\fldrslt{`)
+        parts.push(`{\\field{\\*\\fldinst HYPERLINK "${escapeRTFText(escapeFieldArgument(element.link.url))}"}{\\fldrslt{`)
         break
       default:
         throw new Error(`Unknown hyperlink type: ${(element.link as any).type}`)
@@ -244,6 +244,11 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
     parts.push(" ")
   }
   return parts.join("")
+}
+
+/** Escape a quoted field code argument: backslashes are doubled and quotes escaped (before RTF escaping) */
+function escapeFieldArgument(text: string): string {
+  return text.replace(/\\/g, "\\\\").replace(/"/g, '\\"')
 }
 
 /** Escape the text of a run: like escapeRTFText, and line breaks become \line (readers ignore raw newlines) */

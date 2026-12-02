@@ -675,11 +675,12 @@ describe("known bugs", () => {
     expect(literalText(onlyGroup(rtf, "fldinst"))).toContain(`\\l "${bookmark}"`)
   })
 
-  it.fails("bug: external link URLs are not escaped", () => {
-    const url = "https://example.com/a{b}c\\d"
+  it("escapes external link URLs, for RTF and as a field code argument", () => {
+    const url = 'https://example.com/a{b}c\\d"e'
     const rtf = rtfOf(section((s) => s.body.withExternalLink(url, "link")))
 
-    expect(literalText(onlyGroup(rtf, "fldinst"))).toBe(`HYPERLINK "${url}"`)
+    // in a field code argument, backslashes are doubled and quotes escaped
+    expect(literalText(onlyGroup(rtf, "fldinst"))).toBe('HYPERLINK "https://example.com/a{b}c\\\\d\\"e"')
   })
 
   it.fails("bug: \\lang of a run leaks into the following runs", () => {
