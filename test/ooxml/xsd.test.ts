@@ -306,6 +306,45 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
       expect(xsdProblems(docx)).toEqual([])
     })
 
+    it("writes complete style definitions in schema order", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withColor("tint", { red: 200, green: 220, blue: 255 })
+          b.withStyle("full", {
+            type: "paragraph",
+            paragraphFormatting: {
+              flags: ["keepNext", "keepLines", "pageBreakBefore", "noWidowControl", "suppressLineNumbers", "suppressHyphenation", "contextualSpacing"],
+              borders: { top: { width: pt(1) }, left: { width: pt(1) }, bottom: { width: pt(1) }, right: { width: pt(1) } },
+              backgroundColorAlias: "tint",
+              spaceBefore: pt(6),
+              spaceAfter: pt(6),
+              lineSpacing: 360,
+              lineSpacingRule: "auto",
+              leftIndent: pt(10),
+              firstLineIndent: pt(10),
+              rightIndent: pt(10),
+              align: "justify",
+            },
+            characterFormatting: {
+              bold: true,
+              italic: true,
+              flags: ["allCaps", "hidden", "noProof", "subscript"],
+              kerning: pt(8),
+              horizontalScaling: 1.5,
+              language: 1033,
+            },
+          })
+          b.withStyle("strong", {
+            type: "character",
+            characterFormatting: { bold: true, highlightColorAlias: "tint", underline: "wave", strikethrough: "double" },
+          })
+          b.withSection((s) => s.body.withParagraph((p) => p.style("full").withChunk((c) => c.style("strong").text("x"))))
+        })
+      )
+
+      expect(xsdProblems(docx)).toEqual([])
+    })
+
     it("writes valid languages, unsplittable rows, suppressed endnotes, complex fields and restarted list numbering", () => {
       const docx = renderDocx(
         doc((b) => {

@@ -2,7 +2,6 @@ import { DEFAULT_FONT_ALIAS, DEFAULT_PARAGRAPH_STYLE_ALIAS, DEFAULT_TAB_WIDTH, r
 
 import { OOXMLGenerationOptions } from "."
 import {
-  convertColorToHex,
   CORE_PROPERTIES_NS,
   DC_ELEMENTS_NS,
   DC_TERMS_NS,
@@ -16,9 +15,10 @@ import {
   XML_STANDALONE_HEADER,
 } from "./base"
 import { generateSection } from "./section"
-import { RTFFont, RTFListLevel, RTFPageSetup, RTFParagraphFormatting, RTFViewSettings } from "../types"
+import { RTFFont, RTFListLevel, RTFPageSetup, RTFViewSettings } from "../types"
 import { pt, toHalfPoint, toTwip } from "../utils"
-import { generateParagraph } from "./paragraph"
+import { generateCharacterStyles } from "./character"
+import { generateParagraph, generateParagraphProperties } from "./paragraph"
 
 /** Generate core properties */
 export function generateCoreProps(model: OOXMLDocumentModel, options: Partial<OOXMLGenerationOptions>): string {
@@ -123,113 +123,15 @@ export function generateStyles(model: OOXMLDocumentModel): string {
     // Add qFormat for quick styles (assuming all styles are quick styles for now)
     styleChildren.push(<w:qFormat />)
 
-    // Generate paragraph properties if present
-    if (style.paragraphFormatting && Object.keys(style.paragraphFormatting).length > 0) {
-      const pPrChildren: JSX.IntrinsicElements[] = []
+    // Paragraph properties (paragraph styles only) and run properties, written like those of paragraphs and runs
+    const pPrChildren = (style.type || "paragraph") === "paragraph" ? generateParagraphProperties(model, style.paragraphFormatting || {}) : []
+    const rPrChildren = generateCharacterStyles(model, style.characterFormatting || {})
 
-      // Spacing
-      const spacingAttrs: Partial<Exclude<JSX.IntrinsicElements["w:spacing"], { "w:val"?: number }>> = {}
-
-      if (style.paragraphFormatting.spaceBefore !== undefined) {
-        spacingAttrs["w:before"] = toTwip(style.paragraphFormatting.spaceBefore)
-      }
-      if (style.paragraphFormatting.spaceAfter !== undefined) {
-        spacingAttrs["w:after"] = toTwip(style.paragraphFormatting.spaceAfter)
-      }
-      if (style.paragraphFormatting.lineSpacing !== undefined) {
-        spacingAttrs["w:line"] = toTwip(style.paragraphFormatting.lineSpacing)
-        spacingAttrs["w:lineRule"] = style.paragraphFormatting.lineSpacingRule || "auto"
-      }
-      if (Object.keys(spacingAttrs).length > 0) {
-        pPrChildren.push(<w:spacing {...spacingAttrs} />)
-      }
-
-      // Indentation
-      const indAttrs: Partial<JSX.IntrinsicElements["w:ind"]> = {}
-
-      if (style.paragraphFormatting.leftIndent !== undefined || style.paragraphFormatting.firstLineIndent !== undefined) {
-        let leftIndent = toTwip(style.paragraphFormatting.leftIndent)
-        let firstLineIndent = toTwip(style.paragraphFormatting.firstLineIndent)
-
-        indAttrs["w:start"] = leftIndent
-        if (firstLineIndent < 0) {
-          indAttrs["w:hanging"] = Math.abs(firstLineIndent)
-        } else {
-          indAttrs["w:firstLine"] = firstLineIndent
-        }
-      }
-      if (style.paragraphFormatting.rightIndent !== undefined) {
-        indAttrs["w:end"] = toTwip(style.paragraphFormatting.rightIndent)
-      }
-      if (Object.keys(indAttrs).length > 0) {
-        pPrChildren.push(<w:ind {...indAttrs} />)
-      }
-
-      // Alignment
-      if (style.paragraphFormatting.align) {
-        const alignMap: Record<RTFParagraphFormatting["align"], string> = {
-          left: "start",
-          center: "center",
-          right: "end",
-          justify: "both",
-          distribute: "distribute",
-        }
-
-        pPrChildren.push(<w:jc w:val={alignMap[style.paragraphFormatting.align]} />)
-      }
-
-      if (pPrChildren.length > 0) {
-        styleChildren.push(<w:pPr>{pPrChildren}</w:pPr>)
-      }
+    if (pPrChildren.length > 0) {
+      styleChildren.push(<w:pPr>{pPrChildren}</w:pPr>)
     }
-
-    // Generate character/run properties if present
-    if (style.characterFormatting && Object.keys(style.characterFormatting).length > 0) {
-      const rPrChildren: JSX.IntrinsicElements[] = []
-
-      // Font
-      if (style.characterFormatting.fontAlias) {
-        // Look up the actual font name from the font registry
-        const fontEntry = model.fontRegistry.get(style.characterFormatting.fontAlias)
-        const fontName = fontEntry.item.name || "Times New Roman"
-
-        rPrChildren.push(<w:rFonts w:ascii={fontName} w:hAnsi={fontName} />)
-      }
-
-      // Font size
-      if (style.characterFormatting.fontSize !== undefined) {
-        rPrChildren.push(<w:sz w:val={toHalfPoint(style.characterFormatting.fontSize)} />)
-        rPrChildren.push(<w:szCs w:val={toHalfPoint(style.characterFormatting.fontSize)} />)
-      }
-
-      // Bold
-      if (style.characterFormatting.bold) {
-        rPrChildren.push(<w:b />)
-      }
-
-      // Italic
-      if (style.characterFormatting.italic) {
-        rPrChildren.push(<w:i />)
-      }
-
-      // Underline
-      if (style.characterFormatting.underline) {
-        const underlineVal = typeof style.characterFormatting.underline === "string" ? style.characterFormatting.underline : "single"
-
-        rPrChildren.push(<w:u w:val={underlineVal} />)
-      }
-
-      // Color
-      if (style.characterFormatting.colorAlias) {
-        // Look up the actual color from the color registry
-        const colorEntry = model.colorRegistry.get(style.characterFormatting.colorAlias)
-
-        rPrChildren.push(<w:color w:val={convertColorToHex(colorEntry.item)} />)
-      }
-
-      if (rPrChildren.length > 0) {
-        styleChildren.push(<w:rPr>{rPrChildren}</w:rPr>)
-      }
+    if (rPrChildren.length > 0) {
+      styleChildren.push(<w:rPr>{rPrChildren}</w:rPr>)
     }
 
     styles.push(
@@ -392,9 +294,12 @@ export function generateSettings(model: OOXMLDocumentModel): string {
     </w:endnotePr>
   )
 
-  // Compatibility settings
+  // Compatibility settings: without doNotUseHTMLParagraphAutoSpacing, LibreOffice collapses the space after a paragraph and
+  // the space before the next one to the larger of the two, instead of adding them like Word does (and like it does for
+  // rtf); Word itself only applies this setting to automatic (HTML) paragraph spacing, which is never written
   settings.push(
     <w:compat>
+      <w:doNotUseHTMLParagraphAutoSpacing />
       <w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="12" />
     </w:compat>
   )

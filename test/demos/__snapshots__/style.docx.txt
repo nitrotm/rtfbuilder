@@ -365,6 +365,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     <w:numRestart w:val="continuous" />
   </w:endnotePr>
   <w:compat>
+    <w:doNotUseHTMLParagraphAutoSpacing />
     <w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="12" />
   </w:compat>
 </w:settings>
@@ -418,15 +419,18 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     <w:next w:val="normal" />
     <w:qFormat />
     <w:pPr>
+      <w:pBdr>
+        <w:bottom w:val="single" w:sz="8" w:space="1" w:color="00008b" />
+      </w:pBdr>
       <w:spacing w:before="240" w:after="120" />
       <w:jc w:val="center" />
     </w:pPr>
     <w:rPr>
       <w:rFonts w:ascii="Arial" w:hAnsi="Arial" />
-      <w:sz w:val="36" />
-      <w:szCs w:val="36" />
       <w:b />
       <w:color w:val="00008b" />
+      <w:sz w:val="36" />
+      <w:szCs w:val="36" />
     </w:rPr>
   </w:style>
   <w:style w:type="paragraph" w:styleId="heading2">
@@ -441,10 +445,10 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     </w:pPr>
     <w:rPr>
       <w:rFonts w:ascii="Arial" w:hAnsi="Arial" />
-      <w:sz w:val="28" />
-      <w:szCs w:val="28" />
       <w:b />
       <w:color w:val="404040" />
+      <w:sz w:val="28" />
+      <w:szCs w:val="28" />
     </w:rPr>
   </w:style>
   <w:style w:type="paragraph" w:styleId="codeBlock">
@@ -453,15 +457,19 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     <w:next w:val="normal" />
     <w:qFormat />
     <w:pPr>
+      <w:pBdr>
+        <w:left w:val="single" w:sz="16" w:space="3" w:color="c0c0c0" />
+      </w:pBdr>
+      <w:shd w:val="clear" w:fill="c0c0c0" />
       <w:spacing w:before="120" w:after="120" />
-      <w:ind w:start="720" w:firstLine="0" />
+      <w:ind w:start="720" />
       <w:jc w:val="start" />
     </w:pPr>
     <w:rPr>
       <w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" />
+      <w:color w:val="008000" />
       <w:sz w:val="20" />
       <w:szCs w:val="20" />
-      <w:color w:val="008000" />
     </w:rPr>
   </w:style>
   <w:style w:type="paragraph" w:styleId="quote">
@@ -470,16 +478,19 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     <w:next w:val="normal" />
     <w:qFormat />
     <w:pPr>
+      <w:pBdr>
+        <w:left w:val="single" w:sz="24" w:space="6" w:color="ffa500" />
+      </w:pBdr>
       <w:spacing w:before="120" w:after="120" />
-      <w:ind w:start="1080" w:firstLine="0" w:end="360" />
+      <w:ind w:start="1080" w:end="360" />
       <w:jc w:val="both" />
     </w:pPr>
     <w:rPr>
       <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
-      <w:sz w:val="22" />
-      <w:szCs w:val="22" />
       <w:i />
       <w:color w:val="404040" />
+      <w:sz w:val="22" />
+      <w:szCs w:val="22" />
     </w:rPr>
   </w:style>
   <w:style w:type="character" w:styleId="emphasis">
@@ -488,8 +499,8 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     <w:qFormat />
     <w:rPr>
       <w:i />
-      <w:u w:val="single" />
       <w:color w:val="800080" />
+      <w:u w:val="single" />
     </w:rPr>
   </w:style>
   <w:style w:type="character" w:styleId="code">
@@ -498,9 +509,9 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     <w:qFormat />
     <w:rPr>
       <w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" />
+      <w:color w:val="008000" />
       <w:sz w:val="20" />
       <w:szCs w:val="20" />
-      <w:color w:val="008000" />
     </w:rPr>
   </w:style>
 </w:styles>

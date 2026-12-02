@@ -191,6 +191,7 @@ declare global {
       "w:footnotePr": { children?: any }
       "w:endnotePr": { children?: any }
       "w:compat": { children?: any }
+      "w:doNotUseHTMLParagraphAutoSpacing": { "w:val"?: boolean }
       "w:compatSetting": { "w:name": string; "w:uri": string; "w:val": string }
       "w:themeFontLang": { "w:val"?: string; "w:eastAsia"?: string; "w:bidi"?: string }
 

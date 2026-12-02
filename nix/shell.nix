@@ -45,11 +45,12 @@ let
       }
 
       # Transitional markup written differently in Strict: crop values are thousandths of a percent in Transitional
-      # documents (like Word writes them) but percentages in Strict
+      # documents (like Word writes them) but percentages in Strict, and doNotUseHTMLParagraphAutoSpacing is Transitional only
       strict_markup() {
         sed -E \
           -e ':pad' -e 's/(<a:srcRect[^>]* [ltrb]=")(-?)([0-9]{1,3})"/\1\2000\3"/' -e 't pad' \
-          -e ':pct' -e 's/(<a:srcRect[^>]* [ltrb]=")(-?[0-9]+)([0-9]{3})"/\1\2.\3%"/' -e 't pct'
+          -e ':pct' -e 's/(<a:srcRect[^>]* [ltrb]=")(-?[0-9]+)([0-9]{3})"/\1\2.\3%"/' -e 't pct' \
+          -e 's/<w:doNotUseHTMLParagraphAutoSpacing *\/>//g'
       }
 
       xml_validation() {

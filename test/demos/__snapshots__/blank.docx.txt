@@ -106,6 +106,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     <w:numRestart w:val="continuous" />
   </w:endnotePr>
   <w:compat>
+    <w:doNotUseHTMLParagraphAutoSpacing />
     <w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="12" />
   </w:compat>
 </w:settings>

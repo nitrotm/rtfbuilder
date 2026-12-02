@@ -23,14 +23,15 @@ const STRICT_NAMESPACES: [string, string][] = [
 ]
 
 /**
- * Rewrite Transitional markup that the Strict schema writes differently, like the namespaces: crop values are written like
- * Word writes them in Transitional documents, in thousandths of a percent ("12500"), which Strict writes as percentages
- * ("12.5%")
+ * Rewrite Transitional markup that the Strict schema writes differently, like the namespaces:
+ * - crop values are written like Word writes them in Transitional documents, in thousandths of a percent ("12500"), which
+ *   Strict writes as percentages ("12.5%")
+ * - the legacy compatibility option doNotUseHTMLParagraphAutoSpacing only exists in Transitional
  */
 export function strictMarkup(xml: string): string {
-  return xml.replace(/<a:srcRect\b[^>]*>/g, (tag) =>
-    tag.replace(/\b([ltrb])="(-?\d+)"/g, (_, side: string, value: string) => `${side}="${Number(value) / 1000}%"`)
-  )
+  return xml
+    .replace(/<a:srcRect\b[^>]*>/g, (tag) => tag.replace(/\b([ltrb])="(-?\d+)"/g, (_, side: string, value: string) => `${side}="${Number(value) / 1000}%"`))
+    .replace(/<w:doNotUseHTMLParagraphAutoSpacing\s*\/>/g, "")
 }
 
 const WML_PART =

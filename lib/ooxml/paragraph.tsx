@@ -16,6 +16,112 @@ export function lineSpacingAttributes(formatting: Partial<RTFParagraphFormatting
   }
 }
 
+/**
+ * Paragraph properties (w:pPr children, in schema order) of paragraph formatting, for paragraphs and paragraph styles
+ *
+ * pStyle and numPr are the style and numbering of a paragraph; indent replaces the indentation of the formatting (list
+ * paragraphs are indented by their list level)
+ */
+export function generateParagraphProperties(
+  model: OOXMLDocumentModel,
+  formatting: Partial<RTFParagraphFormatting>,
+  options: Partial<{ pStyle: string; numPr: JSX.IntrinsicElements; indent: { left?: number; firstLine?: number } }> = {}
+): JSX.IntrinsicElements[] {
+  const children: JSX.IntrinsicElements[] = []
+  const flags = formatting.flags || []
+  const leftIndent = options.indent ? options.indent.left : formatting.leftIndent !== undefined ? toTwip(formatting.leftIndent) : undefined
+  const firstLineIndent = options.indent ? options.indent.firstLine : formatting.firstLineIndent !== undefined ? toTwip(formatting.firstLineIndent) : undefined
+
+  if (options.pStyle !== undefined) {
+    children.push(<w:pStyle w:val={options.pStyle} />)
+  }
+  if (flags.includes("keepNext")) {
+    children.push(<w:keepNext />)
+  }
+  if (flags.includes("keepLines")) {
+    children.push(<w:keepLines />)
+  }
+  if (flags.includes("pageBreakBefore")) {
+    children.push(<w:pageBreakBefore />)
+  }
+  if (flags.includes("noWidowControl")) {
+    children.push(<w:widowControl w:val={false} />)
+  }
+  if (options.numPr !== undefined) {
+    children.push(options.numPr)
+  }
+  if (flags.includes("suppressLineNumbers")) {
+    children.push(<w:suppressLineNumbers />)
+  }
+  if (formatting.borders !== undefined) {
+    children.push(
+      <w:pBdr>
+        {formatting.borders.top && <w:top {...convertBorderProps(model, formatting.borders.top)} />}
+        {formatting.borders.left && <w:left {...convertBorderProps(model, formatting.borders.left)} />}
+        {formatting.borders.bottom && <w:bottom {...convertBorderProps(model, formatting.borders.bottom)} />}
+        {formatting.borders.right && <w:right {...convertBorderProps(model, formatting.borders.right)} />}
+      </w:pBdr>
+    )
+  }
+  if (formatting.backgroundColorAlias !== undefined) {
+    children.push(<w:shd w:val="clear" w:fill={convertColorToHex(model.colorRegistry.get(formatting.backgroundColorAlias).item)} />)
+  }
+  if (flags.includes("suppressHyphenation")) {
+    children.push(<w:suppressAutoHyphens />)
+  }
+
+  // Spacing
+  const spacingAttrs: Partial<Exclude<JSX.IntrinsicElements["w:spacing"], { "w:val"?: number }>> = {}
+
+  if (formatting.spaceBefore !== undefined) {
+    spacingAttrs["w:before"] = toTwip(formatting.spaceBefore)
+  }
+  if (formatting.spaceAfter !== undefined) {
+    spacingAttrs["w:after"] = toTwip(formatting.spaceAfter)
+  }
+  Object.assign(spacingAttrs, lineSpacingAttributes(formatting))
+  if (Object.keys(spacingAttrs).length > 0) {
+    children.push(<w:spacing {...spacingAttrs} />)
+  }
+
+  // Indentation
+  const indAttrs: Partial<JSX.IntrinsicElements["w:ind"]> = {}
+
+  if (leftIndent !== undefined) {
+    indAttrs["w:start"] = leftIndent
+  }
+  if (firstLineIndent !== undefined) {
+    if (firstLineIndent < 0) {
+      indAttrs["w:hanging"] = Math.abs(firstLineIndent)
+    } else {
+      indAttrs["w:firstLine"] = firstLineIndent
+    }
+  }
+  if (formatting.rightIndent !== undefined) {
+    indAttrs["w:end"] = toTwip(formatting.rightIndent)
+  }
+  if (Object.keys(indAttrs).length > 0) {
+    children.push(<w:ind {...indAttrs} />)
+  }
+  if (flags.includes("contextualSpacing")) {
+    children.push(<w:contextualSpacing />)
+  }
+
+  // Alignment
+  if (formatting.align !== undefined) {
+    const alignMap: Record<RTFParagraphFormatting["align"], string> = {
+      left: "start",
+      center: "center",
+      right: "end",
+      justify: "both",
+      distribute: "distribute",
+    }
+
+    children.push(<w:jc w:val={alignMap[formatting.align]} />)
+  }
+  return children
+}
+
 /** Generate paragraph from RTFParagraphElement */
 export function generateParagraph(
   model: OOXMLDocumentModel,
@@ -42,24 +148,10 @@ export function generateParagraph(
     formatting = { ...(style.item.paragraphFormatting || {}), ...formatting, styleAlias: undefined }
     characterFormatting = { ...(style.item.characterFormatting || {}), ...characterFormatting, styleAlias: undefined }
   }
-  formattingChildren.push(<w:pStyle w:val={styleId(model, element.formatting.styleAlias || DEFAULT_PARAGRAPH_STYLE_ALIAS)} />)
+  // List paragraphs: numbering of list items, and indentation of the list level
+  let numPr: JSX.IntrinsicElements | undefined
+  let indent: { left?: number; firstLine?: number } | undefined
 
-  const flags = formatting.flags || []
-  let firstLineIndent = formatting.firstLineIndent !== undefined ? toTwip(formatting.firstLineIndent) : undefined
-  let leftIndent = formatting.leftIndent !== undefined ? toTwip(formatting.leftIndent) : undefined
-
-  if (flags.includes("keepNext")) {
-    formattingChildren.push(<w:keepNext />)
-  }
-  if (flags.includes("keepLines")) {
-    formattingChildren.push(<w:keepLines />)
-  }
-  if (flags.includes("pageBreakBefore")) {
-    formattingChildren.push(<w:pageBreakBefore />)
-  }
-  if (flags.includes("noWidowControl")) {
-    formattingChildren.push(<w:widowControl w:val={false} />)
-  }
   if (element.formatting.listAlias !== undefined) {
     const list = model.listRegistry.get(element.formatting.listAlias)
     const listLevel = formatting.listLevel || 0
@@ -67,91 +159,24 @@ export function generateParagraph(
     const level = listLevel < levels.length ? levels[listLevel] : undefined
     const tabWidth = toTwip(model.typography.tabWidth || DEFAULT_TAB_WIDTH)
 
-    leftIndent = (leftIndent || 0) + toTwip(level?.leftIndent, tabWidth * (1 + listLevel / 2))
+    indent = { left: toTwip(formatting.leftIndent) + toTwip(level?.leftIndent, tabWidth * (1 + listLevel / 2)) }
     if (formatting.listItem) {
-      formattingChildren.push(
+      numPr = (
         <w:numPr>
           <w:ilvl w:val={element.formatting.listLevel || 0} />
           <w:numId w:val={numberingId(model, element.formatting.listAlias, geometry.sectionIndex)} />
         </w:numPr>
       )
-      firstLineIndent = (firstLineIndent || 0) - toTwip(tabWidth / 2)
-    } else {
-      firstLineIndent = undefined
+      indent.firstLine = toTwip(formatting.firstLineIndent) - toTwip(tabWidth / 2)
     }
   }
-  if (flags.includes("suppressLineNumbers")) {
-    formattingChildren.push(<w:suppressLineNumbers />)
-  }
-
-  if (formatting.borders !== undefined) {
-    formattingChildren.push(
-      <w:pBdr>
-        {formatting.borders.top && <w:top {...convertBorderProps(model, formatting.borders.top)} />}
-        {formatting.borders.left && <w:left {...convertBorderProps(model, formatting.borders.left)} />}
-        {formatting.borders.bottom && <w:bottom {...convertBorderProps(model, formatting.borders.bottom)} />}
-        {formatting.borders.right && <w:right {...convertBorderProps(model, formatting.borders.right)} />}
-      </w:pBdr>
-    )
-  }
-
-  if (formatting.backgroundColorAlias !== undefined) {
-    formattingChildren.push(<w:shd w:val="clear" w:fill={convertColorToHex(model.colorRegistry.get(formatting.backgroundColorAlias).item)} />)
-  }
-
-  if (flags.includes("suppressHyphenation")) {
-    formattingChildren.push(<w:suppressAutoHyphens />)
-  }
-
-  // Add spacing
-  const spacingAttrs: Partial<Exclude<JSX.IntrinsicElements["w:spacing"], { "w:val"?: number }>> = {}
-
-  if (formatting.spaceBefore !== undefined) {
-    spacingAttrs["w:before"] = toTwip(formatting.spaceBefore)
-  }
-  if (formatting.spaceAfter !== undefined) {
-    spacingAttrs["w:after"] = toTwip(formatting.spaceAfter)
-  }
-  Object.assign(spacingAttrs, lineSpacingAttributes(formatting))
-  if (Object.keys(spacingAttrs).length > 0) {
-    formattingChildren.push(<w:spacing {...spacingAttrs} />)
-  }
-
-  // Add indentation
-  const indAttrs: Partial<JSX.IntrinsicElements["w:ind"]> = {}
-
-  if (leftIndent !== undefined) {
-    indAttrs["w:start"] = leftIndent
-  }
-  if (firstLineIndent !== undefined) {
-    if (firstLineIndent < 0) {
-      indAttrs["w:hanging"] = Math.abs(firstLineIndent)
-    } else {
-      indAttrs["w:firstLine"] = firstLineIndent
-    }
-  }
-  if (formatting.rightIndent !== undefined) {
-    indAttrs["w:end"] = toTwip(formatting.rightIndent)
-  }
-  if (Object.keys(indAttrs).length > 0) {
-    formattingChildren.push(<w:ind {...indAttrs} />)
-  }
-  if (flags.includes("contextualSpacing")) {
-    formattingChildren.push(<w:contextualSpacing />)
-  }
-
-  // Add alignment
-  if (formatting.align !== undefined) {
-    const alignMap: Record<RTFParagraphFormatting["align"], string> = {
-      left: "start",
-      center: "center",
-      right: "end",
-      justify: "both",
-      distribute: "distribute",
-    }
-
-    formattingChildren.push(<w:jc w:val={alignMap[formatting.align]} />)
-  }
+  formattingChildren.push(
+    ...generateParagraphProperties(model, formatting, {
+      pStyle: styleId(model, element.formatting.styleAlias || DEFAULT_PARAGRAPH_STYLE_ALIAS),
+      numPr,
+      indent,
+    })
+  )
 
   // Process character elements
   const children: JSX.IntrinsicElements[] = []

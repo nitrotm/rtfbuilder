@@ -594,7 +594,7 @@ describe("ooxml document.xml", () => {
       expect(attr(el(base, "w:jc"), "w:val")).toBe("center")
       expect(attr(el(derived, "w:basedOn"), "w:val")).toBe("base")
       expect(attr(el(derived, "w:next"), "w:val")).toBe("default")
-      expect(childNames(el(derived, "w:rPr"))).toEqual(["rFonts", "sz", "szCs", "b", "i", "u", "color"])
+      expect(childNames(el(derived, "w:rPr"))).toEqual(["rFonts", "b", "i", "color", "sz", "szCs", "u"])
       expect(attr(el(derived, "w:color"), "w:val")).toBe("ff0000")
       expect(attr(el(derived, "w:rFonts"), "w:ascii")).toBe("Arial")
     })
@@ -786,6 +786,71 @@ describe("ooxml document.xml", () => {
       expect(spacing("atLeast")).toEqual(["280", "atLeast"])
       expect(spacing("exact")).toEqual(["280", "exact"])
       expect(spacing("double")).toEqual(["480", "auto"])
+    })
+
+    it("writes the line spacing rule of a paragraph style in styles.xml like in paragraphs", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withStyle("loose", { type: "paragraph", paragraphFormatting: { lineSpacing: pt(18) } })
+          b.withSection((s) => s.body.withParagraph((p) => p.style("loose").withText("x")))
+        })
+      )
+      const style = els(docx.xml("word/styles.xml"), "w:style").find((s) => attr(s, "w:styleId") === "loose")!
+      const spacing = el(style, "w:spacing")
+
+      expect([attr(spacing, "w:line"), attr(spacing, "w:lineRule")]).toEqual(["360", "atLeast"])
+    })
+
+    it("asks for the spacing between paragraphs to be added (not collapsed), so that LibreOffice spaces paragraphs like Word and rtf", () => {
+      const compat = el(renderDocx(doc()).xml("word/settings.xml"), "w:compat")
+
+      expect(childNames(compat)).toEqual(["doNotUseHTMLParagraphAutoSpacing", "compatSetting"])
+    })
+
+    it("writes every paragraph and character property of styles into styles.xml", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withColor("red", { red: 255, green: 0, blue: 0 })
+          b.withColor("yellow", { red: 255, green: 255, blue: 0 })
+          b.withStyle("boxed", {
+            type: "paragraph",
+            paragraphFormatting: {
+              flags: ["keepNext", "contextualSpacing"],
+              borders: { top: { width: pt(1) }, bottom: { width: pt(1) } },
+              backgroundColorAlias: "yellow",
+              spaceBefore: pt(6),
+              lineSpacing: pt(14),
+              lineSpacingRule: "exact",
+              leftIndent: pt(10),
+              firstLineIndent: pt(-5),
+              rightIndent: pt(4),
+              align: "center",
+            },
+            characterFormatting: { bold: true, colorAlias: "red", language: 1031 },
+          })
+          b.withStyle("fancy", {
+            type: "character",
+            characterFormatting: {
+              italic: true,
+              strikethrough: true,
+              flags: ["smallCaps", "superscript"],
+              highlightColorAlias: "yellow",
+              characterSpacing: pt(1),
+              underline: "double",
+              language: 1036,
+            },
+          })
+          b.withSection((s) => s.body.withParagraph((p) => p.style("boxed").withChunk((c) => c.style("fancy").text("x"))))
+        })
+      )
+      const style = (id: string) => els(docx.xml("word/styles.xml"), "w:style").find((s) => attr(s, "w:styleId") === id)!
+
+      expect(childNames(el(style("boxed"), "w:pPr"))).toEqual(["keepNext", "pBdr", "shd", "spacing", "ind", "contextualSpacing", "jc"])
+      expect(childNames(el(style("boxed"), "w:rPr"))).toEqual(["b", "color", "lang"])
+      expect([attr(el(style("boxed"), "w:ind"), "w:start"), attr(el(style("boxed"), "w:ind"), "w:hanging")]).toEqual(["200", "100"])
+      expect(attr(el(style("boxed"), "w:spacing"), "w:lineRule")).toBe("exact")
+      expect(children(style("fancy"), "w:pPr")).toHaveLength(0)
+      expect(childNames(el(style("fancy"), "w:rPr"))).toEqual(["i", "smallCaps", "strike", "spacing", "shd", "u", "vertAlign", "lang"])
     })
 
     it("applies section styles and their base styles to the section properties, like rtf", () => {
