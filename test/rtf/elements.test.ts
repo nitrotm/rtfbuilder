@@ -742,7 +742,7 @@ describe("known bugs", () => {
     expect(countWord(words, "cellx")).toBe(countWord(words, "cell"))
   })
 
-  it.fails("bug: cell padding is written without \\clpadf* units, so readers ignore it", () => {
+  it("writes cell padding with \\clpadf* units", () => {
     const rtf = rtfOf(
       section((s) =>
         s.body.withTable((t) =>

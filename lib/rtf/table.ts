@@ -34,12 +34,12 @@ export function generateTableCellFormatting(model: RichTextDocumentModel, format
     parts.push(`\\clcbpat${model.colorRegistry.index(formatting.backgroundColorAlias)}`)
   }
 
-  // Cell padding
+  // Cell padding (\clpadfN3: the value is in twips, readers ignore padding without units)
   if (formatting.padding !== undefined) {
-    if (formatting.padding.top !== undefined) parts.push(`\\clpadt${toTwip(formatting.padding.top)}`)
-    if (formatting.padding.bottom !== undefined) parts.push(`\\clpadb${toTwip(formatting.padding.bottom)}`)
-    if (formatting.padding.left !== undefined) parts.push(`\\clpadl${toTwip(formatting.padding.left)}`)
-    if (formatting.padding.right !== undefined) parts.push(`\\clpadr${toTwip(formatting.padding.right)}`)
+    if (formatting.padding.top !== undefined) parts.push(`\\clpadt${toTwip(formatting.padding.top)}\\clpadft3`)
+    if (formatting.padding.bottom !== undefined) parts.push(`\\clpadb${toTwip(formatting.padding.bottom)}\\clpadfb3`)
+    if (formatting.padding.left !== undefined) parts.push(`\\clpadl${toTwip(formatting.padding.left)}\\clpadfl3`)
+    if (formatting.padding.right !== undefined) parts.push(`\\clpadr${toTwip(formatting.padding.right)}\\clpadfr3`)
   }
   return parts.join("")
 }
