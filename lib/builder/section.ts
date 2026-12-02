@@ -211,7 +211,7 @@ export class SectionBuilder {
   constructor(readonly document: RichTextDocumentBuilder) {}
 
   get empty(): boolean {
-    return !(
+    return (
       this.body.empty &&
       this.header.empty &&
       this.evenHeader.empty &&

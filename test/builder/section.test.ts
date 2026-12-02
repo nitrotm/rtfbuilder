@@ -172,7 +172,7 @@ describe("SectionBuilder", () => {
   })
 
   describe("known bugs", () => {
-    it.fails("bug: empty is true for a section with content (inverted)", () => {
+    it("empty is false for a section with content", () => {
       const s = doc().newSection()
 
       s.body.withText("content")

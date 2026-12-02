@@ -247,20 +247,20 @@ describe("RichTextDocumentBuilder", () => {
   })
 
   describe("known bugs", () => {
-    it.fails("bug: pageSetup() is rejected while every section is still blank", () => {
+    it("pageSetup() is accepted while every section is still blank", () => {
       const builder = new RichTextDocumentBuilder()
 
       builder.newSection()
       expect(() => builder.pageSetup({ landscape: true })).not.toThrow()
     })
 
-    it.fails("bug: pageSetup() is accepted after content was added", () => {
+    it("pageSetup() is rejected after content was added", () => {
       const builder = section((s) => s.body.withText("content"))
 
       expect(() => builder.pageSetup({ landscape: true })).toThrow("Page setup must be defined before adding content")
     })
 
-    it.fails("bug: typography() is accepted after content was added", () => {
+    it("typography() is rejected after content was added", () => {
       const builder = section((s) => s.body.withText("content"))
 
       expect(() => builder.typography({ tabWidth: pt(36) })).toThrow("Typography settings must be defined before adding content")
