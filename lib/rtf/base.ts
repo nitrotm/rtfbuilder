@@ -12,9 +12,10 @@ export function escapeRTFText(text: string): string {
     .replace(/\{/g, "\\{") // Escape opening braces
     .replace(/\}/g, "\\}") // Escape closing braces
     .replace(/[\u007F-\uFFFF]/g, (match) => {
-      // Convert non-ASCII characters to Unicode escapes
+      // Convert non-ASCII characters to Unicode escapes. The regex matches UTF-16 code units, so characters outside
+      // the BMP become two surrogate escapes. \uN takes a signed 16-bit value.
       const code = match.charCodeAt(0)
-      return `\\u${code}?`
+      return `\\u${code > 32767 ? code - 65536 : code}?`
     })
 }
 

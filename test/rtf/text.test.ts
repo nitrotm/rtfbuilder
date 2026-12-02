@@ -101,13 +101,13 @@ describe("special content", () => {
 })
 
 describe("known bugs", () => {
-  it.fails("bug: unicode code points above 32767 are not written as negative \\uN (signed 16-bit)", () => {
+  it("writes unicode code points above 32767 as negative \\uN (signed 16-bit)", () => {
     const words = bodyWords(textOf("\u8000 \uffff"))
 
     expect(words).toEqual(expect.arrayContaining(["\\u-32768", "\\u-1"]))
   })
 
-  it.fails("bug: characters outside the BMP are written as unsigned surrogate halves", () => {
+  it("writes characters outside the BMP as two signed surrogate escapes", () => {
     const words = bodyWords(textOf("😀"))
 
     expect(words.filter((word) => word.startsWith("\\u"))).toEqual(["\\u-10179", "\\u-8704"])
