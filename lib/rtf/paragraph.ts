@@ -2,11 +2,17 @@ import { RichTextDocumentModel, DEFAULT_PARAGRAPH_STYLE_ALIAS, DEFAULT_TAB_WIDTH
 import { RTFCharacterFormatting, RTFParagraphElement, RTFParagraphFlag, RTFParagraphFormatting } from "../types"
 import { toTwip } from "../utils"
 
-import { generateBorderStyle, SectionGeometry } from "./base"
+import { escapeRTFText, generateBorderStyle, SectionGeometry } from "./base"
 import { generateCharacter, generateCharacterFormatting } from "./character"
+import { listTextOf } from "./list"
 
-/** Generate paragraph formatting control words */
-export function generateParagraphFormatting(model: RichTextDocumentModel, formatting: Partial<RTFParagraphFormatting> = {}): string {
+/**
+ * Generate paragraph formatting control words
+ *
+ * listText is the RTF text of the number or bullet of a list item, for readers that do not understand lists (by default the
+ * listText of the formatting)
+ */
+export function generateParagraphFormatting(model: RichTextDocumentModel, formatting: Partial<RTFParagraphFormatting> = {}, listText?: string): string {
   const parts: string[] = []
 
   // Paragraph alignment
@@ -36,7 +42,7 @@ export function generateParagraphFormatting(model: RichTextDocumentModel, format
     leftIndent = (leftIndent || 0) + toTwip(level?.leftIndent, tabWidth * (1 + listLevel / 2))
     if (formatting.listItem) {
       firstLineIndent = (firstLineIndent || 0) - toTwip(tabWidth / 2)
-      parts.push("{\\listtext ?\\tab}")
+      parts.push(`{\\listtext ${listText ?? escapeRTFText(formatting.listText ?? "")}\\tab}`)
       parts.push(`\\ls${list.index}`)
       parts.push(`\\ilvl${listLevel}`)
     } else {
@@ -116,9 +122,10 @@ export function generateParagraph(model: RichTextDocumentModel, geometry: Sectio
     characterFormatting = { ...(style.item.characterFormatting || {}), ...characterFormatting, styleAlias: undefined }
   }
 
-  // Paragraph preamble
+  // Paragraph preamble (with the number or bullet of a list item, unless the formatting gives its text)
+  const listText = formatting.listAlias !== undefined && formatting.listItem && formatting.listText === undefined ? listTextOf(model, element) : undefined
   const characterFormattingData = generateCharacterFormatting(model, characterFormatting)
-  const paragraphFormattingData = generateParagraphFormatting(model, formatting)
+  const paragraphFormattingData = generateParagraphFormatting(model, formatting, listText)
 
   parts.push("\\pard\\plain")
   if (geometry.inTable) parts.push("\\intbl")

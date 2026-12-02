@@ -11,6 +11,7 @@ import {
   generateTypographySettings,
   generateViewSettings,
 } from "./document"
+import { computeListTexts } from "./list"
 import { generateSection } from "./section"
 
 /** RTF generation options */
@@ -85,7 +86,8 @@ export class RTFDocument extends AbstractRichTextDocument<string> {
     // View settings
     parts.push(generateViewSettings(this.model.viewSettings))
 
-    // Document sections
+    // Document sections (with the numbers of their list items, for readers that do not understand lists)
+    computeListTexts(this.model)
     for (const [index, section] of this.model.sections.entries()) {
       if (index > 0) {
         parts.push("\\sect")

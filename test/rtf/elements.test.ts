@@ -17,6 +17,10 @@ const COLORS = (b: { withColor: (alias: string, color: { red: number; green: num
 /** Row groups of the document body (groups starting with \trowd) */
 const rows = (rtf: string): RTFGroup[] => findGroups(bodyOf(rtf), "trowd")
 
+/** Text of each \listtext group, as a reader that does not understand lists decodes it */
+const listTexts = (rtf: string): string[] =>
+  findGroups(rtf, "listtext").map((group) => plainText({ kind: "group", children: [{ kind: "group", children: group.children.slice(1) }] }))
+
 /** Hex string of picture bytes */
 const hex = (data: Uint8Array) => Array.from(data, (byte) => byte.toString(16).padStart(2, "0")).join("")
 
@@ -804,6 +808,80 @@ describe("regressions", () => {
 
   it("writes noWidowControl as \\nowidctlpar", () => {
     expect(bodyWords(rtfOf(section((s) => s.body.withParagraph((p) => p.flags("noWidowControl").withText("x")))))).toContain("\\nowidctlpar")
+  })
+
+  it("writes the number of each list item as its \\listtext, restarting nested levels", () => {
+    const rtf = rtfOf(
+      section((s) => {
+        s.body.withList((l) => {
+          l.custom("decimal", "decimal")
+          l.withItem((i) => {
+            i.withText("a")
+            i.withItem((j) => j.withText("a1"))
+            i.withItem((j) => j.withText("a2"))
+          })
+          l.withItem((i) => i.withText("b").withItem((j) => j.withText("b1")))
+        })
+        s.body.withList((l) =>
+          l
+            .levels({ format: "decimal", startAt: 5 })
+            .withItem((i) => i.withText("five"))
+            .withItem((i) => i.withText("six"))
+        )
+      })
+    )
+
+    expect(listTexts(rtf)).toEqual(["1.\t", "1.\t", "2.\t", "2.\t", "1.\t", "5.\t", "6.\t"])
+  })
+
+  it("writes the bullet of each list level as its \\listtext, with a fallback character for readers without unicode", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withList((l) =>
+          l.withItem((i) => i.withText("0").withItem((j) => j.withText("1").withItem((k) => k.withText("2").withItem((m) => m.withText("3")))))
+        )
+      )
+    )
+
+    expect(listTexts(rtf)).toEqual(["•\t", "◦\t", "▪\t", "▫\t"])
+    expect(rtf).toContain("{\\listtext \\u8226\\'95\\tab}")
+  })
+
+  it("continues the numbers of a list level that never restarts (restartAfterLevel 0)", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withList((l) => {
+          l.levels({ format: "decimal" }, { format: "decimal", restartAfterLevel: 0 })
+          l.withItem((i) => i.withText("a").withItem((j) => j.withText("a1")))
+          l.withItem((i) => i.withText("b").withItem((j) => j.withText("b1")))
+        })
+      )
+    )
+
+    expect(listTexts(rtf)).toEqual(["1.\t", "1.\t", "2.\t", "2.\t"])
+  })
+
+  it("restarts the \\listtext numbers of a list in each section only when restartEachSection is set", () => {
+    const build = (restart: boolean) => {
+      let alias = ""
+
+      return rtfOf(
+        doc((b) => {
+          b.withSection((s) =>
+            s.body.withList((l) => {
+              alias = l.listAlias
+              l.custom("decimal")
+              if (restart) l.restartEachSection()
+              l.withItem((i) => i.withText("one")).withItem((i) => i.withText("two"))
+            })
+          )
+          b.withSection((s) => s.body.withParagraph((p) => p.with({ listAlias: alias, listItem: true, listLevel: 0 }).withText("three")))
+        })
+      )
+    }
+
+    expect(listTexts(build(true))).toEqual(["1.\t", "2.\t", "1.\t"])
+    expect(listTexts(build(false))).toEqual(["1.\t", "2.\t", "3.\t"])
   })
 
   it("writes the bookmark name given by the user, made valid for Word like in docx", () => {
