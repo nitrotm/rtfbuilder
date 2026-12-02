@@ -42,6 +42,10 @@ export class FootnoteBuilder extends RTFBuilder<RTFFootnoteElement> {
   }
 
   build(): RTFFootnoteElement | null {
+    if (this.empty) {
+      return null
+    }
+
     const content = this.paragraph.with({ footnoteMark: this._customMark || true }).build()
 
     if (!content) {

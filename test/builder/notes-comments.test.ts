@@ -131,7 +131,7 @@ describe("CommentBuilder", () => {
 })
 
 describe("known bugs", () => {
-  it.fails("bug: an empty footnote is still emitted", () => {
+  it("an empty footnote is not emitted", () => {
     const { chunk: built } = chunk((c) => c.text("anchor").withFootnote(() => {}))
 
     expect(built.content.map((x) => x.type)).toEqual(["text"])
