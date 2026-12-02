@@ -62,9 +62,12 @@ export function generateTableRowFormatting(
   if (tableFormatting.leftIndent) parts.push(`\\trleft${toTwip(tableFormatting.leftIndent)}`)
   if (tableFormatting.rightIndent) parts.push(`\\trright${toTwip(tableFormatting.rightIndent)}`)
 
-  // Row gaps - use row value or inherit from table cellSpacing
-  const gap = tableFormatting.cellSpacing
-  if (gap) parts.push(`\\trgaph${toTwip(gap)}`)
+  // Cell spacing on every side, in twips (\trspdfN3), like w:tblCellSpacing
+  if (tableFormatting.cellSpacing) {
+    const spacing = toTwip(tableFormatting.cellSpacing)
+
+    parts.push(`\\trspdl${spacing}\\trspdt${spacing}\\trspdb${spacing}\\trspdr${spacing}\\trspdfl3\\trspdft3\\trspdfb3\\trspdfr3`)
+  }
 
   // Row alignment
   const alignMap: Record<RTFTableFormatting["align"], string> = {

@@ -759,7 +759,7 @@ describe("known bugs", () => {
     expect(controlWords(rows(rtf)[0])).toEqual(expect.arrayContaining(["\\clpadl40", "\\clpadfl3"]))
   })
 
-  it.fails("bug: table cellSpacing is written as \\trgaph (half the cell gap) instead of \\trspd*", () => {
+  it("writes table cellSpacing as \\trspd*", () => {
     const rtf = rtfOf(section((s) => s.body.withTable((t) => t.cellSpacing(pt(4)).withRow((r) => r.newCell().withText("x")))))
 
     expect(controlWords(rows(rtf)[0]).some((word) => word.startsWith("\\trspd"))).toBe(true)
