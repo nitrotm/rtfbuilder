@@ -124,9 +124,9 @@ export function validateViewSettings(_model: RichTextDocumentModel, value: Parti
 
     // Provide warnings for extreme zoom levels
     if (value.viewScale < 25) {
-      console.debug(`View scale ${value}% is very small and may be difficult to read`)
+      console.debug(`View scale ${value.viewScale}% is very small and may be difficult to read`)
     } else if (value.viewScale > 300) {
-      console.debug(`View scale ${value}% is very large and may cause display issues`)
+      console.debug(`View scale ${value.viewScale}% is very large and may cause display issues`)
     }
   }
 
@@ -193,7 +193,7 @@ export function validateTypography(_model: RichTextDocumentModel, value: Partial
     } else if (value.consecutiveHyphens === 1) {
       console.debug("Consecutive hyphens set to 1. This is very restrictive and may result in poor justification.")
     } else if (value.consecutiveHyphens >= 5) {
-      console.debug(`Consecutive hyphens set to ${value}. Values above 3-4 may allow too many consecutive hyphenated lines.`)
+      console.debug(`Consecutive hyphens set to ${value.consecutiveHyphens}. Values above 3-4 may allow too many consecutive hyphenated lines.`)
     }
   }
   // Hyphenation settings should be compatible

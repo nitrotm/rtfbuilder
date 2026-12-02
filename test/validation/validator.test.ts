@@ -387,11 +387,15 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
       expect(() => validate(doc((b) => b.withFont("f", { family: "nil" } as never)))).toThrow(/Font name/)
     })
 
-    it.fails("bug: debug guidance prints [object Object] instead of the value", () => {
+    it("debug guidance prints the offending value", () => {
       const debug = vi.mocked(console.debug)
 
       validate(doc((b) => b.viewSettings({ viewScale: 20 })))
       expect(debug).toHaveBeenCalledWith(expect.stringContaining("View scale 20%"))
+      validate(doc((b) => b.viewSettings({ viewScale: 400 })))
+      expect(debug).toHaveBeenCalledWith(expect.stringContaining("View scale 400%"))
+      validate(doc((b) => b.typography({ autoHyphenation: true, consecutiveHyphens: 6 })))
+      expect(debug).toHaveBeenCalledWith(expect.stringContaining("Consecutive hyphens set to 6."))
     })
   })
 })
