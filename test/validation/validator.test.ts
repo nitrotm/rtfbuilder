@@ -335,7 +335,7 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
     })
   })
 
-  describe("known bugs", () => {
+  describe("regressions", () => {
     it("horizontalScaling is a ratio: 1 and 1.5 are accepted, 100 is rejected", () => {
       expect(() => validate(chunk((p) => p.withChunk((c) => c.text("x").horizontalScaling(1))))).not.toThrow()
       expect(() => validate(chunk((p) => p.withChunk((c) => c.text("x").horizontalScaling(1.5))))).not.toThrow()

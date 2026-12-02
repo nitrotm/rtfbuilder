@@ -63,7 +63,7 @@ describe("mergeCellBorders", () => {
   })
 })
 
-describe("known bugs", () => {
+describe("regressions", () => {
   it("row horizontal border is not used for the left and right sides", () => {
     const merged = mergeCellBorders({}, { horizontal: H }, {}, ...MIDDLE)
 

@@ -604,7 +604,7 @@ describe("ooxml elements", () => {
     })
   })
 
-  describe("known bugs", () => {
+  describe("regressions", () => {
     it("writes picture crop as a percentage of the picture size", () => {
       const docx = renderDocx(section((s) => s.body.withPicture(PNG_PICTURE, { displayWidth: inch(1), displayHeight: inch(1), cropLeft: 1 }).closeParagraph()))
       const srcRect = el(docx.xml("word/document.xml"), "a:srcRect")

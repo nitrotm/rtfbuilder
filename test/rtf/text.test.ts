@@ -100,7 +100,7 @@ describe("special content", () => {
   })
 })
 
-describe("known bugs", () => {
+describe("regressions", () => {
   it("writes unicode code points above 32767 as negative \\uN (signed 16-bit)", () => {
     const words = bodyWords(textOf("\u8000 \uffff"))
 

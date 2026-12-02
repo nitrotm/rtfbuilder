@@ -246,7 +246,7 @@ describe("RichTextDocumentBuilder", () => {
     })
   })
 
-  describe("known bugs", () => {
+  describe("regressions", () => {
     it("pageSetup() is accepted while every section is still blank", () => {
       const builder = new RichTextDocumentBuilder()
 

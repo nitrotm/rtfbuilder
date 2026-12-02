@@ -171,7 +171,7 @@ describe("SectionBuilder", () => {
     })
   })
 
-  describe("known bugs", () => {
+  describe("regressions", () => {
     it("empty is false for a section with content", () => {
       const s = doc().newSection()
 

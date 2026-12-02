@@ -84,7 +84,7 @@ describe("package entry points", () => {
   })
 })
 
-describe("known bugs", () => {
+describe("regressions", () => {
   it("DEFAULT_*_ALIAS constants are exported as values", () => {
     const values = root as unknown as Record<string, unknown>
 

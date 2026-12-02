@@ -101,7 +101,7 @@ describe("jsx runtime", () => {
     })
   })
 
-  describe("known bugs", () => {
+  describe("regressions", () => {
     it("keeps quotes, backslashes, tabs and newlines in attribute values", () => {
       expect([roundTrip('say "hi"'), roundTrip("C:\\dir"), roundTrip("a\tb"), roundTrip("a\nb")]).toEqual(['say "hi"', "C:\\dir", "a\tb", "a\nb"])
     })

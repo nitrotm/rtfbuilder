@@ -200,7 +200,7 @@ describe("createPictureDataFromImage", () => {
     await expect(createPictureDataFromImage(canvas as unknown as HTMLCanvasElement, "png")).rejects.toBeTruthy()
   })
 
-  describe("known bugs", () => {
+  describe("regressions", () => {
     it("a canvas without blob rejects with an Error", async () => {
       stubBrowser()
 

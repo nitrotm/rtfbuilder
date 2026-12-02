@@ -642,7 +642,7 @@ describe("lists", () => {
   })
 })
 
-describe("known bugs", () => {
+describe("regressions", () => {
   it("writes the bullet level text with a \\'b7 fallback", () => {
     const rtf = rtfOf(section((s) => s.body.withList((l) => l.withItem((i) => i.withText("x")))))
     const levelText = findGroups(rtf, "leveltext")[0]

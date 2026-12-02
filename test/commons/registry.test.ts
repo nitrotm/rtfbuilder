@@ -176,7 +176,7 @@ describe("RTFRegistry", () => {
   })
 })
 
-describe("known bugs", () => {
+describe("regressions", () => {
   it("a secondary alias resolves to its entry when startAt > 0", () => {
     const r = registry({ prefix: "l", startAt: 1 })
 

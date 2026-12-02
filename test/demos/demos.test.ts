@@ -62,7 +62,7 @@ describe("demo examples", () => {
     })
   })
 
-  describe("known bugs", () => {
+  describe("regressions", () => {
     it("the comment demo loads (CommentBuilder has withChunk)", async () => {
       // the demo gets a fresh module registry (its own RichTextDocumentBuilder class), so compare the class name
       expect((await loadDemo("comment")).constructor.name).toBe("RichTextDocumentBuilder")

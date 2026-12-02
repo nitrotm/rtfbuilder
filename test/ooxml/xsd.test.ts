@@ -256,7 +256,7 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
     expect(xsdProblems(docx)).toEqual([])
   })
 
-  describe("known bugs", () => {
+  describe("regressions", () => {
     it("writes keepNext before keepLines", () => {
       const docx = renderDocx(section((s) => s.body.withParagraph((p) => p.flags("keepNext", "keepLines").withText("x"))))
 

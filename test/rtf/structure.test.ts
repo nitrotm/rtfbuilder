@@ -628,7 +628,7 @@ describe("headers and footers", () => {
   })
 })
 
-describe("known bugs", () => {
+describe("regressions", () => {
   it("writes a nextPage section break as \\sbkpage", () => {
     const words = bodyWords(rtfOf(section((s) => s.with({ sectionBreak: "nextPage" }).body.withText("x"))))
 

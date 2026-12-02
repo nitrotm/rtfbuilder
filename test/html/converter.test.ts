@@ -336,7 +336,7 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
     expect(packageProblems(renderDocx(builder))).toEqual([])
   })
 
-  describe("known bugs", () => {
+  describe("regressions", () => {
     it("keeps spaces around inline elements", async () => {
       const model = await convert(dom, "<p>a <b>b</b> c</p>")
 
@@ -489,7 +489,7 @@ describe("createBuilderFromSimpleHtml (xmldom specifics)", () => {
 })
 
 describe("createBuilderFromSimpleHtml (browser DOM specifics)", () => {
-  describe("known bugs", () => {
+  describe("regressions", () => {
     it("detects header rows from th cells outside thead (uppercase node names)", async () => {
       const model = await convert(HAPPY_DOM, "<table><tr><th>H</th></tr><tr><td>c</td></tr></table>")
 

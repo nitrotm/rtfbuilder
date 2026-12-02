@@ -130,7 +130,7 @@ describe("CommentBuilder", () => {
   })
 })
 
-describe("known bugs", () => {
+describe("regressions", () => {
   it("an empty footnote is not emitted", () => {
     const { chunk: built } = chunk((c) => c.text("anchor").withFootnote(() => {}))
 

@@ -619,7 +619,7 @@ describe("ooxml document.xml", () => {
     })
   })
 
-  describe("known bugs", () => {
+  describe("regressions", () => {
     it("does not reference the paragraph style from the runs of a styled paragraph", () => {
       const docx = renderDocx(
         doc((b) => {

@@ -499,7 +499,7 @@ describe("ooxml package", () => {
     })
   })
 
-  describe("known bugs", () => {
+  describe("regressions", () => {
     it("writes the document info set on the builder to core.xml and app.xml", () => {
       const docx = renderDocx(
         doc((b) =>

@@ -80,7 +80,7 @@ describe("deepCopy", () => {
   })
 })
 
-describe("known bugs", () => {
+describe("regressions", () => {
   it("deepEqual compares dates by time", () => {
     expect(deepEqual(new Date("2024-01-01T00:00:00Z"), new Date("2025-01-01T00:00:00Z"))).toBe(false)
     expect(deepEqual(new Date("2024-01-01T00:00:00Z"), new Date("2024-01-01T00:00:00Z"))).toBe(true)
