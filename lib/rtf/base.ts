@@ -70,6 +70,8 @@ export type SectionGeometry = {
   gutter: number
   contentWidth: number
   contentHeight: number
+  /** True while generating the content of a table cell (its paragraphs need \intbl) */
+  inTable?: boolean
 }
 
 /** Generate multiple elements */

@@ -170,7 +170,7 @@ export function generateTableRow(
   // Cell content
   for (const [index, _column] of tableGeometry.columnWidths.entries()) {
     const cell = index < row.cells.length ? row.cells[index] : undefined
-    const data = generateElements(model, geometry, cell?.content || [], "", true)
+    const data = generateElements(model, { ...geometry, inTable: true }, cell?.content || [], "", true)
 
     if (data.length > 0 && !data.startsWith("\\") && !data.startsWith("{")) {
       parts.push(" ")

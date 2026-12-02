@@ -107,6 +107,7 @@ export function generateParagraph(model: RichTextDocumentModel, geometry: Sectio
   const paragraphFormattingData = generateParagraphFormatting(model, formatting)
 
   parts.push("\\pard\\plain")
+  if (geometry.inTable) parts.push("\\intbl")
   if (element.formatting.styleAlias !== undefined) {
     parts.push(`\\s${model.styleRegistry.index(element.formatting.styleAlias)}`)
     needSpace = true

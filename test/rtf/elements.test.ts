@@ -721,7 +721,7 @@ describe("known bugs", () => {
     expect(findGroups(rtf, "atrfstart")).toHaveLength(findGroups(rtf, "atrfend").length)
   })
 
-  it.fails("bug: paragraphs inside table cells are missing \\intbl", () => {
+  it("marks paragraphs inside table cells with \\intbl", () => {
     const rtf = rtfOf(section((s) => s.body.withTable((t) => t.withRow((r) => (r.newCell().withText("a"), r.newCell().withText("b"))))))
     const words = controlWords(rows(rtf)[0])
 
