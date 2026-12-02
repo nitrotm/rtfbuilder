@@ -208,13 +208,13 @@ function generateSectionProperties(model: OOXMLDocumentModel, section: RTFSectio
   // Vertical text alignment
   if (formatting.valign !== undefined) {
     const alignMap: Record<RTFSectionFormatting["valign"], string> = {
-      top: "start",
+      top: "top",
       center: "center",
-      bottom: "end",
-      justified: "justified",
+      bottom: "bottom",
+      justified: "both",
     }
 
-    sectPrChildren.push(<w:jc w:val={alignMap[formatting.valign]} />)
+    sectPrChildren.push(<w:vAlign w:val={alignMap[formatting.valign]} />)
   }
 
   // Page numbering

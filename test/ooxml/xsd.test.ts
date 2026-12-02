@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest"
 
 import { RichTextDocumentBuilder, inch, pt } from "../../lib"
 import { JPEG_PICTURE, PNG_PICTURE, doc, section, useFixedTime } from "../helpers/fixtures"
-import { packageProblems, renderDocx } from "../helpers/ooxml"
+import { attr, el, packageProblems, renderDocx } from "../helpers/ooxml"
 import { hasXmllint, xsdProblems } from "../helpers/xsd"
 
 const SIZE = { displayWidth: inch(1), displayHeight: inch(1) }
@@ -263,10 +263,11 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
       expect(xsdProblems(docx)).toEqual([])
     })
 
-    it.fails("bug: section vertical alignment is written as w:jc instead of w:vAlign", () => {
+    it("writes section vertical alignment as w:vAlign", () => {
       const docx = renderDocx(section((s) => s.middle().body.withText("x").closeParagraph()))
 
       expect(xsdProblems(docx)).toEqual([])
+      expect(attr(el(docx.xml("word/document.xml"), "w:vAlign"), "w:val")).toBe("center")
     })
 
     it.fails("bug: page numbering is written after the columns of a section", () => {
