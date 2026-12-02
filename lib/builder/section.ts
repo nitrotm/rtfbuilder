@@ -170,7 +170,7 @@ export class SectionContentBuilder extends RTFBuilder<RTFContainerElement> {
     if (headers.length > 0) {
       builder.withHeaderRow((row) => {
         headers.forEach((text) => {
-          row.newCell().withText(text, { bold: true })
+          row.newCell().withText({ bold: true }, text)
         })
       })
     }

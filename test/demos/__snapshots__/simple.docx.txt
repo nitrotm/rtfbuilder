@@ -177,6 +177,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
             <w:r>
               <w:rPr>
                 <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+                <w:b />
                 <w:sz w:val="24" />
                 <w:szCs w:val="24" />
               </w:rPr>
@@ -192,6 +193,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
             <w:r>
               <w:rPr>
                 <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+                <w:b />
                 <w:sz w:val="24" />
                 <w:szCs w:val="24" />
               </w:rPr>

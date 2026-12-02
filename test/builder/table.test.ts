@@ -245,7 +245,7 @@ describe("TableBuilder", () => {
   })
 
   describe("known bugs", () => {
-    it.fails("bug: withSimpleTable headers are not bold", () => {
+    it("withSimpleTable headers are bold", () => {
       const t = asTable(body(section((s) => s.body.withSimpleTable(["A"], [["1"]])))[0])
       const header = asParagraph(t.rows[0].cells[0].content[0])
 
