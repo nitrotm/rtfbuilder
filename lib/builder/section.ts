@@ -222,11 +222,13 @@ export class SectionBuilder {
     )
   }
 
+  /** True when the section orientation differs from the document's (the paper width and height are then swapped) */
+  private get swapsOrientation(): boolean {
+    return this._formatting.landscape !== undefined && this._formatting.landscape !== this.document.landscape
+  }
+
   get computedPageWidth(): number {
-    return toTwip(
-      this._formatting.pageWidth,
-      this._formatting.landscape !== this.document.landscape ? this.document.computedPageHeight : this.document.computedPageWidth
-    )
+    return toTwip(this._formatting.pageWidth, this.swapsOrientation ? this.document.computedPageHeight : this.document.computedPageWidth)
   }
   get computedMarginLeft(): number {
     return toTwip(this._formatting.margin?.left, this.document.computedMarginLeft)
@@ -239,10 +241,7 @@ export class SectionBuilder {
   }
 
   get computedPageHeight(): number {
-    return toTwip(
-      this._formatting.pageWidth,
-      this._formatting.landscape !== this.document.landscape ? this.document.computedPageWidth : this.document.computedPageHeight
-    )
+    return toTwip(this._formatting.pageWidth, this.swapsOrientation ? this.document.computedPageWidth : this.document.computedPageHeight)
   }
   get computedMarginTop(): number {
     return toTwip(this._formatting.margin?.top, this.document.computedMarginTop)

@@ -191,8 +191,14 @@ describe("SectionBuilder", () => {
       expect(model.firstFooter).toBeUndefined()
     })
 
-    it.fails("bug: computedPageWidth swaps width and height for a portrait section", () => {
+    it("computedPageWidth keeps the paper width for a section without orientation", () => {
       expect(doc().newSection().computedPageWidth).toBe(11906)
+      expect(doc().newSection().landscape().computedPageWidth).toBe(16838)
+      expect(
+        doc((b) => b.pageSetup({ landscape: true }))
+          .newSection()
+          .landscape().computedPageWidth
+      ).toBe(11906)
     })
 
     it.fails("bug: computedPageHeight reads the section page width", () => {
