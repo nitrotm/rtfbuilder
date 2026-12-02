@@ -728,7 +728,7 @@ describe("known bugs", () => {
     expect(countWord(words, "intbl")).toBe(countWord(words, "pard"))
   })
 
-  it.fails("bug: a row with fewer cells than the table has columns gets fewer \\cellx than \\cell", () => {
+  it("pads a row with fewer cells than the table has columns, with one \\cellx per \\cell", () => {
     const rtf = rtfOf(
       section((s) =>
         s.body.withTable((t) => {

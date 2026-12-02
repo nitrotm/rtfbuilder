@@ -145,13 +145,15 @@ export function generateTableRow(
     parts.push(rowFormattingData)
   }
 
-  // Define cell boundaries and properties
+  // Define cell boundaries and properties (a row with fewer cells than columns is padded with empty cells)
+  const cellCount = Math.max(row.cells.length, tableGeometry.columnWidths.length)
   let cellX = 0
 
-  row.cells.forEach((cell, index) => {
+  for (let index = 0; index < cellCount; index++) {
+    const cell = index < row.cells.length ? row.cells[index] : undefined
     const isFirstCell = index === 0
-    const isLastCell = index === row.cells!.length - 1
-    const cellFormatting = cell.formatting || {}
+    const isLastCell = index === cellCount - 1
+    const cellFormatting = cell?.formatting || {}
     const borders = mergeCellBorders(tableFormatting.borders, formatting.borders, cellFormatting.borders, isFirstRow, isLastRow, isFirstCell, isLastCell)
     const borderX = (toTwip(borders?.left?.width) + toTwip(borders?.right?.width)) / 2
 
@@ -165,10 +167,10 @@ export function generateTableRow(
       })
     )
     parts.push(`\\cellx${cellX}`)
-  })
+  }
 
   // Cell content
-  for (const [index, _column] of tableGeometry.columnWidths.entries()) {
+  for (let index = 0; index < cellCount; index++) {
     const cell = index < row.cells.length ? row.cells[index] : undefined
     const data = generateElements(model, { ...geometry, inTable: true }, cell?.content || [], "", true)
 
