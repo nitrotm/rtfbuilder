@@ -124,16 +124,16 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
           const first = match ? match[2] : item.text
           const remaining = match ? match[3] : ""
 
-          chunk = escapeRTFText(prefix)
+          chunk = escapeRTFContent(prefix)
           chunk += `{\\*\\atrfstart ${commentIndex}}`
-          chunk += escapeRTFText(first)
+          chunk += escapeRTFContent(first)
           chunk += `{\\*\\atrfend ${commentIndex}}`
           if (remaining.length > 0) {
-            chunk += escapeRTFText(remaining)
+            chunk += escapeRTFContent(remaining)
           }
           commentEnded = true
         } else {
-          chunk = escapeRTFText(item.text)
+          chunk = escapeRTFContent(item.text)
         }
         needSpace = false
         break
@@ -243,6 +243,11 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
     parts.push(" ")
   }
   return parts.join("")
+}
+
+/** Escape the text of a run: like escapeRTFText, and line breaks become \line (readers ignore raw newlines) */
+function escapeRTFContent(text: string): string {
+  return escapeRTFText(text).replace(/\r\n|\r|\n/g, "\\line ")
 }
 
 const pad2 = (value: number) => value.toString().padStart(2, "0")

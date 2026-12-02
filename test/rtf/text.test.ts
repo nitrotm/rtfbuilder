@@ -138,7 +138,7 @@ describe("known bugs", () => {
     expect(literalText(findGroups(rtf, "fldrslt")[0])).toBe("15.01.2024")
   })
 
-  it.fails("bug: newlines in text are written raw and dropped by readers instead of becoming \\line", () => {
+  it("writes newlines in text as \\line", () => {
     const rtf = textOf("first\nsecond")
 
     expect(plainText(rtf)).toBe("first\nsecond")
