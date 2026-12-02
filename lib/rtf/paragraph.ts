@@ -2,7 +2,7 @@ import { RichTextDocumentModel, DEFAULT_TAB_WIDTH, resolveParagraphFormatting } 
 import { RTFParagraphElement, RTFParagraphFlag, RTFParagraphFormatting, RTFTabStop } from "../types"
 import { toTwip } from "../utils"
 
-import { escapeRTFText, generateBorderStyle, SectionGeometry } from "./base"
+import { escapeRTFText, generateBorderStyle, SectionGeometry, tablePreamble } from "./base"
 import { generateCharacter, generateCharacterFormatting } from "./character"
 import { headingBookmark } from "./fields"
 import { listTextOf } from "./list"
@@ -143,7 +143,7 @@ export function generateParagraph(model: RichTextDocumentModel, geometry: Sectio
   const [bookmarkStart, bookmarkEnd] = headingBookmark(model, element)
 
   parts.push("\\pard\\plain")
-  if (geometry.inTable) parts.push("\\intbl")
+  parts.push(tablePreamble(geometry))
   if (element.formatting.styleAlias !== undefined) {
     parts.push(`\\s${model.styleRegistry.index(element.formatting.styleAlias)}`)
     needSpace = true

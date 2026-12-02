@@ -371,6 +371,19 @@ export class TableCellBuilder extends RTFBuilder<RTFTableCell> {
     return this
   }
 
+  /** Table nested in the cell, as wide as the cell without its padding */
+  newTable(): TableBuilder {
+    const builder = new TableBuilder(this, this.table.nestedLevel + 1)
+
+    this._children.push(builder)
+    this._lastParagraph = null
+    return builder
+  }
+  withTable(f: (builder: TableBuilder) => void): this {
+    f(this.newTable())
+    return this
+  }
+
   /** Preferred width of the cell, honored by tables with the auto layout */
   width(size: RTFSize): this {
     this._formatting.width = size

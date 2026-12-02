@@ -178,6 +178,8 @@ section.body.withTable((table) => {
 });
 ```
 
+Cells can contain nested tables, as wide as the cell: `cell.withTable((nested) => nested.withRow(...))`.
+
 Columns have fixed widths by default; `table.layout("auto")` lets readers fit them to the content, with cell widths as
 preferences: `cell.width(pt(60))`. Cells can also have vertical text: `cell.textDirection("btlr")` (or `"tbrl"`).
 

@@ -221,6 +221,23 @@ describe("TableBuilder", () => {
     })
   })
 
+  describe("nested tables", () => {
+    it("nests a table in a cell, one nesting level deeper", () => {
+      const t = table((t) =>
+        t.withRow((r) =>
+          r
+            .newCell()
+            .withText("a")
+            .withTable((n) => n.withRow((nr) => nr.newCell().withText("n")))
+        )
+      )
+      const content = t.rows[0].cells[0].content
+
+      expect(content.map((e) => e.type)).toEqual(["paragraph", "table"])
+      expect(asTable(content[1]).formatting.nestedLevel).toBe(1)
+    })
+  })
+
   describe("captions", () => {
     it("sets the caption and description of a table for accessibility", () => {
       expect(table((t) => t.caption("Sales").description("By month")).formatting).toEqual({ nestedLevel: 0, caption: "Sales", description: "By month" })

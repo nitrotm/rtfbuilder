@@ -171,6 +171,7 @@ const HIDDEN_DESTINATIONS = new Set([
   "atrfend",
   "ftnsep",
   "falt",
+  "nonesttables",
 ])
 const NOTE_DESTINATIONS = new Set(["footnote", "annotation"])
 const HEADER_DESTINATIONS = new Set(["header", "headerl", "headerr", "headerf", "footer", "footerl", "footerr", "footerf"])
@@ -243,9 +244,11 @@ export function plainText(rtf: string | RTFGroup, options: PlainTextOptions = {}
               result += "\t"
               break
             case "cell":
+            case "nestcell":
               result += "|"
               break
             case "row":
+            case "nestrow":
               result += "\n"
               break
             case "u": {

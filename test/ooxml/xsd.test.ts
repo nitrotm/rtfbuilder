@@ -197,6 +197,21 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
     expect(xsdProblems(docx)).toEqual([])
   })
 
+  it("validates nested tables", () => {
+    const docx = renderDocx(
+      section((s) =>
+        s.body.withTable((t) =>
+          t.withRow((r) => {
+            r.newCell().withTable((n) => n.withRow((nr) => nr.newCell().withTable((d) => d.withRow((dr) => dr.newCell().withText("deep")))))
+            r.newCell().withText("b")
+          })
+        )
+      )
+    )
+
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
   it("validates table layouts, cell widths and text directions", () => {
     const docx = renderDocx(
       section((s) => {

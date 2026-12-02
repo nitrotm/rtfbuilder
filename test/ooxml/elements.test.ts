@@ -291,6 +291,30 @@ describe("ooxml elements", () => {
     })
   })
 
+  describe("nested tables", () => {
+    it("writes a nested table in its cell, as wide as the cell without its padding, followed by a paragraph", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withTable((t) => {
+            t.cellPadding({ left: pt(5), right: pt(5) })
+            t.withRow((r) => {
+              r.newCell().withText("a")
+              r.newCell().withTable((n) => n.withRow((nr) => nr.newCell().withText("n1")))
+            })
+          })
+        )
+      )
+      const outer = el(docx.xml("word/document.xml"), "w:tbl")
+      const cell = els(outer, "w:tc")[1]
+      const inner = el(cell, "w:tbl")
+
+      expect(childNames(cell)).toEqual(["tcPr", "tbl", "p"])
+      expect(attr(el(inner, "w:tblW"), "w:w")).toBe("4619")
+      expect(attr(el(inner, "w:gridCol"), "w:w")).toBe("4619")
+      expect(packageProblems(docx)).toEqual([])
+    })
+  })
+
   describe("table layout", () => {
     it("writes the width of each cell from the columns it covers, or its own width, and its text direction", () => {
       const docx = renderDocx(

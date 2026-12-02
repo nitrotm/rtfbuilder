@@ -2860,6 +2860,278 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
       </w:tr>
     </w:tbl>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="heading 1" />
+        <w:keepNext />
+        <w:spacing w:before="400" w:after="200" />
+        <w:outlineLvl w:val="0" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="48" />
+          <w:szCs w:val="48" />
+        </w:rPr>
+        <w:t>10. Nested Tables</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>A table nested in a cell, as wide as the cell:</w:t>
+      </w:r>
+    </w:p>
+    <w:tbl>
+      <w:tblPr>
+        <w:tblW w:type="dxa" w:w="9638" />
+        <w:jc w:val="start" />
+        <w:tblInd w:type="dxa" w:w="60" />
+        <w:tblBorders>
+          <w:top w:val="single" w:sz="8" w:color="000000" />
+          <w:start w:val="single" w:sz="8" w:color="000000" />
+          <w:bottom w:val="single" w:sz="8" w:color="000000" />
+          <w:end w:val="single" w:sz="8" w:color="000000" />
+          <w:insideH w:val="single" w:sz="8" w:color="000000" />
+          <w:insideV w:val="single" w:sz="8" w:color="000000" />
+        </w:tblBorders>
+        <w:tblLayout w:type="fixed" />
+        <w:tblCellMar>
+          <w:top w:type="dxa" w:w="60" />
+          <w:start w:type="dxa" w:w="60" />
+          <w:bottom w:type="dxa" w:w="60" />
+          <w:end w:type="dxa" w:w="60" />
+        </w:tblCellMar>
+      </w:tblPr>
+      <w:tblGrid>
+        <w:gridCol w:w="4819" />
+        <w:gridCol w:w="4819" />
+      </w:tblGrid>
+      <w:tr>
+        <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="4819" />
+            <w:tcBorders>
+              <w:top w:val="single" w:sz="8" w:color="000000" />
+              <w:start w:val="single" w:sz="8" w:color="000000" />
+              <w:bottom w:val="single" w:sz="8" w:color="000000" />
+              <w:end w:val="single" w:sz="8" w:color="000000" />
+            </w:tcBorders>
+          </w:tcPr>
+          <w:p>
+            <w:pPr>
+              <w:pStyle w:val="default" />
+            </w:pPr>
+            <w:r>
+              <w:rPr>
+                <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+                <w:b />
+                <w:sz w:val="24" />
+                <w:szCs w:val="24" />
+              </w:rPr>
+              <w:t>Quarter</w:t>
+            </w:r>
+          </w:p>
+        </w:tc>
+        <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="4819" />
+            <w:tcBorders>
+              <w:top w:val="single" w:sz="8" w:color="000000" />
+              <w:start w:val="single" w:sz="8" w:color="000000" />
+              <w:bottom w:val="single" w:sz="8" w:color="000000" />
+              <w:end w:val="single" w:sz="8" w:color="000000" />
+            </w:tcBorders>
+          </w:tcPr>
+          <w:p>
+            <w:pPr>
+              <w:pStyle w:val="default" />
+            </w:pPr>
+            <w:r>
+              <w:rPr>
+                <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+                <w:b />
+                <w:sz w:val="24" />
+                <w:szCs w:val="24" />
+              </w:rPr>
+              <w:t>Results by region</w:t>
+            </w:r>
+          </w:p>
+        </w:tc>
+      </w:tr>
+      <w:tr>
+        <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="4819" />
+            <w:tcBorders>
+              <w:top w:val="single" w:sz="8" w:color="000000" />
+              <w:start w:val="single" w:sz="8" w:color="000000" />
+              <w:bottom w:val="single" w:sz="8" w:color="000000" />
+              <w:end w:val="single" w:sz="8" w:color="000000" />
+            </w:tcBorders>
+          </w:tcPr>
+          <w:p>
+            <w:pPr>
+              <w:pStyle w:val="default" />
+            </w:pPr>
+            <w:r>
+              <w:rPr>
+                <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+                <w:sz w:val="24" />
+                <w:szCs w:val="24" />
+              </w:rPr>
+              <w:t>Q1</w:t>
+            </w:r>
+          </w:p>
+        </w:tc>
+        <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="4819" />
+            <w:tcBorders>
+              <w:top w:val="single" w:sz="8" w:color="000000" />
+              <w:start w:val="single" w:sz="8" w:color="000000" />
+              <w:bottom w:val="single" w:sz="8" w:color="000000" />
+              <w:end w:val="single" w:sz="8" w:color="000000" />
+            </w:tcBorders>
+          </w:tcPr>
+          <w:tbl>
+            <w:tblPr>
+              <w:tblW w:type="dxa" w:w="4698" />
+              <w:jc w:val="start" />
+              <w:tblInd w:type="dxa" w:w="0" />
+              <w:tblBorders>
+                <w:top w:val="single" w:sz="4" w:color="808080" />
+                <w:start w:val="single" w:sz="4" w:color="808080" />
+                <w:bottom w:val="single" w:sz="4" w:color="808080" />
+                <w:end w:val="single" w:sz="4" w:color="808080" />
+                <w:insideH w:val="single" w:sz="4" w:color="808080" />
+                <w:insideV w:val="single" w:sz="4" w:color="808080" />
+              </w:tblBorders>
+              <w:tblLayout w:type="fixed" />
+              <w:tblCellMar>
+                <w:top w:type="dxa" w:w="0" />
+                <w:start w:type="dxa" w:w="0" />
+                <w:bottom w:type="dxa" w:w="0" />
+                <w:end w:type="dxa" w:w="0" />
+              </w:tblCellMar>
+            </w:tblPr>
+            <w:tblGrid>
+              <w:gridCol w:w="2349" />
+              <w:gridCol w:w="2349" />
+            </w:tblGrid>
+            <w:tr>
+              <w:tc>
+                <w:tcPr>
+                  <w:tcW w:type="dxa" w:w="2349" />
+                  <w:tcBorders>
+                    <w:top w:val="single" w:sz="4" w:color="808080" />
+                    <w:start w:val="single" w:sz="4" w:color="808080" />
+                    <w:bottom w:val="single" w:sz="4" w:color="808080" />
+                    <w:end w:val="single" w:sz="4" w:color="808080" />
+                  </w:tcBorders>
+                </w:tcPr>
+                <w:p>
+                  <w:pPr>
+                    <w:pStyle w:val="default" />
+                  </w:pPr>
+                  <w:r>
+                    <w:rPr>
+                      <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+                      <w:sz w:val="24" />
+                      <w:szCs w:val="24" />
+                    </w:rPr>
+                    <w:t>North</w:t>
+                  </w:r>
+                </w:p>
+              </w:tc>
+              <w:tc>
+                <w:tcPr>
+                  <w:tcW w:type="dxa" w:w="2349" />
+                  <w:tcBorders>
+                    <w:top w:val="single" w:sz="4" w:color="808080" />
+                    <w:start w:val="single" w:sz="4" w:color="808080" />
+                    <w:bottom w:val="single" w:sz="4" w:color="808080" />
+                    <w:end w:val="single" w:sz="4" w:color="808080" />
+                  </w:tcBorders>
+                </w:tcPr>
+                <w:p>
+                  <w:pPr>
+                    <w:pStyle w:val="default" />
+                  </w:pPr>
+                  <w:r>
+                    <w:rPr>
+                      <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+                      <w:sz w:val="24" />
+                      <w:szCs w:val="24" />
+                    </w:rPr>
+                    <w:t>120</w:t>
+                  </w:r>
+                </w:p>
+              </w:tc>
+            </w:tr>
+            <w:tr>
+              <w:tc>
+                <w:tcPr>
+                  <w:tcW w:type="dxa" w:w="2349" />
+                  <w:tcBorders>
+                    <w:top w:val="single" w:sz="4" w:color="808080" />
+                    <w:start w:val="single" w:sz="4" w:color="808080" />
+                    <w:bottom w:val="single" w:sz="4" w:color="808080" />
+                    <w:end w:val="single" w:sz="4" w:color="808080" />
+                  </w:tcBorders>
+                </w:tcPr>
+                <w:p>
+                  <w:pPr>
+                    <w:pStyle w:val="default" />
+                  </w:pPr>
+                  <w:r>
+                    <w:rPr>
+                      <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+                      <w:sz w:val="24" />
+                      <w:szCs w:val="24" />
+                    </w:rPr>
+                    <w:t>South</w:t>
+                  </w:r>
+                </w:p>
+              </w:tc>
+              <w:tc>
+                <w:tcPr>
+                  <w:tcW w:type="dxa" w:w="2349" />
+                  <w:tcBorders>
+                    <w:top w:val="single" w:sz="4" w:color="808080" />
+                    <w:start w:val="single" w:sz="4" w:color="808080" />
+                    <w:bottom w:val="single" w:sz="4" w:color="808080" />
+                    <w:end w:val="single" w:sz="4" w:color="808080" />
+                  </w:tcBorders>
+                </w:tcPr>
+                <w:p>
+                  <w:pPr>
+                    <w:pStyle w:val="default" />
+                  </w:pPr>
+                  <w:r>
+                    <w:rPr>
+                      <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+                      <w:sz w:val="24" />
+                      <w:szCs w:val="24" />
+                    </w:rPr>
+                    <w:t>95</w:t>
+                  </w:r>
+                </w:p>
+              </w:tc>
+            </w:tr>
+          </w:tbl>
+          <w:p />
+        </w:tc>
+      </w:tr>
+    </w:tbl>
     <w:sectPr>
       <w:pgSz w:w="11906" w:h="16838" w:orient="portrait" />
       <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:gutter="0" w:header="708" w:footer="708" />

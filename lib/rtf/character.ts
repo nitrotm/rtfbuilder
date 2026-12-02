@@ -249,7 +249,7 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
     parts.push(`{\\*\\atnid ${escapeRTFText(initials)}}{\\*\\atnauthor ${escapeRTFText(author)}}`)
     parts.push(`\\chatn{\\*\\annotation{\\*\\atndate ${generateDTTMTimestamp(timestamp)}}{\\*\\atnref ${commentIndex}}`)
     // the annotation group ends the last paragraph of the comment
-    parts.push(generateElements(model, { ...geometry, inTable: false }, element.comment.content, "", true))
+    parts.push(generateElements(model, { ...geometry, tableDepth: undefined }, element.comment.content, "", true))
     parts.push("}")
     needSpace = false
   }
@@ -301,7 +301,7 @@ export function generateFootnoteContent(model: RichTextDocumentModel, geometry: 
   parts.push("\\tab")
 
   // Add the footnote content (the footnote group ends its paragraph)
-  const data = generateElements(model, { ...geometry, inTable: false }, [item.content], "", true)
+  const data = generateElements(model, { ...geometry, tableDepth: undefined }, [item.content], "", true)
 
   parts.push(" ")
   parts.push(data)

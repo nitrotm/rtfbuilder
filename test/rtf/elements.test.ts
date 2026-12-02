@@ -879,6 +879,50 @@ describe("table layout", () => {
   })
 })
 
+describe("nested tables", () => {
+  const nested = () =>
+    rtfOf(
+      section((s) =>
+        s.body.withTable((t) => {
+          t.cellPadding({ left: pt(5), right: pt(5) })
+          t.withRow((r) => {
+            r.newCell().withText("a")
+            r.newCell()
+              .withText("b")
+              .withTable((n) => {
+                n.withRow((nr) => {
+                  nr.newCell().withText("n1")
+                  nr.newCell()
+                })
+              })
+          })
+        })
+      )
+    )
+
+  it("writes the cells of nested rows with \\nestcell and their definition in \\nesttableprops after them", () => {
+    const rtf = nested()
+    const props = onlyGroup(rtf, "nesttableprops")
+    const words = bodyWords(rtf)
+
+    expect(countWord(words, "nestcell")).toBe(2)
+    expect(controlWords(props)).toEqual(expect.arrayContaining(["\\trowd", "\\cellx2309", "\\cellx4618", "\\nestrow"]))
+    expect(findGroups(rtf, "nonesttables")).toHaveLength(1)
+    expect(plainText(rtf)).toBe("a|b\nn1|||\n")
+  })
+
+  it("writes the nesting level of the paragraphs of nested cells, and closes the outer cell with a paragraph of its own", () => {
+    const words = bodyWords(nested())
+    const nestedCell = words.indexOf("\\nestcell")
+    const outerCell = words.lastIndexOf("\\cell")
+
+    expect(words.slice(nestedCell - 6, nestedCell)).toEqual(["\\pard", "\\plain", "\\intbl", "\\itap2", "\\f0", "\\fs24"])
+    expect(words.slice(outerCell - 4, outerCell)).toEqual(["\\pard", "\\plain", "\\intbl", "\\itap1"])
+    expect(countWord(words, "trowd")).toBe(3)
+    expect(words.filter((word) => word.startsWith("\\itap"))).toEqual(["\\itap2", "\\itap2", "\\itap1", "\\itap1"])
+  })
+})
+
 describe("captions", () => {
   it("writes the caption and description of a table in its row definitions", () => {
     const rtf = rtfOf(

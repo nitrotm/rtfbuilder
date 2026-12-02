@@ -1,5 +1,14 @@
 import { RichTextDocumentModel } from "../document"
-import { RTFTableCell, RTFTableCellFormatting, RTFTableElement, RTFTableFormatting, RTFTableRow, RTFTableRowFormatting } from "../types"
+import {
+  RTFColumnBreakElement,
+  RTFElement,
+  RTFTableCell,
+  RTFTableCellFormatting,
+  RTFTableElement,
+  RTFTableFormatting,
+  RTFTableRow,
+  RTFTableRowFormatting,
+} from "../types"
 
 import { validateElements, validateRTFBorder, validateRTFRect, validateRTFSize } from "./base"
 
@@ -115,8 +124,21 @@ export function validateTable(model: RichTextDocumentModel, content: RTFTableEle
     }
   })
 
-  // Validate each row
+  // Validate each row, and the nesting level of the tables nested in its cells (when set, one more than this table)
   content.rows.forEach((row) => validateTableRow(model, row))
+
+  const level = content.formatting.nestedLevel ?? 0
+  const checkNested = (elements: (RTFElement | RTFColumnBreakElement)[]) => {
+    for (const element of elements) {
+      if (element.type === "container") {
+        checkNested(element.content)
+      } else if (element.type === "table" && element.formatting.nestedLevel !== undefined && element.formatting.nestedLevel !== level + 1) {
+        throw new Error(`Table nested in a table of nesting level ${level} must have nesting level ${level + 1}, got ${element.formatting.nestedLevel}`)
+      }
+    }
+  }
+
+  content.rows.forEach((row) => row.cells.forEach((cell) => checkNested(cell.content)))
 }
 
 /**

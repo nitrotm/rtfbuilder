@@ -423,6 +423,33 @@ builder.withSection((section) => {
       row.withCell((cell) => cell.width(pt(60)).withText("Cells"))
     })
   })
+
+  // Section 10: Nested Tables
+  section.body.withHeading("10. Nested Tables", 1)
+  section.body.withText("A table nested in a cell, as wide as the cell:").closeParagraph()
+  section.body.withTable((table) => {
+    table.border("all", { width: pt(1) }).cellPadding({ top: pt(3), right: pt(3), bottom: pt(3), left: pt(3) })
+    table.withRow((row) => {
+      row.withCell((cell) => cell.withText({ bold: true }, "Quarter"))
+      row.withCell((cell) => cell.withText({ bold: true }, "Results by region"))
+    })
+    table.withRow((row) => {
+      row.withCell((cell) => cell.withText("Q1"))
+      row.withCell((cell) =>
+        cell.withTable((nested) => {
+          nested.border("all", { width: pt(0.5), colorAlias: "mediumGray" })
+          nested.withRow((r) => {
+            r.newCell().withText("North")
+            r.newCell().withText("120")
+          })
+          nested.withRow((r) => {
+            r.newCell().withText("South")
+            r.newCell().withText("95")
+          })
+        })
+      )
+    })
+  })
 })
 
 export default builder

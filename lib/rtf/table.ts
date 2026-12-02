@@ -1,6 +1,15 @@
 import { RichTextDocumentModel } from "../document"
-import { RTFTableCellFormatting, RTFTableElement, RTFTableFormatting, RTFTableRow, RTFTableRowFlag, RTFTableRowFormatting } from "../types"
-import { cellGridWidth, computeTableGeometry, mergeCellBorders, RTFTableGeometry, toTwip } from "../utils"
+import {
+  RTFColumnBreakElement,
+  RTFElement,
+  RTFTableCellFormatting,
+  RTFTableElement,
+  RTFTableFormatting,
+  RTFTableRow,
+  RTFTableRowFlag,
+  RTFTableRowFormatting,
+} from "../types"
+import { cellColumnSpan, cellGridWidth, computeTableGeometry, mergeCellBorders, RTFTableGeometry, toTwip } from "../utils"
 
 import { escapeRTFText, generateBorderStyle, generateElements, SectionGeometry } from "./base"
 
@@ -62,11 +71,6 @@ export function generateTableRowFormatting(
 ): string {
   const parts: string[] = []
 
-  // Nesting level
-  if (tableFormatting.nestedLevel) {
-    parts.push(`\\itap${tableFormatting.nestedLevel}`)
-  }
-
   // Half the space between cells, for readers without cell padding (\clpad*)
   const gap = tableFormatting.cellPadding?.left ?? tableFormatting.cellPadding?.right
 
@@ -113,10 +117,23 @@ export function generateTableRowFormatting(
   return parts.join("")
 }
 
-/** Generate a table element */
+/** Whether elements end with a table (possibly the last element of a container) */
+function endsWithTable(elements: (RTFElement | RTFColumnBreakElement)[]): boolean {
+  const last = elements[elements.length - 1]
+
+  return last?.type === "table" || (last?.type === "container" && endsWithTable(last.content))
+}
+
+/** Whether elements contain a table (possibly in a container) */
+function containsTable(elements: (RTFElement | RTFColumnBreakElement)[]): boolean {
+  return elements.some((element) => element.type === "table" || (element.type === "container" && containsTable(element.content)))
+}
+
+/** Generate a table element: a nested table when generated in a table cell, sized to the content width of that cell */
 export function generateTable(model: RichTextDocumentModel, geometry: SectionGeometry, element: RTFTableElement): string {
   const parts: string[] = []
   const formatting = element.formatting
+  const depth = (geometry.tableDepth ?? 0) + 1
 
   // Compute table layout (shared with docx)
   const tableGeometry = computeTableGeometry(element, geometry.contentWidth)
@@ -126,7 +143,7 @@ export function generateTable(model: RichTextDocumentModel, geometry: SectionGeo
     const isLastRow = index === element.rows.length - 1
 
     // Pass table context to row generation
-    parts.push(generateTableRow(model, geometry, tableGeometry, formatting, row, isFirstRow, isLastRow))
+    parts.push(generateTableRow(model, geometry, tableGeometry, formatting, row, isFirstRow, isLastRow, depth))
   })
   return parts.join("\n")
 }
@@ -139,18 +156,14 @@ export function generateTableRow(
   tableFormatting: Partial<RTFTableFormatting>,
   row: RTFTableRow,
   isFirstRow: boolean,
-  isLastRow: boolean
+  isLastRow: boolean,
+  depth: number = 1
 ): string {
-  const parts: string[] = []
+  const definitions: string[] = []
   const formatting = row.formatting
 
   // Table row preamble
-  const rowFormattingData = generateTableRowFormatting(model, tableFormatting, formatting)
-
-  parts.push("{\\trowd")
-  if (rowFormattingData.length > 0) {
-    parts.push(rowFormattingData)
-  }
+  definitions.push("\\trowd", generateTableRowFormatting(model, tableFormatting, formatting))
 
   // Define cell boundaries and properties (a row with fewer cells than columns is padded with empty cells): the cell edges
   // only depend on the column grid, so that the rows of a table line up (borders are drawn on the edges, like in docx)
@@ -165,7 +178,7 @@ export function generateTableRow(
     const borders = mergeCellBorders(tableFormatting.borders, formatting.borders, cellFormatting.borders, isFirstRow, isLastRow, isFirstCell, isLastCell)
 
     cellX += tableGeometry.columnWidths[index] || 0
-    parts.push(
+    definitions.push(
       generateTableCellFormatting(model, {
         ...cellFormatting,
         // the preferred width of the cell, or the width of its grid column
@@ -175,21 +188,38 @@ export function generateTableRow(
         padding: cellFormatting.padding || tableFormatting.cellPadding,
       })
     )
-    parts.push(`\\cellx${cellX}`)
+    definitions.push(`\\cellx${cellX}`)
   }
 
-  // Cell content
+  // Cell content, as wide as the cell without its padding (the width of nested tables); the cell mark ends the last paragraph of
+  // the cell, so a nested cell without paragraphs or a cell ending with a nested table gets an empty paragraph for it
+  const contents: string[] = []
+  const markParagraph = `\\pard\\plain\\intbl\\itap${depth}`
+  let nested = false
+
   for (let index = 0; index < cellCount; index++) {
     const cell = index < row.cells.length ? row.cells[index] : undefined
-    const data = generateElements(model, { ...geometry, inTable: true }, cell?.content || [], "", true)
+    const content = cell?.content || []
+    const padding = cell?.formatting.padding || tableFormatting.cellPadding
+    const width = cellGridWidth(tableGeometry, index, cellColumnSpan(row, index, tableGeometry.columnWidths.length))
+    const contentWidth = Math.max(0, width - toTwip(padding?.left) - toTwip(padding?.right))
+    const data = generateElements(model, { ...geometry, tableDepth: depth, contentWidth }, content, "", true)
 
     if (data.length > 0 && !data.startsWith("\\") && !data.startsWith("{")) {
-      parts.push(" ")
+      contents.push(" ")
     }
-    parts.push(data)
-    parts.push("\\cell")
+    contents.push(data)
+    if (endsWithTable(content) || (depth > 1 && data.length === 0)) {
+      contents.push(markParagraph)
+    }
+    contents.push(depth > 1 ? "\\nestcell" : "\\cell")
+    nested ||= containsTable(content)
   }
 
-  parts.push("\\row}")
-  return parts.join("")
+  // a nested row ends with its definition, readers without nested tables get a paragraph instead (\nonesttables); a row
+  // containing nested tables repeats its definition before \row, the nested definitions came after its own
+  if (depth > 1) {
+    return `${contents.join("")}{\\*\\nesttableprops${definitions.join("")}\\nestrow}{\\nonesttables\\par}`
+  }
+  return `{${definitions.join("")}${contents.join("")}${nested ? `${markParagraph}${definitions.join("")}` : ""}\\row}`
 }

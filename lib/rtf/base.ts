@@ -71,8 +71,18 @@ export type SectionGeometry = {
   gutter: number
   contentWidth: number
   contentHeight: number
-  /** True while generating the content of a table cell (its paragraphs need \intbl) */
-  inTable?: boolean
+  /**
+   * Nesting level of the table cell whose content is generated: 1 in a table, 2 in a table nested in a cell... (its paragraphs
+   * need \intbl, and \itapN when nested); unset outside tables
+   */
+  tableDepth?: number
+}
+
+/** Paragraph properties of the paragraphs of table cells: \intbl, with the nesting level of nested tables (\itapN) */
+export function tablePreamble(geometry: SectionGeometry): string {
+  const depth = geometry.tableDepth ?? 0
+
+  return depth === 0 ? "" : depth === 1 ? "\\intbl" : `\\intbl\\itap${depth}`
 }
 
 /** Last paragraph of an element (the last paragraph of a container), if the element ends with a paragraph */

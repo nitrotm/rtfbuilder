@@ -658,7 +658,7 @@ async function visitTableRowElement(el: Element, row: TableRowBuilder, spans: Ro
             .style(styleAlias ?? HTML_STYLE_TABLE)
             .with(align !== undefined ? { align } : {}),
         newList: () => cell.newList(),
-        newTable: () => undefined,
+        newTable: () => cell.newTable(),
       },
       cellEl.nodeName.toLowerCase() === "th" ? { bold: true } : {}
     )

@@ -2,7 +2,7 @@ import { resolveParagraphFormatting, RichTextDocumentModel } from "../document"
 import { fieldResults, tableOfContentsInstruction, tableOfContentsPlaceholder, tocStyleAlias } from "../fields"
 import { RTFParagraphElement, RTFTableOfContentsElement } from "../types"
 
-import { escapeRTFText, SectionGeometry } from "./base"
+import { escapeRTFText, SectionGeometry, tablePreamble } from "./base"
 import { escapeRTFContent, generateCharacterFormatting } from "./character"
 import { generateParagraphFormatting } from "./paragraph"
 
@@ -12,7 +12,7 @@ function entryPreamble(model: RichTextDocumentModel, geometry: SectionGeometry, 
   const { formatting, characterFormatting } = resolveParagraphFormatting(model, { styleAlias })
   const style = styleAlias !== undefined ? `\\s${model.styleRegistry.index(styleAlias)}` : ""
 
-  return `\\pard\\plain${geometry.inTable ? "\\intbl" : ""}${style}${generateCharacterFormatting(model, characterFormatting)}${generateParagraphFormatting(model, formatting)} `
+  return `\\pard\\plain${tablePreamble(geometry)}${style}${generateCharacterFormatting(model, characterFormatting)}${generateParagraphFormatting(model, formatting)} `
 }
 
 /**

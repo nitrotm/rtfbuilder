@@ -1,7 +1,23 @@
-import { RTFTableCell, RTFTableCellFormatting, RTFTableElement, RTFTableFormatting, RTFTableRow, RTFTableRowFormatting } from "../types"
+import {
+  RTFColumnBreakElement,
+  RTFElement,
+  RTFTableCell,
+  RTFTableCellFormatting,
+  RTFTableElement,
+  RTFTableFormatting,
+  RTFTableRow,
+  RTFTableRowFormatting,
+} from "../types"
 import { cellGridWidth, computeTableGeometry, mergeCellBorders, RTFRegistry, RTFTableGeometry, toTwip } from "../utils"
 
 import { convertBorderProps, convertColorToHex, generateElements, OOXMLDocumentModel, OOXMLRelationship, SectionGeometry } from "./base"
+
+/** Whether elements end with a table (possibly the last element of a container) */
+function endsWithTable(elements: (RTFElement | RTFColumnBreakElement)[]): boolean {
+  const last = elements[elements.length - 1]
+
+  return last?.type === "table" || (last?.type === "container" && endsWithTable(last.content))
+}
 
 /** Generate table from RTFTableElement */
 export function generateTable(
@@ -256,13 +272,16 @@ function generateTableCell(
     formattingChildren.push(<w:vAlign w:val={alignMap[formatting.valign]} />)
   }
 
-  // Generate cell content
+  // Generate cell content, as wide as the cell without its padding (the width of nested tables); a cell must end with a
+  // paragraph, so an empty cell or a cell ending with a nested table gets an empty one
   const children: JSX.IntrinsicElements[] = []
+  const padding = formatting.padding || tableFormatting.cellPadding
+  const contentWidth = Math.max(0, cellGridWidth(tableGeometry, gridIndex, colSpan) - toTwip(padding?.left) - toTwip(padding?.right))
 
   if (cell.content && cell.content.length > 0) {
-    children.push(...generateElements(model, relationshipRegistry, geometry, cell.content))
+    children.push(...generateElements(model, relationshipRegistry, { ...geometry, contentWidth }, cell.content))
   }
-  if (children.length === 0) {
+  if (children.length === 0 || endsWithTable(cell.content || [])) {
     children.push(<w:p></w:p>)
   }
   return (

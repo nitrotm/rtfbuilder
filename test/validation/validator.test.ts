@@ -407,6 +407,11 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
       ],
       ["a table nested 10 levels deep", section((s) => s.body.withTable((t) => t.with({ nestedLevel: 10 }))), /Table nesting level must be between 0-9/],
       [
+        "a nested table with the nesting level of its parent",
+        section((s) => s.body.withTable((t) => t.withRow((r) => r.newCell().withTable((n) => n.with({ nestedLevel: 0 }))))),
+        /Table nested in a table of nesting level 0 must have nesting level 1, got 0/,
+      ],
+      [
         "invalid cell content",
         section((s) => s.body.withTable((t) => t.withRow((r) => r.withCell((c) => c.withText({ colorAlias: "nope" }, "x"))))),
         /Color "nope" not found/,

@@ -690,6 +690,16 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
       expect(model.styleRegistry.get("caption").item.characterFormatting).toEqual({ italic: true, fontSize: pt(10) })
     })
 
+    it("converts a table in a table cell into a nested table", async () => {
+      const model = await convert(dom, "<table><tr><td>a<table><tr><td>n1</td><td>n2</td></tr></table></td></tr></table>")
+      const content = tables(model)[0].rows[0].cells[0].content
+      const nested = content.find((element): element is RTFTableElement => element.type === "table")!
+
+      expect(content.map((element) => element.type)).toEqual(["paragraph", "table"])
+      expect(nested.formatting.nestedLevel).toBe(1)
+      expect(nested.rows[0].cells.map((cell) => text(cell.content[0] as RTFParagraphElement))).toEqual(["n1", "n2"])
+    })
+
     it("writes the alternative text and title of images", async () => {
       const model = await convert(dom, '<p><img src="x.png" alt=" a  diagram " title="Flow"/><img src="y.png"/></p>', { loadImage: async () => JPEG_PICTURE })
       const items = paragraphs(model)[0].content.flatMap((chunk) => chunk.content)
