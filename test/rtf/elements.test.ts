@@ -838,6 +838,47 @@ describe("lists", () => {
   })
 })
 
+describe("table layout", () => {
+  it("writes the width of each cell, the auto layout and the text direction", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withTable((t) =>
+          t
+            .layout("auto")
+            .column(0, pt(100))
+            .column(1, pt(100))
+            .column(2, pt(100))
+            .withRow((r) => {
+              r.newCell().width(pt(60)).textDirection("btlr").withText("a")
+              r.newCell().hspan("first").textDirection("tbrl").withText("b")
+              r.newCell().hspan("next")
+            })
+        )
+      )
+    )
+    const words = controlWords(rows(rtf)[0])
+
+    expect(words.slice(0, 4)).toEqual(["\\trowd", "\\trautofit1", "\\trftsWidth1", "\\trql"])
+    expect(words.filter((word) => /^\\(cltx|clwWidth|cellx)/.test(word))).toEqual([
+      "\\cltxbtlr",
+      "\\clwWidth1200",
+      "\\cellx2000",
+      "\\cltxtbrl",
+      "\\clwWidth2000",
+      "\\cellx4000",
+      "\\clwWidth2000",
+      "\\cellx6000",
+    ])
+  })
+
+  it("writes the preferred width of a table with a width, and no auto layout by default", () => {
+    const words = controlWords(rows(rtfOf(section((s) => s.body.withTable((t) => t.width(pt(300)).withRow((r) => r.newCell().withText("a"))))))[0])
+
+    expect(words).toEqual(expect.arrayContaining(["\\trftsWidth3", "\\trwWidth6000", "\\clwWidth6000"]))
+    expect(words).not.toContain("\\trautofit1")
+  })
+})
+
 describe("captions", () => {
   it("writes the caption and description of a table in its row definitions", () => {
     const rtf = rtfOf(

@@ -28,9 +28,13 @@ const STRICT_NAMESPACES: [string, string][] = [
  * - crop values are written like Word writes them in Transitional documents, in thousandths of a percent ("12500"), which
  *   Strict writes as percentages ("12.5%")
  * - the legacy compatibility option doNotUseHTMLParagraphAutoSpacing only exists in Transitional
+ * - text directions are written like Word writes them in Transitional documents (lrTb, tbRl, btLr), which Strict names tb, rl, lr
  */
 export function strictMarkup(xml: string): string {
+  const directions: Record<string, string> = { lrTb: "tb", tbRl: "rl", btLr: "lr" }
+
   return xml
+    .replace(/<w:textDirection w:val="(lrTb|tbRl|btLr)"/g, (_, value: string) => `<w:textDirection w:val="${directions[value]}"`)
     .replace(/<a:srcRect\b[^>]*>/g, (tag) => tag.replace(/\b([ltrb])="(-?\d+)"/g, (_, side: string, value: string) => `${side}="${Number(value) / 1000}%"`))
     .replace(/<w:doNotUseHTMLParagraphAutoSpacing\s*\/>/g, "")
 }

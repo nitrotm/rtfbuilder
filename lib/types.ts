@@ -411,6 +411,7 @@ export type RTFTableFormatting = {
 
   // Table dimensions and sizing
   width: RTFSize // fixed table width (default: the content width between the left and right indents)
+  layout: "fixed" | "auto" // \trautofit1 / w:tblLayout - fixed column widths (default), or widths fitted to the content by readers
   leftIndent: RTFSize // \trleftN - position of the left edge of the table
   rightIndent: RTFSize // space between a table without a width and the right margin (no control word: it narrows the table)
 
@@ -457,6 +458,10 @@ export type RTFTableCellFormatting = {
 
   // Content alignment
   valign: "top" | "center" | "bottom" // \clvertalt, \clvertalc, \clvertalb
+  textDirection: "lrtb" | "tbrl" | "btlr" // \cltxlrtb, \cltxtbrl, \cltxbtlr - horizontal, vertical top to bottom, vertical bottom to top
+
+  // Preferred width of the cell, honored by tables with the auto layout (fixed tables use the column widths)
+  width: RTFSize // \clwWidthN / w:tcW
 
   // Style & effects
   borders: Partial<RTFBorders> // \clbrdrt, \clbrdrl, \clbrdrb, \clbrdrr - Cell borders

@@ -212,6 +212,15 @@ describe("TableBuilder", () => {
     })
   })
 
+  describe("layout", () => {
+    it("sets the table layout, and the width and text direction of cells", () => {
+      const t = table((t) => t.layout("auto").withRow((r) => r.newCell().width(pt(50)).textDirection("tbrl")))
+
+      expect(t.formatting.layout).toBe("auto")
+      expect(t.rows[0].cells[0].formatting).toEqual({ width: pt(50), textDirection: "tbrl" })
+    })
+  })
+
   describe("captions", () => {
     it("sets the caption and description of a table for accessibility", () => {
       expect(table((t) => t.caption("Sales").description("By month")).formatting).toEqual({ nestedLevel: 0, caption: "Sales", description: "By month" })

@@ -764,6 +764,9 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           <w:tblHeader />
         </w:trPr>
         <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2880" />
+          </w:tcPr>
           <w:p>
             <w:pPr>
               <w:pStyle w:val="default" />
@@ -780,6 +783,9 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           </w:p>
         </w:tc>
         <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2880" />
+          </w:tcPr>
           <w:p>
             <w:pPr>
               <w:pStyle w:val="default" />
@@ -797,6 +803,9 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           </w:p>
         </w:tc>
         <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2880" />
+          </w:tcPr>
           <w:p>
             <w:pPr>
               <w:pStyle w:val="default" />
@@ -815,6 +824,9 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       </w:tr>
       <w:tr>
         <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2880" />
+          </w:tcPr>
           <w:p>
             <w:pPr>
               <w:pStyle w:val="default" />
@@ -831,6 +843,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2880" />
             <w:vAlign w:val="center" />
           </w:tcPr>
           <w:p>
@@ -884,6 +897,9 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           </w:p>
         </w:tc>
         <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2880" />
+          </w:tcPr>
           <w:p>
             <w:pPr>
               <w:pStyle w:val="default" />
@@ -901,6 +917,9 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       </w:tr>
       <w:tr>
         <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2880" />
+          </w:tcPr>
           <w:p>
             <w:pPr>
               <w:pStyle w:val="default" />
@@ -917,6 +936,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2880" />
             <w:vAlign w:val="center" />
           </w:tcPr>
           <w:p>
@@ -970,6 +990,9 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           </w:p>
         </w:tc>
         <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2880" />
+          </w:tcPr>
           <w:p>
             <w:pPr>
               <w:pStyle w:val="default" />
@@ -987,6 +1010,9 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       </w:tr>
       <w:tr>
         <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2880" />
+          </w:tcPr>
           <w:p>
             <w:pPr>
               <w:pStyle w:val="default" />
@@ -1003,6 +1029,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2880" />
             <w:vAlign w:val="center" />
           </w:tcPr>
           <w:p>
@@ -1056,6 +1083,9 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           </w:p>
         </w:tc>
         <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2880" />
+          </w:tcPr>
           <w:p>
             <w:pPr>
               <w:pStyle w:val="default" />

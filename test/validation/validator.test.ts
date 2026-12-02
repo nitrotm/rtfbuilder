@@ -366,6 +366,13 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
         /cannot be both a repeating header and the last row/,
       ],
       ["a zero column width", section((s) => s.body.withTable((t) => t.column(0, 0))), /columns\[0\].width must be finite and positive/],
+      ["an unknown table layout", section((s) => s.body.withTable((t) => t.layout("fit" as never))), /Table layout must be "fixed" or "auto"/],
+      ["a zero cell width", section((s) => s.body.withTable((t) => t.withRow((r) => r.newCell().width(0)))), /width must be finite and positive/],
+      [
+        "an unknown cell text direction",
+        section((s) => s.body.withTable((t) => t.withRow((r) => r.newCell().textDirection("rtl" as never)))),
+        /Cell text direction must be "lrtb", "tbrl" or "btlr"/,
+      ],
       [
         "a negative column weight",
         section((s) => s.body.withTable((t) => t.column(0, undefined, -1))),

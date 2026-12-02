@@ -152,6 +152,7 @@ declare global {
       "w:tcMar": { children?: any }
       "w:tcPr": { children?: any }
       "w:tcW": { "w:type"?: string; "w:w"?: number }
+      "w:textDirection": { "w:val": string }
       "w:titlePg": { "w:val"?: boolean }
       "w:top": { "w:val"?: string; "w:sz"?: number; "w:space"?: number; "w:color"?: string } | { "w:type"?: string; "w:w"?: number }
       "w:tr": { children?: any }

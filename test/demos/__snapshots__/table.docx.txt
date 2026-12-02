@@ -204,6 +204,9 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           <w:tblHeader />
         </w:trPr>
         <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
+          </w:tcPr>
           <w:p>
             <w:pPr>
               <w:pStyle w:val="default" />
@@ -220,6 +223,9 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           </w:p>
         </w:tc>
         <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
+          </w:tcPr>
           <w:p>
             <w:pPr>
               <w:pStyle w:val="default" />
@@ -236,6 +242,9 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           </w:p>
         </w:tc>
         <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
+          </w:tcPr>
           <w:p>
             <w:pPr>
               <w:pStyle w:val="default" />
@@ -254,6 +263,9 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       </w:tr>
       <w:tr>
         <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
+          </w:tcPr>
           <w:p>
             <w:pPr>
               <w:pStyle w:val="default" />
@@ -269,6 +281,9 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           </w:p>
         </w:tc>
         <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
+          </w:tcPr>
           <w:p>
             <w:pPr>
               <w:pStyle w:val="default" />
@@ -284,6 +299,9 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           </w:p>
         </w:tc>
         <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
+          </w:tcPr>
           <w:p>
             <w:pPr>
               <w:pStyle w:val="default" />
@@ -301,6 +319,9 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       </w:tr>
       <w:tr>
         <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
+          </w:tcPr>
           <w:p>
             <w:pPr>
               <w:pStyle w:val="default" />
@@ -316,6 +337,9 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           </w:p>
         </w:tc>
         <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
+          </w:tcPr>
           <w:p>
             <w:pPr>
               <w:pStyle w:val="default" />
@@ -331,6 +355,9 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           </w:p>
         </w:tc>
         <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
+          </w:tcPr>
           <w:p>
             <w:pPr>
               <w:pStyle w:val="default" />
@@ -409,6 +436,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:trPr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -433,6 +461,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -457,6 +486,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="4819" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -483,6 +513,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -506,6 +537,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -529,6 +561,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="4819" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -554,6 +587,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -577,6 +611,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -600,6 +635,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="4819" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -674,6 +710,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
             <w:tcBorders>
               <w:top w:val="dotted" w:sz="16" w:color="ff0000" />
               <w:start w:val="dotted" w:sz="16" w:color="ff0000" />
@@ -697,6 +734,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
             <w:tcBorders>
               <w:top w:val="dashed" w:sz="8" w:color="008000" />
               <w:start w:val="dashed" w:sz="8" w:color="008000" />
@@ -721,6 +759,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="24" w:color="00008b" />
               <w:start w:val="single" w:sz="24" w:color="00008b" />
@@ -746,6 +785,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
             <w:shd w:val="clear" w:fill="808080" />
           </w:tcPr>
           <w:p>
@@ -764,6 +804,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
             <w:shd w:val="clear" w:fill="404040" />
           </w:tcPr>
           <w:p>
@@ -782,6 +823,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
             <w:shd w:val="clear" w:fill="ffff00" />
           </w:tcPr>
           <w:p>
@@ -859,6 +901,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -883,6 +926,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -907,6 +951,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -976,6 +1021,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:trPr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -1000,6 +1046,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -1024,6 +1071,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -1107,6 +1155,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="6424" />
             <w:gridSpan w:val="2" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
@@ -1132,6 +1181,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -1157,6 +1207,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
             <w:vMerge w:val="restart" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
@@ -1181,6 +1232,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -1204,6 +1256,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -1229,6 +1282,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
             <w:vMerge w:val="continue" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
@@ -1241,6 +1295,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -1264,6 +1319,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -1351,6 +1407,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:trPr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="9636" />
             <w:gridSpan w:val="4" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
@@ -1380,6 +1437,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
               <w:start w:val="single" w:sz="8" w:color="404040" />
@@ -1404,6 +1462,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
               <w:start w:val="single" w:sz="8" w:color="404040" />
@@ -1428,6 +1487,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
               <w:start w:val="single" w:sz="8" w:color="404040" />
@@ -1452,6 +1512,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
               <w:start w:val="single" w:sz="8" w:color="404040" />
@@ -1478,6 +1539,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:vMerge w:val="restart" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
@@ -1504,6 +1566,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
               <w:start w:val="single" w:sz="8" w:color="404040" />
@@ -1528,6 +1591,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
               <w:start w:val="single" w:sz="8" w:color="404040" />
@@ -1552,6 +1616,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
               <w:start w:val="single" w:sz="8" w:color="404040" />
@@ -1579,6 +1644,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:vMerge w:val="continue" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
@@ -1591,6 +1657,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
               <w:start w:val="single" w:sz="8" w:color="404040" />
@@ -1614,6 +1681,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
               <w:start w:val="single" w:sz="8" w:color="404040" />
@@ -1637,6 +1705,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
               <w:start w:val="single" w:sz="8" w:color="404040" />
@@ -1663,6 +1732,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:vMerge w:val="restart" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
@@ -1689,6 +1759,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
               <w:start w:val="single" w:sz="8" w:color="404040" />
@@ -1713,6 +1784,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
               <w:start w:val="single" w:sz="8" w:color="404040" />
@@ -1737,6 +1809,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
               <w:start w:val="single" w:sz="8" w:color="404040" />
@@ -1764,6 +1837,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:vMerge w:val="continue" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
@@ -1776,6 +1850,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
               <w:start w:val="single" w:sz="8" w:color="404040" />
@@ -1799,6 +1874,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
               <w:start w:val="single" w:sz="8" w:color="404040" />
@@ -1822,6 +1898,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="404040" />
               <w:start w:val="single" w:sz="8" w:color="404040" />
@@ -1848,6 +1925,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="4818" />
             <w:gridSpan w:val="2" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="16" w:color="000000" />
@@ -1874,6 +1952,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="16" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="404040" />
@@ -1899,6 +1978,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2409" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="16" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="404040" />
@@ -1983,6 +2063,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2160" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -2006,6 +2087,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2160" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -2070,6 +2152,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2160" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -2093,6 +2176,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2160" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -2157,6 +2241,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2160" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -2180,6 +2265,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="2160" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -2265,6 +2351,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:trPr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="4819" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -2289,6 +2376,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="4819" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -2315,6 +2403,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="4819" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -2338,6 +2427,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="4819" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -2363,6 +2453,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="4819" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -2386,6 +2477,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="4819" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -2411,6 +2503,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="4819" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -2434,6 +2527,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="4819" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -2459,6 +2553,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="4819" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -2482,6 +2577,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="4819" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -2507,6 +2603,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:tr>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="4819" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -2530,6 +2627,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:tc>
         <w:tc>
           <w:tcPr>
+            <w:tcW w:type="dxa" w:w="4819" />
             <w:tcBorders>
               <w:top w:val="single" w:sz="8" w:color="000000" />
               <w:start w:val="single" w:sz="8" w:color="000000" />
@@ -2548,6 +2646,215 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
                 <w:szCs w:val="24" />
               </w:rPr>
               <w:t>Data 5</w:t>
+            </w:r>
+          </w:p>
+        </w:tc>
+      </w:tr>
+    </w:tbl>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="heading 1" />
+        <w:keepNext />
+        <w:spacing w:before="400" w:after="200" />
+        <w:outlineLvl w:val="0" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="48" />
+          <w:szCs w:val="48" />
+        </w:rPr>
+        <w:t>9. Layout and Text Direction</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>A table fitted to its content, with vertical text in the first column:</w:t>
+      </w:r>
+    </w:p>
+    <w:tbl>
+      <w:tblPr>
+        <w:tblW w:type="auto" w:w="0" />
+        <w:jc w:val="start" />
+        <w:tblInd w:type="dxa" w:w="0" />
+        <w:tblBorders>
+          <w:top w:val="single" w:sz="4" w:color="000000" />
+          <w:start w:val="single" w:sz="4" w:color="000000" />
+          <w:bottom w:val="single" w:sz="4" w:color="000000" />
+          <w:end w:val="single" w:sz="4" w:color="000000" />
+          <w:insideH w:val="single" w:sz="4" w:color="000000" />
+          <w:insideV w:val="single" w:sz="4" w:color="000000" />
+        </w:tblBorders>
+        <w:tblLayout w:type="autofit" />
+        <w:tblCellMar>
+          <w:top w:type="dxa" w:w="0" />
+          <w:start w:type="dxa" w:w="0" />
+          <w:bottom w:type="dxa" w:w="0" />
+          <w:end w:type="dxa" w:w="0" />
+        </w:tblCellMar>
+      </w:tblPr>
+      <w:tblGrid>
+        <w:gridCol w:w="3212" />
+        <w:gridCol w:w="3212" />
+        <w:gridCol w:w="3212" />
+      </w:tblGrid>
+      <w:tr>
+        <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="600" />
+            <w:tcBorders>
+              <w:top w:val="single" w:sz="4" w:color="000000" />
+              <w:start w:val="single" w:sz="4" w:color="000000" />
+              <w:bottom w:val="single" w:sz="4" w:color="000000" />
+              <w:end w:val="single" w:sz="4" w:color="000000" />
+            </w:tcBorders>
+            <w:textDirection w:val="btLr" />
+          </w:tcPr>
+          <w:p>
+            <w:pPr>
+              <w:pStyle w:val="default" />
+            </w:pPr>
+            <w:r>
+              <w:rPr>
+                <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+                <w:b />
+                <w:sz w:val="24" />
+                <w:szCs w:val="24" />
+              </w:rPr>
+              <w:t>Q1</w:t>
+            </w:r>
+          </w:p>
+        </w:tc>
+        <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
+            <w:tcBorders>
+              <w:top w:val="single" w:sz="4" w:color="000000" />
+              <w:start w:val="single" w:sz="4" w:color="000000" />
+              <w:bottom w:val="single" w:sz="4" w:color="000000" />
+              <w:end w:val="single" w:sz="4" w:color="000000" />
+            </w:tcBorders>
+          </w:tcPr>
+          <w:p>
+            <w:pPr>
+              <w:pStyle w:val="default" />
+            </w:pPr>
+            <w:r>
+              <w:rPr>
+                <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+                <w:sz w:val="24" />
+                <w:szCs w:val="24" />
+              </w:rPr>
+              <w:t>The columns of this table fit their content.</w:t>
+            </w:r>
+          </w:p>
+        </w:tc>
+        <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="1200" />
+            <w:tcBorders>
+              <w:top w:val="single" w:sz="4" w:color="000000" />
+              <w:start w:val="single" w:sz="4" w:color="000000" />
+              <w:bottom w:val="single" w:sz="4" w:color="000000" />
+              <w:end w:val="single" w:sz="4" w:color="000000" />
+            </w:tcBorders>
+          </w:tcPr>
+          <w:p>
+            <w:pPr>
+              <w:pStyle w:val="default" />
+            </w:pPr>
+            <w:r>
+              <w:rPr>
+                <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+                <w:sz w:val="24" />
+                <w:szCs w:val="24" />
+              </w:rPr>
+              <w:t>Narrow</w:t>
+            </w:r>
+          </w:p>
+        </w:tc>
+      </w:tr>
+      <w:tr>
+        <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="600" />
+            <w:tcBorders>
+              <w:top w:val="single" w:sz="4" w:color="000000" />
+              <w:start w:val="single" w:sz="4" w:color="000000" />
+              <w:bottom w:val="single" w:sz="4" w:color="000000" />
+              <w:end w:val="single" w:sz="4" w:color="000000" />
+            </w:tcBorders>
+            <w:textDirection w:val="tbRl" />
+          </w:tcPr>
+          <w:p>
+            <w:pPr>
+              <w:pStyle w:val="default" />
+            </w:pPr>
+            <w:r>
+              <w:rPr>
+                <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+                <w:b />
+                <w:sz w:val="24" />
+                <w:szCs w:val="24" />
+              </w:rPr>
+              <w:t>Q2</w:t>
+            </w:r>
+          </w:p>
+        </w:tc>
+        <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="3212" />
+            <w:tcBorders>
+              <w:top w:val="single" w:sz="4" w:color="000000" />
+              <w:start w:val="single" w:sz="4" w:color="000000" />
+              <w:bottom w:val="single" w:sz="4" w:color="000000" />
+              <w:end w:val="single" w:sz="4" w:color="000000" />
+            </w:tcBorders>
+          </w:tcPr>
+          <w:p>
+            <w:pPr>
+              <w:pStyle w:val="default" />
+            </w:pPr>
+            <w:r>
+              <w:rPr>
+                <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+                <w:sz w:val="24" />
+                <w:szCs w:val="24" />
+              </w:rPr>
+              <w:t>Vertical text reads from top to bottom here.</w:t>
+            </w:r>
+          </w:p>
+        </w:tc>
+        <w:tc>
+          <w:tcPr>
+            <w:tcW w:type="dxa" w:w="1200" />
+            <w:tcBorders>
+              <w:top w:val="single" w:sz="4" w:color="000000" />
+              <w:start w:val="single" w:sz="4" w:color="000000" />
+              <w:bottom w:val="single" w:sz="4" w:color="000000" />
+              <w:end w:val="single" w:sz="4" w:color="000000" />
+            </w:tcBorders>
+          </w:tcPr>
+          <w:p>
+            <w:pPr>
+              <w:pStyle w:val="default" />
+            </w:pPr>
+            <w:r>
+              <w:rPr>
+                <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+                <w:sz w:val="24" />
+                <w:szCs w:val="24" />
+              </w:rPr>
+              <w:t>Cells</w:t>
             </w:r>
           </w:p>
         </w:tc>

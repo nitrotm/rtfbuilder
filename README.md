@@ -178,6 +178,9 @@ section.body.withTable((table) => {
 });
 ```
 
+Columns have fixed widths by default; `table.layout("auto")` lets readers fit them to the content, with cell widths as
+preferences: `cell.width(pt(60))`. Cells can also have vertical text: `cell.textDirection("btlr")` (or `"tbrl"`).
+
 ### Lists
 
 Create bulleted or numbered lists:

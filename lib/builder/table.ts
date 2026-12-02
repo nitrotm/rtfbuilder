@@ -168,6 +168,12 @@ export class TableBuilder extends RTFBuilder<RTFTableElement | RTFContainerEleme
     return this
   }
 
+  /** Fixed column widths (the default), or column widths fitted to the content by readers (cell widths are preferences) */
+  layout(mode: "fixed" | "auto"): this {
+    this._formatting.layout = mode
+    return this
+  }
+
   with(formatting: Partial<RTFTableFormatting>): this {
     Object.assign(this._formatting, formatting)
     return this
@@ -362,6 +368,18 @@ export class TableCellBuilder extends RTFBuilder<RTFTableCell> {
   }
   withList(f: (builder: ListBuilder) => void): this {
     f(this.newList())
+    return this
+  }
+
+  /** Preferred width of the cell, honored by tables with the auto layout */
+  width(size: RTFSize): this {
+    this._formatting.width = size
+    return this
+  }
+
+  /** Direction of the text: horizontal, or vertical from top to bottom (tbrl) or from bottom to top (btlr) */
+  textDirection(direction: "lrtb" | "tbrl" | "btlr"): this {
+    this._formatting.textDirection = direction
     return this
   }
 

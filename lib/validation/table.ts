@@ -13,6 +13,9 @@ export function validateTableFormatting(model: RichTextDocumentModel, formatting
       throw new Error(`Table nesting level must be between 0-9, got ${formatting.nestedLevel}`)
     }
   }
+  if (formatting.layout !== undefined && formatting.layout !== "fixed" && formatting.layout !== "auto") {
+    throw new Error(`Table layout must be "fixed" or "auto", got ${formatting.layout}`)
+  }
 
   // Validate dimensions
   validateRTFSize(formatting.width, "width")
@@ -66,6 +69,12 @@ export function validateTableRowFormatting(model: RichTextDocumentModel, formatt
  * Validate table cell formatting properties
  */
 export function validateTableCellFormatting(model: RichTextDocumentModel, formatting: Partial<RTFTableCellFormatting> = {}): void {
+  // Validate the preferred width and text direction
+  validateRTFSize(formatting.width, "width")
+  if (formatting.textDirection !== undefined && !["lrtb", "tbrl", "btlr"].includes(formatting.textDirection)) {
+    throw new Error(`Cell text direction must be "lrtb", "tbrl" or "btlr", got ${formatting.textDirection}`)
+  }
+
   // Validate merge spans
   if (formatting.hspan !== undefined) {
     if (formatting.hspan !== "none" && formatting.hspan !== "first" && formatting.hspan !== "next") {

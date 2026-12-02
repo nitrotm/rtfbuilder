@@ -406,6 +406,23 @@ builder.withSection((section) => {
       })
     }
   })
+
+  // Section 9: Layout and Text Direction
+  section.body.withHeading("9. Layout and Text Direction", 1)
+  section.body.withText("A table fitted to its content, with vertical text in the first column:").closeParagraph()
+  section.body.withTable((table) => {
+    table.layout("auto").border("all", { width: pt(0.5) })
+    table.withRow((row) => {
+      row.withCell((cell) => cell.width(pt(30)).textDirection("btlr").withText({ bold: true }, "Q1"))
+      row.withCell((cell) => cell.withText("The columns of this table fit their content."))
+      row.withCell((cell) => cell.width(pt(60)).withText("Narrow"))
+    })
+    table.withRow((row) => {
+      row.withCell((cell) => cell.width(pt(30)).textDirection("tbrl").withText({ bold: true }, "Q2"))
+      row.withCell((cell) => cell.withText("Vertical text reads from top to bottom here."))
+      row.withCell((cell) => cell.width(pt(60)).withText("Cells"))
+    })
+  })
 })
 
 export default builder

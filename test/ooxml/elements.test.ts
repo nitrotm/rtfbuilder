@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { inch, pt } from "../../lib"
+import { TableBuilder } from "../../lib/builder/table"
 import { FIXED_DATE, JPEG_PICTURE, PNG_PICTURE, doc, section, useFixedTime } from "../helpers/fixtures"
 import { Docx, attr, childNames, children, el, els, packageProblems, paragraphText, renderDocx } from "../helpers/ooxml"
 import { findGroups, renderRtf } from "../helpers/rtf"
@@ -222,7 +223,7 @@ describe("ooxml elements", () => {
       const [styled, plain] = firstRowCells(docx)
       const tcPr = el(styled, "w:tcPr")
 
-      expect(childNames(tcPr)).toEqual(["tcBorders", "shd", "tcMar", "vAlign"])
+      expect(childNames(tcPr)).toEqual(["tcW", "tcBorders", "shd", "tcMar", "vAlign"])
       expect(childNames(el(tcPr, "w:tcBorders"))).toEqual(["top", "start", "bottom", "end"])
       expect(attr(el(tcPr, "w:shd"), "w:fill")).toBe("0000ff")
       expect(childNames(el(tcPr, "w:tcMar"))).toEqual(["top", "start"])
@@ -287,6 +288,47 @@ describe("ooxml elements", () => {
 
       expect(paragraphText(p)).toBe("in cell")
       expect(els(p, "w:numPr")).toHaveLength(1)
+    })
+  })
+
+  describe("table layout", () => {
+    it("writes the width of each cell from the columns it covers, or its own width, and its text direction", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withTable((t) =>
+            t
+              .column(0, pt(100))
+              .column(1, pt(100))
+              .column(2, pt(100))
+              .withRow((r) => {
+                r.newCell().width(pt(60)).textDirection("btlr").withText("a")
+                r.newCell().hspan("first").textDirection("tbrl").valign("center").withText("b")
+                r.newCell().hspan("next")
+              })
+          )
+        )
+      )
+      const table = el(docx.xml("word/document.xml"), "w:tbl")
+      const cells = els(table, "w:tc")
+
+      expect(attr(el(table, "w:tblLayout"), "w:type")).toBe("fixed")
+      expect(cells.map((tc) => [attr(el(tc, "w:tcW"), "w:type"), attr(el(tc, "w:tcW"), "w:w")])).toEqual([
+        ["dxa", "1200"],
+        ["dxa", "4000"],
+      ])
+      expect(cells.map((tc) => attr(el(tc, "w:textDirection"), "w:val"))).toEqual(["btLr", "tbRl"])
+      expect(childNames(el(cells[1], "w:tcPr"))).toEqual(["tcW", "gridSpan", "textDirection", "vAlign"])
+    })
+
+    it("writes the auto layout with an automatic table width, unless the table has a width", () => {
+      const tblPr = (f: (t: TableBuilder) => void) =>
+        el(renderDocx(section((s) => s.body.withTable((t) => f(t.withRow((r) => r.newCell().withText("a")))))).xml("word/document.xml"), "w:tblPr")
+      const auto = tblPr((t) => t.layout("auto"))
+      const sized = tblPr((t) => t.layout("auto").width(pt(200)))
+
+      expect(attr(el(auto, "w:tblLayout"), "w:type")).toBe("autofit")
+      expect([attr(el(auto, "w:tblW"), "w:type"), attr(el(auto, "w:tblW"), "w:w")]).toEqual(["auto", "0"])
+      expect([attr(el(sized, "w:tblW"), "w:type"), attr(el(sized, "w:tblW"), "w:w")]).toEqual(["dxa", "4000"])
     })
   })
 

@@ -10,6 +10,7 @@ import type {
   RTFSize,
   RTFTableBorders,
   RTFTableElement,
+  RTFTableRow,
 } from "./types"
 
 // ============================================================================
@@ -861,6 +862,26 @@ export function computeTableGeometry(element: RTFTableElement, contentWidth: num
   })
 
   return { left, containerWidth, columnWidths, tableWidth: columnWidths.reduce((sum, width) => sum + width, 0) }
+}
+
+/**
+ * Number of grid columns covered by the cell at index of a row: a cell starting a horizontal merge covers the merged cells
+ * after it
+ */
+export function cellColumnSpan(row: RTFTableRow, index: number, columnCount: number): number {
+  let span = 1
+
+  if (row.cells[index]?.formatting.hspan === "first") {
+    while (index + span < columnCount && index + span < row.cells.length && row.cells[index + span].formatting.hspan === "next") {
+      span++
+    }
+  }
+  return span
+}
+
+/** Width of the grid columns covered by span cells from index */
+export function cellGridWidth(tableGeometry: RTFTableGeometry, index: number, span: number = 1): number {
+  return tableGeometry.columnWidths.slice(index, index + span).reduce((sum, width) => sum + (width || 0), 0)
 }
 
 /** Merge row and cell borders for a cell */

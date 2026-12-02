@@ -1,6 +1,6 @@
 import { RichTextDocumentModel } from "../document"
 import { RTFTableCellFormatting, RTFTableElement, RTFTableFormatting, RTFTableRow, RTFTableRowFlag, RTFTableRowFormatting } from "../types"
-import { computeTableGeometry, mergeCellBorders, RTFTableGeometry, toTwip } from "../utils"
+import { cellGridWidth, computeTableGeometry, mergeCellBorders, RTFTableGeometry, toTwip } from "../utils"
 
 import { escapeRTFText, generateBorderStyle, generateElements, SectionGeometry } from "./base"
 
@@ -27,6 +27,16 @@ export function generateTableCellFormatting(model: RichTextDocumentModel, format
     if (formatting.borders.bottom) parts.push("\\clbrdrb", generateBorderStyle(model, formatting.borders.bottom))
     if (formatting.borders.left) parts.push("\\clbrdrl", generateBorderStyle(model, formatting.borders.left))
     if (formatting.borders.right) parts.push("\\clbrdrr", generateBorderStyle(model, formatting.borders.right))
+  }
+
+  // Cell text direction and preferred width (in twips)
+  if (formatting.textDirection !== undefined) {
+    const directionMap: Record<RTFTableCellFormatting["textDirection"], string> = { lrtb: "\\cltxlrtb", tbrl: "\\cltxtbrl", btlr: "\\cltxbtlr" }
+
+    parts.push(directionMap[formatting.textDirection])
+  }
+  if (formatting.width !== undefined) {
+    parts.push(`\\clftsWidth3\\clwWidth${toTwip(formatting.width)}`)
   }
 
   // Cell shading
@@ -72,6 +82,11 @@ export function generateTableRowFormatting(
 
     parts.push(`\\trspdl${spacing}\\trspdt${spacing}\\trspdb${spacing}\\trspdr${spacing}\\trspdfl3\\trspdft3\\trspdfb3\\trspdfr3`)
   }
+
+  // Layout fitted to the content, and preferred table width (automatic, unless the table has a width)
+  if (tableFormatting.layout === "auto") parts.push("\\trautofit1")
+  if (tableFormatting.width !== undefined) parts.push(`\\trftsWidth3\\trwWidth${toTwip(tableFormatting.width)}`)
+  else if (tableFormatting.layout === "auto") parts.push("\\trftsWidth1")
 
   // Row alignment
   const alignMap: Record<RTFTableFormatting["align"], string> = {
@@ -153,6 +168,8 @@ export function generateTableRow(
     parts.push(
       generateTableCellFormatting(model, {
         ...cellFormatting,
+        // the preferred width of the cell, or the width of its grid column
+        width: cellFormatting.width ?? cellGridWidth(tableGeometry, index),
         borders,
         backgroundColorAlias: cellFormatting.backgroundColorAlias || formatting.backgroundColorAlias || tableFormatting.backgroundColorAlias,
         padding: cellFormatting.padding || tableFormatting.cellPadding,

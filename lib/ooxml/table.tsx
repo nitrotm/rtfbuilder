@@ -1,5 +1,5 @@
 import { RTFTableCell, RTFTableCellFormatting, RTFTableElement, RTFTableFormatting, RTFTableRow, RTFTableRowFormatting } from "../types"
-import { computeTableGeometry, mergeCellBorders, RTFRegistry, RTFTableGeometry, toTwip } from "../utils"
+import { cellGridWidth, computeTableGeometry, mergeCellBorders, RTFRegistry, RTFTableGeometry, toTwip } from "../utils"
 
 import { convertBorderProps, convertColorToHex, generateElements, OOXMLDocumentModel, OOXMLRelationship, SectionGeometry } from "./base"
 
@@ -16,7 +16,10 @@ export function generateTable(
   // Compute table layout (shared with rtf): the table width is the width of its grid
   const tableGeometry = computeTableGeometry(element, geometry.contentWidth)
 
-  formattingChildren.push(<w:tblW w:type="dxa" w:w={tableGeometry.tableWidth} />)
+  // preferred width: automatic for a table fitted to its content without a width
+  formattingChildren.push(
+    formatting.layout === "auto" && formatting.width === undefined ? <w:tblW w:type="auto" w:w={0} /> : <w:tblW w:type="dxa" w:w={tableGeometry.tableWidth} />
+  )
 
   // Table alignment
   const alignMap: Record<RTFTableFormatting["align"], string> = {
@@ -42,7 +45,7 @@ export function generateTable(
       </w:tblBorders>
     )
   }
-  formattingChildren.push(<w:tblLayout w:type="fixed" />)
+  formattingChildren.push(<w:tblLayout w:type={formatting.layout === "auto" ? "autofit" : "fixed"} />)
   formattingChildren.push(
     <w:tblCellMar>
       <w:top w:type="dxa" w:w={toTwip(formatting.cellPadding?.top)} />
@@ -145,6 +148,7 @@ function generateTableRow(
         tableFormatting,
         formatting,
         cell,
+        index,
         colSpan,
         isFirstRow,
         isLastRow,
@@ -167,10 +171,11 @@ function generateTableCell(
   model: OOXMLDocumentModel,
   relationshipRegistry: RTFRegistry<OOXMLRelationship>,
   geometry: SectionGeometry,
-  _tableGeometry: RTFTableGeometry,
+  tableGeometry: RTFTableGeometry,
   tableFormatting: Partial<RTFTableFormatting>,
   rowFormatting: Partial<RTFTableRowFormatting>,
   cell: RTFTableCell,
+  gridIndex: number,
   colSpan: number,
   isFirstRow: boolean,
   isLastRow: boolean,
@@ -179,6 +184,9 @@ function generateTableCell(
 ): JSX.IntrinsicElements {
   const formattingChildren: JSX.IntrinsicElements[] = []
   const formatting = cell.formatting || {}
+
+  // Preferred width: the width of the cell, or of the grid columns it covers
+  formattingChildren.push(<w:tcW w:type="dxa" w:w={toTwip(formatting.width, cellGridWidth(tableGeometry, gridIndex, colSpan))} />)
 
   // Horizontal merge (colspan)
   if (colSpan > 1) {
@@ -228,6 +236,13 @@ function generateTableCell(
         {formatting.padding.right !== undefined && <w:end w:type="dxa" w:w={toTwip(formatting.padding.right)} />}
       </w:tcMar>
     )
+  }
+
+  // Text direction (Word's transitional values)
+  if (formatting.textDirection !== undefined) {
+    const directionMap: Record<RTFTableCellFormatting["textDirection"], string> = { lrtb: "lrTb", tbrl: "tbRl", btlr: "btLr" }
+
+    formattingChildren.push(<w:textDirection w:val={directionMap[formatting.textDirection]} />)
   }
 
   // Add alignment

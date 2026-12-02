@@ -197,6 +197,28 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
     expect(xsdProblems(docx)).toEqual([])
   })
 
+  it("validates table layouts, cell widths and text directions", () => {
+    const docx = renderDocx(
+      section((s) => {
+        s.body.withTable((t) =>
+          t.layout("auto").withRow((r) => {
+            r.newCell().width(pt(50)).textDirection("btlr").withText("a")
+            r.newCell().textDirection("tbrl").withText("b")
+            r.newCell().textDirection("lrtb").withText("c")
+          })
+        )
+        s.body.withTable((t) =>
+          t
+            .layout("auto")
+            .width(pt(200))
+            .withRow((r) => r.newCell().withText("d"))
+        )
+      })
+    )
+
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
   it("validates picture alternative texts, table captions and caption paragraphs", () => {
     const docx = renderDocx(
       section((s) => {
