@@ -56,7 +56,7 @@ export function generateCharacterStyles(
     formatting = { ...(style.item.characterFormatting || {}), ...formatting, styleAlias: undefined }
   }
 
-  const styleName = element?.formatting?.styleAlias || baseFormatting.styleAlias
+  const styleName = element?.formatting?.styleAlias
 
   if (styleName !== undefined) {
     formattingChildren.push(<w:rStyle w:val={styleName} />)

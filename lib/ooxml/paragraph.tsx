@@ -15,12 +15,12 @@ export function generateParagraph(
   const formattingChildren: JSX.IntrinsicElements[] = []
   let style = model.styleRegistry.get(element.formatting.styleAlias || DEFAULT_PARAGRAPH_STYLE_ALIAS)
   let formatting = { ...(style.item.paragraphFormatting || {}), ...element.formatting, styleAlias: undefined }
-  let characterFormatting: Partial<RTFCharacterFormatting> = { ...(style.item.characterFormatting || {}), styleAlias: element.formatting.styleAlias }
+  let characterFormatting: Partial<RTFCharacterFormatting> = { ...(style.item.characterFormatting || {}), styleAlias: undefined }
 
   while (style.item.baseStyleAlias !== undefined && style.item.baseStyleAlias !== style.name) {
     style = model.styleRegistry.get(style.item.baseStyleAlias)
     formatting = { ...(style.item.paragraphFormatting || {}), ...formatting, styleAlias: undefined }
-    characterFormatting = { ...(style.item.characterFormatting || {}), ...characterFormatting, styleAlias: element.formatting.styleAlias }
+    characterFormatting = { ...(style.item.characterFormatting || {}), ...characterFormatting, styleAlias: undefined }
   }
   formattingChildren.push(<w:pStyle w:val={element.formatting.styleAlias || DEFAULT_PARAGRAPH_STYLE_ALIAS} />)
 

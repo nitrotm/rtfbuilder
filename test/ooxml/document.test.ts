@@ -583,7 +583,7 @@ describe("ooxml document.xml", () => {
   })
 
   describe("known bugs", () => {
-    it.fails("bug: runs of a styled paragraph reference the paragraph style with w:rStyle", () => {
+    it("does not reference the paragraph style from the runs of a styled paragraph", () => {
       const docx = renderDocx(
         doc((b) => {
           b.withStyle("quote", { type: "paragraph", name: "Quote", paragraphFormatting: { leftIndent: inch(1) } })
