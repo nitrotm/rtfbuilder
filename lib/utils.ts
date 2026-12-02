@@ -387,11 +387,16 @@ export class RTFRegistry<T> {
       throw new Error("Alias cannot be empty")
     }
     if (existingEntry) {
+      const existingIndex = this._entries.indexOf(existingEntry)
+
       if (alias && alias !== existingEntry.name) {
+        if (this._aliasToIndex.get(alias) === existingIndex) {
+          return alias
+        }
         if (this._aliasToIndex.has(alias)) {
           throw new Error(`Alias "${alias}" is already in use in this registry.`)
         }
-        this._aliasToIndex.set(alias, this._entries.indexOf(existingEntry))
+        this._aliasToIndex.set(alias, existingIndex)
         return alias
       }
       return existingEntry.name

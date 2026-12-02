@@ -186,7 +186,7 @@ describe("known bugs", () => {
     expect(r.get("b").item).toEqual({ v: 1 })
   })
 
-  it.fails("bug: re-registering an item under its secondary alias throws", () => {
+  it("re-registering an item under its secondary alias returns the alias", () => {
     const r = registry()
 
     r.register({ v: 1 }, "a")
