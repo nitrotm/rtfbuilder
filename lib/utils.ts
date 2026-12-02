@@ -427,6 +427,9 @@ export function deepEqual(a: any, b: any): boolean {
   if (typeof a !== typeof b) return false
   if (a === null || b === null) return false
   if (typeof a !== "object") return false
+  if (a instanceof Date || b instanceof Date) {
+    return a instanceof Date && b instanceof Date && a.getTime() === b.getTime()
+  }
   if (Array.isArray(a) !== Array.isArray(b)) return false
   if (Array.isArray(a)) {
     if (a.length !== b.length) return false

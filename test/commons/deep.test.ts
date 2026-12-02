@@ -81,8 +81,10 @@ describe("deepCopy", () => {
 })
 
 describe("known bugs", () => {
-  it.fails("bug: deepEqual considers any two dates equal", () => {
+  it("deepEqual compares dates by time", () => {
     expect(deepEqual(new Date("2024-01-01T00:00:00Z"), new Date("2025-01-01T00:00:00Z"))).toBe(false)
+    expect(deepEqual(new Date("2024-01-01T00:00:00Z"), new Date("2024-01-01T00:00:00Z"))).toBe(true)
+    expect(deepEqual({ when: new Date("2024-01-01T00:00:00Z") }, { when: {} })).toBe(false)
   })
 
   it.fails("bug: deepCopy turns a Uint8Array into a plain object", () => {
