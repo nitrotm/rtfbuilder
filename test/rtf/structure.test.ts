@@ -682,7 +682,7 @@ describe("known bugs", () => {
     expect(bodyWords(rtfOf(section((s) => s.with({ marginMirror: true }).body.withText("x"))))).toContain("\\margmirsxn")
   })
 
-  it.fails("bug: section pageNumberPosition is not written as \\pgnx/\\pgny", () => {
+  it("writes section pageNumberPosition as \\pgnx/\\pgny", () => {
     const words = bodyWords(rtfOf(section((s) => s.with({ pageNumberPosition: { x: pt(10), y: pt(20) } }).body.withText("x"))))
 
     expect(words).toEqual(expect.arrayContaining(["\\pgnx200", "\\pgny400"]))

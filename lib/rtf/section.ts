@@ -79,6 +79,10 @@ export function generateSectionFormatting(model: RichTextDocumentModel, formatti
   }
 
   // Page numbering
+  if (formatting.pageNumberPosition !== undefined) {
+    parts.push(`\\pgnx${toTwip(formatting.pageNumberPosition.x)}`)
+    parts.push(`\\pgny${toTwip(formatting.pageNumberPosition.y)}`)
+  }
   if (formatting.pageNumberStart !== undefined) parts.push(`\\pgnstarts${formatting.pageNumberStart}`)
   if (formatting.pageNumberRestart !== undefined) parts.push(formatting.pageNumberRestart ? "\\pgnrestart" : "\\pgncont")
   if (formatting.pageNumberFormat !== undefined) {
