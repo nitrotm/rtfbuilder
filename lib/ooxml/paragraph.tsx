@@ -22,9 +22,16 @@ export function generateParagraph(
   relationshipRegistry: RTFRegistry<OOXMLRelationship>,
   geometry: SectionGeometry,
   element: RTFParagraphElement,
-  /** Set for the paragraph of an endnote, whose automatic mark references the endnote instead of a footnote */
-  endnote: boolean = false
+  options: Partial<{
+    /** Set for the paragraph of an endnote, whose automatic mark references the endnote instead of a footnote */
+    endnote: boolean
+    /** Start the paragraph with a column break */
+    columnBreakBefore: boolean
+    /** End the paragraph with a column break */
+    columnBreakAfter: boolean
+  }> = {}
 ): JSX.IntrinsicElements {
+  const { endnote = false, columnBreakBefore = false, columnBreakAfter = false } = options
   const formattingChildren: JSX.IntrinsicElements[] = []
   let style = model.styleRegistry.get(element.formatting.styleAlias || DEFAULT_PARAGRAPH_STYLE_ALIAS)
   let formatting = { ...(style.item.paragraphFormatting || {}), ...element.formatting, styleAlias: undefined }
@@ -155,9 +162,16 @@ export function generateParagraph(
 
   const footnoteMarkFormatting = formatting.footnoteMark ? generateCharacterStyles(model, { ...characterFormatting }) : []
 
+  const columnBreak = (
+    <w:r>
+      <w:br w:type="column" />
+    </w:r>
+  )
+
   return (
     <w:p>
       {formattingChildren.length > 0 && <w:pPr>{formattingChildren}</w:pPr>}
+      {columnBreakBefore && columnBreak}
       {formatting.footnoteMark && (
         <>
           <w:r>
@@ -170,6 +184,7 @@ export function generateParagraph(
         </>
       )}
       {children}
+      {columnBreakAfter && columnBreak}
     </w:p>
   )
 }

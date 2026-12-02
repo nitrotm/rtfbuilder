@@ -376,15 +376,13 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       </w:r>
     </w:p>
     <w:p>
-      <w:r>
-        <w:br w:type="column" />
-      </w:r>
-    </w:p>
-    <w:p>
       <w:pPr>
         <w:pStyle w:val="default" />
         <w:spacing w:before="300" w:after="160" />
       </w:pPr>
+      <w:r>
+        <w:br w:type="column" />
+      </w:r>
       <w:r>
         <w:rPr>
           <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />

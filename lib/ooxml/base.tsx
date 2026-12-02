@@ -1,6 +1,6 @@
 import { RTFRegistry, toEighthPoint, toPoint } from "../utils"
 import { DEFAULT_COLOR_ALIAS, RichTextDocumentModel } from "../document"
-import { RTFBorder, RTFColor, RTFColumnBreakElement, RTFElement, RTFFootnoteElement } from "../types"
+import { RTFBorder, RTFColor, RTFColumnBreakElement, RTFElement, RTFFootnoteElement, RTFParagraphElement, RTFTableElement } from "../types"
 
 import { generateParagraph } from "./paragraph"
 import { generateTable } from "./table"
@@ -242,20 +242,29 @@ export function generateElements(
   elements: (RTFElement | RTFColumnBreakElement)[]
 ): JSX.IntrinsicElements[] {
   const content: JSX.IntrinsicElements[] = []
+  // containers only group elements: flattened, the neighbours of a column break are known
+  const flat = flattenElements(elements)
 
-  for (const element of elements) {
-    if ("type" in element) {
-      switch (element.type) {
-        case "paragraph":
-          content.push(generateParagraph(model, relationshipRegistry, geometry, element))
-          break
-        case "table":
-          content.push(generateTable(model, relationshipRegistry, geometry, element))
-          break
-        case "container":
-          content.push(...generateElements(model, relationshipRegistry, geometry, element.content))
-          break
-        case "columnBreak":
+  for (const [index, element] of flat.entries()) {
+    const previous = flat[index - 1]
+    const next = flat[index + 1]
+
+    switch (element.type) {
+      case "paragraph":
+        // a column break is a run of the next paragraph, or of the previous one when no paragraph follows (like in rtf,
+        // where \column is written between paragraphs), so that it does not add an empty paragraph
+        content.push(
+          generateParagraph(model, relationshipRegistry, geometry, element, {
+            columnBreakBefore: previous?.type === "columnBreak",
+            columnBreakAfter: next?.type === "columnBreak" && flat[index + 2]?.type !== "paragraph",
+          })
+        )
+        break
+      case "table":
+        content.push(generateTable(model, relationshipRegistry, geometry, element))
+        break
+      case "columnBreak":
+        if (next?.type !== "paragraph" && previous?.type !== "paragraph") {
           content.push(
             <w:p>
               <w:r>
@@ -263,11 +272,16 @@ export function generateElements(
               </w:r>
             </w:p>
           )
-          break
-        default:
-          throw new Error(`Unknown element type: ${(element as any).type}`)
-      }
+        }
+        break
+      default:
+        throw new Error(`Unknown element type: ${(element as any).type}`)
     }
   }
   return content
+}
+
+/** Paragraphs, tables and column breaks of elements, with the content of containers in their place */
+function flattenElements(elements: (RTFElement | RTFColumnBreakElement)[]): (RTFParagraphElement | RTFTableElement | RTFColumnBreakElement)[] {
+  return elements.flatMap((element) => (element.type === "container" ? flattenElements(element.content) : [element]))
 }

@@ -840,6 +840,57 @@ describe("ooxml document.xml", () => {
       expect(attr(el(lastSectPr(docx), "w:cols"), "w:space")).toBe("720")
     })
 
+    it("writes a column break at the start of the next paragraph instead of in a paragraph of its own", () => {
+      const docx = renderDocx(
+        section((s) => {
+          s.columns(2)
+          s.body.withText("left").closeParagraph()
+          s.body.columnBreak()
+          s.body.withText("right").closeParagraph()
+        })
+      )
+      const paragraphs = els(docx.xml("word/document.xml"), "w:p")
+      const right = paragraph(docx, "right")
+
+      expect(paragraphs.map((p) => paragraphText(p))).toEqual(["left", "right"])
+      expect(childNames(right)).toEqual(["pPr", "r", "r"])
+      expect(attr(el(children(right, "w:r")[0], "w:br"), "w:type")).toBe("column")
+    })
+
+    it("writes a column break followed by a table or by nothing at the end of the previous paragraph", () => {
+      const docx = renderDocx(
+        section((s) => {
+          s.columns(2)
+          s.body.withText("before table").closeParagraph()
+          s.body.columnBreak()
+          s.body.withTable((t) => t.withRow((r) => r.newCell().withText("cell")))
+          s.body.withText("last").closeParagraph()
+          s.body.columnBreak()
+        })
+      )
+      const breaks = (text: string) =>
+        children(paragraph(docx, text), "w:r").map((r) => (children(r, "w:br")[0] ? attr(children(r, "w:br")[0], "w:type") : "text"))
+
+      expect(breaks("before table")).toEqual(["text", "column"])
+      expect(breaks("last")).toEqual(["text", "column"])
+      expect(els(docx.xml("word/document.xml"), "w:p").map((p) => paragraphText(p))).toEqual(["before table", "cell", "last"])
+    })
+
+    it("writes a column break between two tables in a paragraph of its own", () => {
+      const docx = renderDocx(
+        section((s) => {
+          s.columns(2)
+          s.body.withTable((t) => t.withRow((r) => r.newCell().withText("one")))
+          s.body.columnBreak()
+          s.body.withTable((t) => t.withRow((r) => r.newCell().withText("two")))
+        })
+      )
+      const body = el(docx.xml("word/document.xml"), "w:body")
+
+      expect(childNames(body)).toEqual(["tbl", "p", "tbl", "sectPr"])
+      expect(els(docx.xml("word/document.xml"), "w:br").map((br) => attr(br, "w:type"))).toEqual(["column"])
+    })
+
     it("restarts the numbering of a list in each section when restartEachSection is set", () => {
       let restarting = ""
       let continuing = ""
