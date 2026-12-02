@@ -124,21 +124,15 @@ function generateTableRow(
 
   // Generate table cells
   const children: JSX.IntrinsicElements[] = []
-  let merged = false
 
-  for (const [index, _width] of tableGeometry.columnWidths.entries()) {
+  // a merged cell covers the grid columns of the cells merged into it
+  for (let index = 0; index < tableGeometry.columnWidths.length; ) {
     const isFirstCell = index === 0
     const isLastCell = index === row.cells!.length - 1
     const cell = index < row.cells.length ? row.cells[index] : { formatting: {}, content: [] }
     let colSpan = 1
 
-    if (merged) {
-      if (cell.formatting.hspan === "next") {
-        continue
-      }
-      merged = false
-    } else if (cell.formatting.hspan === "first") {
-      merged = true
+    if (cell.formatting.hspan === "first") {
       while (
         index + colSpan < tableGeometry.columnWidths.length &&
         index + colSpan < row.cells.length &&
@@ -163,6 +157,7 @@ function generateTableRow(
         isLastCell
       )
     )
+    index += colSpan
   }
   return (
     <w:tr>

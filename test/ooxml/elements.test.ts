@@ -703,7 +703,7 @@ describe("ooxml elements", () => {
       ])
     })
 
-    it.fails("bug: back-to-back horizontal merges lose the second span", () => {
+    it("keeps the spans of back-to-back horizontal merges", () => {
       const docx = renderDocx(
         section((s) =>
           s.body.withTable((t) => {
