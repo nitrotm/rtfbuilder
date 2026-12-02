@@ -273,12 +273,12 @@ export async function createPictureDataFromBinary(source: RTFBinarySource, forma
  */
 export async function createPictureDataFromImage(source: RTFImageSource, format: "png" | "jpeg", quality: number = 0.9): Promise<RTFPictureData> {
   const mimetype = format === "png" ? "image/png" : "image/jpeg"
+  // an image is drawn at its natural size, which may differ from its displayed size (source.width/height)
+  const canvas = source instanceof HTMLImageElement ? await imageToCanvas(source) : source
   const blob = await (async () => {
-    if (source instanceof OffscreenCanvas) {
-      return source.convertToBlob({ type: mimetype, quality })
+    if (canvas instanceof OffscreenCanvas) {
+      return canvas.convertToBlob({ type: mimetype, quality })
     }
-
-    const canvas = source instanceof HTMLImageElement ? await imageToCanvas(source) : source
 
     return await new Promise<Blob>((resolve, reject) => {
       try {
@@ -289,7 +289,7 @@ export async function createPictureDataFromImage(source: RTFImageSource, format:
     })
   })()
 
-  return await createPictureDataFromBinary(blob, format, source.width, source.height)
+  return await createPictureDataFromBinary(blob, format, canvas.width, canvas.height)
 }
 
 async function imageToCanvas(image: HTMLImageElement): Promise<HTMLCanvasElement> {

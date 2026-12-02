@@ -227,7 +227,7 @@ describe("createPictureDataFromImage", () => {
       expect(await promise).toBeInstanceOf(Error)
     })
 
-    it.fails("bug: picture size is the displayed size instead of the encoded (natural) size", async () => {
+    it("picture size is the encoded (natural) size, not the displayed size", async () => {
       stubBrowser()
 
       const image = new FakeImage()
