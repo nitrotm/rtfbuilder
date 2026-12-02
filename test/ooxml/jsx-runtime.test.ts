@@ -102,7 +102,7 @@ describe("jsx runtime", () => {
   })
 
   describe("known bugs", () => {
-    it.fails("bug: attribute values are JSON-escaped (quotes, backslashes, tabs, newlines)", () => {
+    it("keeps quotes, backslashes, tabs and newlines in attribute values", () => {
       expect([roundTrip('say "hi"'), roundTrip("C:\\dir"), roundTrip("a\tb"), roundTrip("a\nb")]).toEqual(['say "hi"', "C:\\dir", "a\tb", "a\nb"])
     })
 

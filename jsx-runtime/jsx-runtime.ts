@@ -8,13 +8,16 @@ export const CData = () => undefined
 export const Fragment = () => undefined
 
 function encodeXmlAttribute(value: string): string {
+  // tabs and line breaks are written as character references, as parsers normalize them to spaces in attribute values
   return value
-    .substring(1, value.length - 1)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;")
+    .replace(/\t/g, "&#9;")
+    .replace(/\n/g, "&#10;")
+    .replace(/\r/g, "&#13;")
 }
 
 function encodeXmlContent(value: string): string {
@@ -61,7 +64,7 @@ class XmlElement extends XmlFragment {
   toString(): string {
     let propsString = Object.entries(this.props)
       .filter(([, v]) => v !== undefined && v !== null)
-      .map(([k, v]) => `${k}="${encodeXmlAttribute(JSON.stringify(`${v}`))}"`)
+      .map(([k, v]) => `${k}="${encodeXmlAttribute(`${v}`)}"`)
       .join(" ")
     const childrenString = super.toString()
 
