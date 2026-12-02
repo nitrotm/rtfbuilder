@@ -3,6 +3,7 @@ Default jpeg = image/jpeg
 Default jpg = image/jpeg
 Default png = image/png
 Default rels = application/vnd.openxmlformats-package.relationships+xml
+Default svg = image/svg+xml
 Default xml = application/xml
 Override /_rels/.rels = application/vnd.openxmlformats-package.relationships+xml
 Override /docProps/app.xml = application/vnd.openxmlformats-officedocument.extended-properties+xml
@@ -67,9 +68,11 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
   <Relationship Id="rId11" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image10.png" />
   <Relationship Id="rId12" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image11.png" />
   <Relationship Id="rId13" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image12.png" />
-  <Relationship Id="rId14" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml" />
-  <Relationship Id="rId15" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml" />
-  <Relationship Id="rId16" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml" />
+  <Relationship Id="rId14" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image13.png" />
+  <Relationship Id="rId15" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/image14.svg" />
+  <Relationship Id="rId16" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml" />
+  <Relationship Id="rId17" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml" />
+  <Relationship Id="rId18" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml" />
 </Relationships>
 
 === word/document.xml ===
@@ -1168,6 +1171,85 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
         </w:drawing>
       </w:r>
     </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="heading 1" />
+        <w:keepNext />
+        <w:spacing w:before="400" w:after="200" />
+        <w:outlineLvl w:val="0" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="48" />
+          <w:szCs w:val="48" />
+        </w:rPr>
+        <w:t>Vector Picture</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">An svg picture (a blue circle), shown as its png fallback by readers without svg: </w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:drawing>
+          <wp:inline xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" distT="0" distB="0" distL="0" distR="0">
+            <wp:extent cx="914400" cy="914400" />
+            <wp:effectExtent l="0" t="0" r="0" b="0" />
+            <wp:docPr id="14" name="Image" descr="A blue circle" title="" />
+            <a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+              <a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                <pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture">
+                  <pic:nvPicPr>
+                    <pic:cNvPr id="14" name="Image" descr="A blue circle" title="" />
+                    <pic:cNvPicPr>
+                      <a:picLocks noChangeAspect="1" noChangeArrowheads="1" />
+                    </pic:cNvPicPr>
+                  </pic:nvPicPr>
+                  <pic:blipFill>
+                    <a:blip r:embed="rId14">
+                      <a:extLst>
+                        <a:ext uri="{96DAC541-7B7A-43D3-8B79-37D633B846F1}">
+                          <asvg:svgBlip xmlns:asvg="http://schemas.microsoft.com/office/drawing/2016/SVG/main" r:embed="rId15" />
+                        </a:ext>
+                      </a:extLst>
+                    </a:blip>
+                    <a:srcRect l="0" r="0" t="0" b="0" />
+                    <a:stretch>
+                      <a:fillRect />
+                    </a:stretch>
+                  </pic:blipFill>
+                  <pic:spPr bwMode="auto">
+                    <a:xfrm>
+                      <a:off x="0" y="0" />
+                      <a:ext cx="914400" cy="914400" />
+                    </a:xfrm>
+                    <a:prstGeom prst="rect">
+                      <a:avLst />
+                    </a:prstGeom>
+                    <a:noFill />
+                  </pic:spPr>
+                </pic:pic>
+              </a:graphicData>
+            </a:graphic>
+          </wp:inline>
+        </w:drawing>
+      </w:r>
+    </w:p>
     <w:sectPr>
       <w:pgSz w:w="11906" w:h="16838" w:orient="portrait" />
       <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:gutter="0" w:header="708" w:footer="708" />
@@ -1193,6 +1275,10 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
 === word/media/image11.png (156 bytes) ===
 
 === word/media/image12.png (156 bytes) ===
+
+=== word/media/image13.png (156 bytes) ===
+
+=== word/media/image14.svg (115 bytes) ===
 
 === word/media/image2.png (156 bytes) ===
 

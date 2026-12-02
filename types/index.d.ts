@@ -276,14 +276,16 @@ declare global {
       // "http://purl.oclc.org/ooxml/drawingml/main"
       "a:graphic": { "xmlns:a": "http://purl.oclc.org/ooxml/drawingml/main" | "http://schemas.openxmlformats.org/drawingml/2006/main"; children?: any }
       "a:graphicData": { uri: string; children?: any }
-      "a:blip": { "r:embed"?: string }
+      "a:blip": { "r:embed"?: string; children?: any }
+      "a:extLst": { children?: any }
+      "asvg:svgBlip": { "xmlns:asvg": string; "r:embed": string }
       "a:srcRect": { l?: number; t?: number; r?: number; b?: number }
       "a:stretch": { children?: any }
       "a:fillRect": {}
       "a:picLocks": { noChangeAspect?: string; noChangeArrowheads?: string }
       "a:xfrm": { children?: any }
       "a:off": { x: number; y: number }
-      "a:ext": { cx: number; cy: number }
+      "a:ext": { cx: number; cy: number } | { uri: string; children?: any }
       "a:prstGeom": { prst: string; children?: any }
       "a:avLst": {}
       "a:noFill": {}

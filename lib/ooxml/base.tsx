@@ -163,6 +163,9 @@ function encodeXmlAttribute(value: string | undefined): string {
   return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;")
 }
 
+/** Content types of the picture formats besides png and jpeg */
+const MEDIA_CONTENT_TYPES: Record<string, string> = { emf: "image/x-emf", wmf: "image/x-wmf", gif: "image/gif", svg: "image/svg+xml" }
+
 /** Content Types XML */
 export function generateContentTypes(model: OOXMLDocumentModel) {
   const parts = [
@@ -174,6 +177,15 @@ export function generateContentTypes(model: OOXMLDocumentModel) {
     '<Default Extension="jpeg" ContentType="image/jpeg" />',
     '<Default Extension="jpg" ContentType="image/jpeg" />',
   ]
+
+  // other picture formats, when the package has some
+  const targets = Object.values(model.relationshipRegistries).flatMap((registry) => [...registry.entries()].map((entry) => entry.item.target))
+
+  for (const [extension, contentType] of Object.entries(MEDIA_CONTENT_TYPES)) {
+    if (targets.some((target) => target.endsWith(`.${extension}`))) {
+      parts.push(`<Default Extension="${extension}" ContentType="${contentType}" />`)
+    }
+  }
 
   for (const override of model.contentTypeOverrides.sort((a, b) => a.partName.localeCompare(b.partName))) {
     parts.push(`<Override PartName="${encodeXmlAttribute(override.partName)}" ContentType="${encodeXmlAttribute(override.contentType)}" />`)

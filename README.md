@@ -209,7 +209,11 @@ section.body.withList((list) => {
 
 #### Pictures and captions
 
+Pictures can be png, jpeg, emf or wmf; gif and svg pictures need a png or jpeg `fallback` (rtf has no gif or svg pictures, and
+readers without svg show the fallback):
+
 ```typescript
+section.body.withPicture({ format: "svg", data: svgBytes, width: 100, height: 100, fallback: pngPicture }, { displayWidth: inch(1) });
 // alternative text and title for accessibility, then a numbered caption ("Figure 1: ...")
 section.body.withPicture(pictureData, { displayWidth: inch(2), altText: "Sales by month", title: "Chart" }).closeParagraph();
 section.body.withCaption("Figure", "Sales by month", { bookmark: "chart" }); // { special: "ref", bookmark: "chart" } shows "Figure 1"

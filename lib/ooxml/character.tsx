@@ -1,5 +1,5 @@
 import { fieldInstruction, fieldResult, isDanglingField } from "../fields"
-import { RTFCharacterElement, RTFCharacterFormatting } from "../types"
+import { RTFCharacterElement, RTFCharacterFormatting, RTFPictureData, RTFPictureType } from "../types"
 import {
   bookmarkName,
   DEFAULT_DATE_FORMAT,
@@ -28,6 +28,13 @@ import {
 function spacePreserve(text: string): string | undefined {
   return text.match(/^\s/) || text.match(/\s$/) ? "preserve" : undefined
 }
+
+/** Media file extensions of the picture formats */
+const MEDIA_EXTENSIONS: Record<RTFPictureType, string> = { png: ".png", jpeg: ".jpg", emf: ".emf", wmf: ".wmf", gif: ".gif", svg: ".svg" }
+
+/** Extension of a blip with an svg version of the picture, and its namespace */
+const SVG_BLIP_EXTENSION_URI = "{96DAC541-7B7A-43D3-8B79-37D633B846F1}"
+const DRAWINGML_SVG_NS = "http://schemas.microsoft.com/office/drawing/2016/SVG/main"
 
 /** EMUs per twip */
 const EMU_PER_TWIP = 635
@@ -294,11 +301,16 @@ export function generateCharacterElement(
         flushLastRun({ flags: ["superscript"] })
         break
       case "picture":
-        const pictureId = relationshipRegistry.register({
-          type: RELATIONSHIP_TYPE_IMAGE,
-          target: `media/image${model.mediaCount++}${item.picture.format === "png" ? ".png" : item.picture.format === "jpeg" ? ".jpg" : ".dat"}`,
-          data: item.picture.data,
-        })
+        const registerMedia = (picture: RTFPictureData) =>
+          relationshipRegistry.register({
+            type: RELATIONSHIP_TYPE_IMAGE,
+            target: `media/image${model.mediaCount++}${MEDIA_EXTENSIONS[picture.format] ?? ".dat"}`,
+            data: picture.data,
+          })
+        // an svg picture is embedded with its fallback, which readers without svg display
+        const svgFallback = item.picture.format === "svg" ? item.picture.fallback : undefined
+        const pictureId = registerMedia(svgFallback ?? item.picture)
+        const svgId = svgFallback !== undefined ? registerMedia(item.picture) : undefined
         const drawingId = ++model.drawingCount
         const layout = pictureLayout(item.picture, item.formatting)
         const extent = { cx: Math.round(layout.width * EMU_PER_TWIP), cy: Math.round(layout.height * EMU_PER_TWIP) }
@@ -319,7 +331,15 @@ export function generateCharacterElement(
                       </pic:cNvPicPr>
                     </pic:nvPicPr>
                     <pic:blipFill>
-                      <a:blip r:embed={pictureId} />
+                      <a:blip r:embed={pictureId}>
+                        {svgId !== undefined && (
+                          <a:extLst>
+                            <a:ext uri={SVG_BLIP_EXTENSION_URI}>
+                              <asvg:svgBlip xmlns:asvg={DRAWINGML_SVG_NS} r:embed={svgId} />
+                            </a:ext>
+                          </a:extLst>
+                        )}
+                      </a:blip>
                       <a:srcRect
                         l={cropValue(layout.crop.left)}
                         r={cropValue(layout.crop.right)}

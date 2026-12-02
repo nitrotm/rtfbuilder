@@ -7,6 +7,7 @@ import {
   RTFFieldElement,
   RTFFootnoteElement,
   RTFHyperlink,
+  RTFPictureData,
   RTFPictureElement,
   RTFPictureFormatting,
 } from "../types"
@@ -269,6 +270,25 @@ function validatePicture(model: RichTextDocumentModel, element: RTFPictureElemen
     throw new Error("Picture cannot be empty and must have positive width and height")
   }
 
+  validatePictureData(element.picture)
+
   // Validate formatting
   validatePictureFormatting(model, element.formatting)
+}
+
+/** Validate the format of picture data, and the png or jpeg fallback that gif and svg pictures need */
+function validatePictureData(picture: RTFPictureData): void {
+  if (!["png", "jpeg", "emf", "wmf", "gif", "svg"].includes(picture.format)) {
+    throw new Error(`Picture format must be png, jpeg, emf, wmf, gif or svg, got ${picture.format}`)
+  }
+  if (picture.format === "gif" || picture.format === "svg") {
+    const fallback = picture.fallback
+
+    if (fallback === undefined || (fallback.format !== "png" && fallback.format !== "jpeg")) {
+      throw new Error(`A ${picture.format} picture needs a png or jpeg fallback (rtf has no ${picture.format} pictures)`)
+    }
+    if (!fallback.data || fallback.data.length === 0 || fallback.width <= 0 || fallback.height <= 0) {
+      throw new Error("Picture fallback cannot be empty and must have positive width and height")
+    }
+  }
 }

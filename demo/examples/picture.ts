@@ -16,6 +16,15 @@ const pictureData: RTFPictureData = {
   height: 10,
 }
 
+// Sample svg, with the png as the fallback of readers without svg (and of rtf, which has no svg pictures)
+const svgData: RTFPictureData = {
+  format: "svg",
+  data: new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg" width="10" height="10"><circle cx="5" cy="5" r="4" fill="royalblue"/></svg>'),
+  width: 10,
+  height: 10,
+  fallback: pictureData,
+}
+
 // Create a new section
 builder.withSection((section) => {
   section.body.withTitle("RTF Picture Demo")
@@ -157,6 +166,13 @@ builder.withSection((section) => {
       displayWidth: inch(1.5),
       displayHeight: inch(1.5),
     })
+
+  // Vector picture
+  section.body.withHeading("Vector Picture", 1)
+  section.body
+    .withText("An svg picture (a blue circle), shown as its png fallback by readers without svg: ")
+    .withPicture(svgData, { displayWidth: inch(1), altText: "A blue circle" })
+    .closeParagraph()
 })
 
 export default builder

@@ -420,6 +420,28 @@ describe("ooxml elements", () => {
       ])
     })
 
+    it("embeds an svg picture with its fallback, and other formats with their extension and content type", () => {
+      const svg = { format: "svg" as const, data: new Uint8Array([60, 115, 118, 103]), width: 10, height: 10, fallback: PNG_PICTURE }
+      const emf = { format: "emf" as const, data: new Uint8Array([1]), width: 10, height: 10 }
+      const gif = { format: "gif" as const, data: new Uint8Array([71, 73, 70]), width: 10, height: 10, fallback: PNG_PICTURE }
+      const docx = renderDocx(section((s) => s.body.withPicture(svg).withPicture(emf).withPicture(gif).closeParagraph()))
+      const rels = docx.relationships("word/document.xml")
+      const blips = els(docx.xml("word/document.xml"), "a:blip")
+      const svgBlip = el(blips[0], "a:ext").firstChild as Element
+      const types = Object.fromEntries(
+        els(docx.xml("[Content_Types].xml"), "ct:Default").map((e) => [e.getAttribute("Extension"), e.getAttribute("ContentType")])
+      )
+
+      expect(docx.files[`word/${rels.get(attr(blips[0], "r:embed")!)!.target}`]).toEqual(PNG_PICTURE.data)
+      expect(el(blips[0], "a:ext").getAttribute("uri")).toBe("{96DAC541-7B7A-43D3-8B79-37D633B846F1}")
+      expect(svgBlip.localName).toBe("svgBlip")
+      expect(docx.files[`word/${rels.get(svgBlip.getAttribute("r:embed")!)!.target}`]).toEqual(svg.data)
+      expect(blips.slice(1).map((blip) => rels.get(attr(blip, "r:embed")!)!.target)).toEqual(["media/image2.emf", "media/image3.gif"])
+      expect(types).toMatchObject({ svg: "image/svg+xml", emf: "image/x-emf", gif: "image/gif" })
+      expect(types.wmf).toBeUndefined()
+      expect(packageProblems(docx)).toEqual([])
+    })
+
     it("embeds the picture through an image relationship", () => {
       const docx = renderDocx(section((s) => s.body.withPicture(JPEG_PICTURE, { displayWidth: inch(1), displayHeight: inch(1) }).closeParagraph()))
       const blip = el(docx.xml("word/document.xml"), "a:blip")

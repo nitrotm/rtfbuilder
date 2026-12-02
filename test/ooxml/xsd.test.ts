@@ -443,6 +443,21 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
     expect(xsdProblems(docx)).toEqual([])
   })
 
+  it("validates svg, metafile and gif pictures", () => {
+    const svg = { format: "svg" as const, data: new Uint8Array([60]), width: 10, height: 10, fallback: PNG_PICTURE }
+    const docx = renderDocx(
+      section((s) =>
+        s.body
+          .withPicture(svg, { ...SIZE, altText: "vector" })
+          .withPicture({ format: "wmf", data: new Uint8Array([1]), width: 10, height: 10 })
+          .withPicture({ ...svg, format: "gif" })
+          .closeParagraph()
+      )
+    )
+
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
   it("validates cropped pictures", () => {
     const docx = renderDocx(section((s) => s.body.withPicture(PNG_PICTURE, { ...SIZE, cropLeft: 2, cropRight: 1, cropTop: 3, cropBottom: 4 }).closeParagraph()))
 

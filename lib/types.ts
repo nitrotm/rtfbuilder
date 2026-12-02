@@ -173,15 +173,19 @@ export type RTFList = {
 // Paragraphs and Characters
 // ============================================================================
 
-/** Supported picture types - \pngblip, \jpegblip */
-export type RTFPictureType = "png" | "jpeg"
+/**
+ * Supported picture types - \pngblip, \jpegblip, \emfblip, \wmetafile8; gif and svg have no rtf picture type, rtf writes their
+ * png or jpeg fallback instead (docx writes svg pictures with their fallback for readers without svg)
+ */
+export type RTFPictureType = "png" | "jpeg" | "emf" | "wmf" | "gif" | "svg"
 
 /** Picture data with format and dimensions */
 export type RTFPictureData = {
   format: RTFPictureType // Picture format
   data: Uint8Array // Binary image data
-  width: number // \picwN - original width in pixels
-  height: number // \pichN - original height in pixels
+  width: number // \picwN - original width in pixels (at 96 dpi for metafiles and svg)
+  height: number // \pichN - original height in pixels (at 96 dpi for metafiles and svg)
+  fallback?: RTFPictureData // png or jpeg version of a gif or svg picture (required for them)
 }
 
 /** Picture properties */

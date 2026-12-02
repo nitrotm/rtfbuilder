@@ -348,10 +348,35 @@ export function generateFootnoteContent(model: RichTextDocumentModel, geometry: 
 }
 
 /** Generate a picture element */
-export function generatePicture(_model: RichTextDocumentModel, _geometry: SectionGeometry, element: RTFPictureElement): string {
+export function generatePicture(model: RichTextDocumentModel, geometry: SectionGeometry, element: RTFPictureElement): string {
   const picture = element.picture
   const formatting = element.formatting
   const parts: string[] = []
+
+  // gif and svg pictures have no rtf picture type: their png or jpeg fallback is written, displayed (and cropped) the same
+  if (picture.format === "gif" || picture.format === "svg") {
+    const fallback = picture.fallback
+
+    if (fallback === undefined) {
+      return ""
+    }
+
+    const layout = pictureLayout(picture, formatting)
+
+    return generatePicture(model, geometry, {
+      type: "picture",
+      picture: fallback,
+      formatting: {
+        ...formatting,
+        displayWidth: Math.round(layout.width),
+        displayHeight: Math.round(layout.height),
+        cropTop: Math.round(layout.crop.top * fallback.height),
+        cropBottom: Math.round(layout.crop.bottom * fallback.height),
+        cropLeft: Math.round(layout.crop.left * fallback.width),
+        cropRight: Math.round(layout.crop.right * fallback.width),
+      },
+    })
+  }
 
   // Start picture group, with the alternative text and title as shape properties (as Word and LibreOffice write them: the
   // title is wzName; LibreOffice does not read them back from inline pictures)
@@ -367,13 +392,18 @@ export function generatePicture(_model: RichTextDocumentModel, _geometry: Sectio
   const formatMap: Record<RTFPictureType, string> = {
     png: "\\pngblip",
     jpeg: "\\jpegblip",
+    emf: "\\emfblip",
+    wmf: "\\wmetafile8",
+    gif: "\\pngblip",
+    svg: "\\pngblip",
   }
+  const metafile = picture.format === "emf" || picture.format === "wmf"
 
   parts.push(formatMap[picture.format] || "\\pngblip")
 
-  // Original dimensions (in pixels)
-  parts.push(`\\picw${picture.width}`)
-  parts.push(`\\pich${picture.height}`)
+  // Original dimensions (in pixels, or in hundredths of millimeters for metafiles)
+  parts.push(`\\picw${metafile ? Math.round((picture.width * 2540) / 96) : picture.width}`)
+  parts.push(`\\pich${metafile ? Math.round((picture.height * 2540) / 96) : picture.height}`)
 
   // Displayed size, the same as in docx
   const layout = pictureLayout(picture, formatting)

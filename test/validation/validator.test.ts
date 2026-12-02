@@ -282,6 +282,22 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
       ["a URL longer than 2048 characters", chunk((p) => p.withExternalLink("https://x/" + "a".repeat(2048), "x")), /cannot exceed 2048 characters/],
       ["a picture without width", chunk((p) => p.withPicture({ ...PNG_PICTURE, width: 0 })), /Picture cannot be empty and must have positive width and height/],
       ["a picture without data", chunk((p) => p.withPicture({ ...PNG_PICTURE, data: new Uint8Array() })), /Picture cannot be empty/],
+      [
+        "an unknown picture format",
+        chunk((p) => p.withPicture({ ...PNG_PICTURE, format: "bmp" as never })),
+        /Picture format must be png, jpeg, emf, wmf, gif or svg/,
+      ],
+      ["an svg picture without fallback", chunk((p) => p.withPicture({ ...PNG_PICTURE, format: "svg" })), /A svg picture needs a png or jpeg fallback/],
+      [
+        "a gif picture with a gif fallback",
+        chunk((p) => p.withPicture({ ...PNG_PICTURE, format: "gif", fallback: { ...PNG_PICTURE, format: "gif" } })),
+        /A gif picture needs a png or jpeg fallback/,
+      ],
+      [
+        "an empty fallback",
+        chunk((p) => p.withPicture({ ...PNG_PICTURE, format: "svg", fallback: { ...PNG_PICTURE, width: 0 } })),
+        /Picture fallback cannot be empty/,
+      ],
       ["a zero display width", chunk((p) => p.withPicture(PNG_PICTURE, { displayWidth: 0 })), /displayWidth must be finite and positive/],
       ["a negative crop", chunk((p) => p.withPicture(PNG_PICTURE, { cropTop: -1 })), /Picture cropTop must be non-negative, got -1/],
     ])("%s", (_, builder, error) => {

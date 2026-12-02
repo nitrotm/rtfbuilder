@@ -488,6 +488,23 @@ describe("pictures", () => {
     expect(controlWords(pict).slice(0, 2)).toEqual(["\\pict", "\\picprop"])
   })
 
+  it("embeds metafiles with their size in hundredths of millimeters", () => {
+    const emf = { format: "emf" as const, data: new Uint8Array([1, 2]), width: 96, height: 48 }
+    const wmf = { ...emf, format: "wmf" as const }
+
+    expect(controlWords(onlyGroup(rtfOf(section((s) => s.body.withPicture(emf))), "pict"))).toEqual(["\\pict", "\\emfblip", "\\picw2540", "\\pich1270"])
+    expect(controlWords(onlyGroup(rtfOf(section((s) => s.body.withPicture(wmf))), "pict"))).toEqual(["\\pict", "\\wmetafile8", "\\picw2540", "\\pich1270"])
+  })
+
+  it("writes the fallback of gif and svg pictures, displayed at the size of the picture", () => {
+    const svg = { format: "svg" as const, data: new Uint8Array([60, 115]), width: 20, height: 20, fallback: PNG_PICTURE }
+    const pict = onlyGroup(rtfOf(section((s) => s.body.withPicture(svg, { altText: "vector" }))), "pict")
+
+    expect(controlWords(pict)).toEqual(expect.arrayContaining(["\\pngblip", "\\picw10", "\\pich10", "\\picwgoal300", "\\pichgoal300"]))
+    expect(literalText(pict)).toContain(hex(PNG_PICTURE.data))
+    expect(findGroups(pict, "sv").map(literalText)).toEqual(["vector"])
+  })
+
   it("embeds JPEG pictures with \\jpegblip", () => {
     const pict = onlyGroup(rtfOf(section((s) => s.body.withPicture(JPEG_PICTURE))), "pict")
 
