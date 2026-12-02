@@ -123,6 +123,26 @@ section.body.withText(
 );
 ```
 
+### Headings
+
+Headings use Word's built-in styles (`Title`, `heading 1` to `heading 9`), so the navigation pane, the PDF bookmarks and a table of
+contents find them. Each style is registered on first use, unless you defined a style with the same alias first:
+
+```typescript
+section.body.withTitle("Report"); // style "Title"
+section.body.withHeading("Introduction", 1, "intro"); // style "heading 1" (outline level 0), with a bookmark
+
+// your own look for level 2 (keep the outline level)
+builder.withStyle("heading 2", {
+  type: "paragraph",
+  paragraphFormatting: { outlineLevel: 1, spaceBefore: pt(12), flags: ["keepNext"] },
+  characterFormatting: { fontSize: pt(14), italic: true },
+});
+
+// any paragraph can have an outline level 0-8
+section.body.withParagraph((p) => p.outlineLevel(2).withText("Appears in the navigation pane"));
+```
+
 ### Tables
 
 Create tables with rich formatting:

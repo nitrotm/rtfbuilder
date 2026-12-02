@@ -113,6 +113,24 @@ describe("paragraph formatting", () => {
     expect(plainText(rtf)).toBe("one\ntwo")
   })
 
+  it("writes the outline level of a paragraph as \\outlinelevel", () => {
+    expect(bodyWords(rtfOf(section((s) => s.body.withParagraph((p) => p.outlineLevel(4).withText("x")))))).toContain("\\outlinelevel4")
+  })
+
+  it("writes headings with the built-in heading style, whose definition has the outline level", () => {
+    const rtf = rtfOf(section((s) => s.body.withHeading("Intro", 2).withTitle("Doc")))
+    const styles = findGroups(onlyGroup(rtf, "stylesheet"), "s")
+    const heading = styles.find((group) => literalText(group) === "heading 2;")!
+    const title = styles.find((group) => literalText(group) === "Title;")!
+    const headingIndex = controlWords(heading)[0]
+
+    expect(controlWords(heading)).toEqual(expect.arrayContaining(["\\b", "\\fs40", "\\outlinelevel1", "\\keepn", "\\sbasedon0"]))
+    expect(controlWords(title)).toEqual(expect.arrayContaining(["\\qc", "\\keepn"]))
+    expect(controlWords(title).some((word) => word.startsWith("\\outlinelevel"))).toBe(false)
+    expect(bodyWords(rtf)).toEqual(expect.arrayContaining([headingIndex, "\\outlinelevel1"]))
+    expect(plainText(rtf)).toBe("Intro\nDoc")
+  })
+
   it("writes a column break as \\column", () => {
     const rtf = rtfOf(
       section((s) => {

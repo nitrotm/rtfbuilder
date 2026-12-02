@@ -3,6 +3,9 @@ import { RTFCharset, RTFColor, RTFComment, RTFDocumentInfo, RTFFont, RTFList, RT
 import { mm, toTwip } from "../utils"
 
 import { SectionBuilder } from "./section"
+import { builtinStyle } from "./styles"
+
+export type { HeadingLevel } from "./styles"
 
 /** Generated alias that does not overwrite an alias already in the record */
 function newAlias(record: Record<string, unknown>, prefix: string): string {
@@ -142,6 +145,22 @@ export class RichTextDocumentBuilder {
   withFont(alias: string, value: RTFFont): this {
     this._fonts[alias] = { ...(this._fonts[alias] || {}), ...value }
     return this
+  }
+
+  /**
+   * Alias of a built-in style (see builtinStyle: "Title", "heading 1"...), registered on first use unless a style already has
+   * that alias (a style defined by the user wins)
+   */
+  ensureStyle(alias: string): string {
+    if (!(alias in this._styles)) {
+      const style = builtinStyle(alias)
+
+      if (style === undefined) {
+        throw new Error(`Style '${alias}' is not a built-in style`)
+      }
+      this._styles[alias] = style
+    }
+    return alias
   }
 
   newStyle(value: RTFStyle): string {

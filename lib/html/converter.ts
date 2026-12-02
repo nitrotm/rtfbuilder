@@ -94,32 +94,32 @@ export async function createBuilderFromSimpleHtml(source: Document, options: Par
   builder.withFont(HTML_FONT_MONOSPACE, { name: "Courier New", family: "modern", pitch: "fixed" })
   builder.withStyle(HTML_STYLE_H1, {
     type: "paragraph",
-    paragraphFormatting: { spaceBefore: pt(24), spaceAfter: pt(12) },
+    paragraphFormatting: { spaceBefore: pt(24), spaceAfter: pt(12), outlineLevel: 0, flags: ["keepNext"] },
     characterFormatting: { fontSize: pt(24), bold: true },
   })
   builder.withStyle(HTML_STYLE_H2, {
     type: "paragraph",
-    paragraphFormatting: { spaceBefore: pt(20), spaceAfter: pt(12) },
+    paragraphFormatting: { spaceBefore: pt(20), spaceAfter: pt(12), outlineLevel: 1, flags: ["keepNext"] },
     characterFormatting: { fontSize: pt(20), bold: true },
   })
   builder.withStyle(HTML_STYLE_H3, {
     type: "paragraph",
-    paragraphFormatting: { spaceBefore: pt(16), spaceAfter: pt(12) },
+    paragraphFormatting: { spaceBefore: pt(16), spaceAfter: pt(12), outlineLevel: 2, flags: ["keepNext"] },
     characterFormatting: { fontSize: pt(16), bold: true },
   })
   builder.withStyle(HTML_STYLE_H4, {
     type: "paragraph",
-    paragraphFormatting: { spaceBefore: pt(14), spaceAfter: pt(12) },
+    paragraphFormatting: { spaceBefore: pt(14), spaceAfter: pt(12), outlineLevel: 3, flags: ["keepNext"] },
     characterFormatting: { fontSize: pt(14), bold: true },
   })
   builder.withStyle(HTML_STYLE_H5, {
     type: "paragraph",
-    paragraphFormatting: { spaceBefore: pt(13), spaceAfter: pt(12) },
+    paragraphFormatting: { spaceBefore: pt(13), spaceAfter: pt(12), outlineLevel: 4, flags: ["keepNext"] },
     characterFormatting: { fontSize: pt(13), bold: true },
   })
   builder.withStyle(HTML_STYLE_H6, {
     type: "paragraph",
-    paragraphFormatting: { spaceBefore: pt(12), spaceAfter: pt(12) },
+    paragraphFormatting: { spaceBefore: pt(12), spaceAfter: pt(12), outlineLevel: 5, flags: ["keepNext"] },
     characterFormatting: { fontSize: pt(12), bold: true },
   })
   builder.withStyle(HTML_STYLE_NORMAL, {

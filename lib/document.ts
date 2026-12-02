@@ -3,6 +3,7 @@
  */
 
 import {
+  RTFCharacterFormatting,
   RTFCharset,
   RTFColor,
   RTFComment,
@@ -10,6 +11,7 @@ import {
   RTFFont,
   RTFList,
   RTFPageSetup,
+  RTFParagraphFormatting,
   RTFSection,
   RTFSectionFormatting,
   RTFStyle,
@@ -74,6 +76,27 @@ export function resolveSectionFormatting(model: RichTextDocumentModel, formattin
     resolved = { ...(style.item.sectionFormatting || {}), ...resolved, styleAlias: undefined }
   }
   return resolved
+}
+
+/**
+ * Paragraph formatting and character formatting of a paragraph with the properties of its paragraph style (the default style when
+ * it has none) and of the base styles of that style (closest first), as renderers must write them with the paragraph; the style
+ * alias itself is dropped
+ */
+export function resolveParagraphFormatting(
+  model: RichTextDocumentModel,
+  formatting: Partial<RTFParagraphFormatting>
+): { formatting: Partial<RTFParagraphFormatting>; characterFormatting: Partial<RTFCharacterFormatting> } {
+  let style = model.styleRegistry.get(formatting.styleAlias || DEFAULT_PARAGRAPH_STYLE_ALIAS)
+  let resolved: Partial<RTFParagraphFormatting> = { ...(style.item.paragraphFormatting || {}), ...formatting, styleAlias: undefined }
+  let characterFormatting: Partial<RTFCharacterFormatting> = { ...(style.item.characterFormatting || {}), styleAlias: undefined }
+
+  while (style.item.baseStyleAlias !== undefined && style.item.baseStyleAlias !== style.name) {
+    style = model.styleRegistry.get(style.item.baseStyleAlias)
+    resolved = { ...(style.item.paragraphFormatting || {}), ...resolved, styleAlias: undefined }
+    characterFormatting = { ...(style.item.characterFormatting || {}), ...characterFormatting, styleAlias: undefined }
+  }
+  return { formatting: resolved, characterFormatting }
 }
 
 /** Interface for document validators */

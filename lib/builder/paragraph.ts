@@ -228,6 +228,11 @@ export class ParagraphBuilder extends RTFBuilder<RTFParagraphElement> {
     this._formatting.flags.push(...flags)
     return this
   }
+  /** Outline level 0-8 (as heading 1-9) */
+  outlineLevel(level: number): this {
+    this._formatting.outlineLevel = level
+    return this
+  }
 
   with(formatting: Partial<RTFParagraphFormatting>): this {
     Object.assign(this._formatting, formatting)

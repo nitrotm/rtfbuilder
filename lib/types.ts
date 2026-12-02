@@ -326,6 +326,7 @@ export type RTFParagraphFormatting = {
 
   // Advanced paragraph properties
   flags: RTFParagraphFlag[]
+  outlineLevel: number // \outlinelevelN - Outline level 0-8 (heading 1-9): navigation pane, table of contents, PDF bookmarks
 
   // List formatting (internal use only - set automatically when list item)
   listAlias: string // \lsN - Reference to list override by alias

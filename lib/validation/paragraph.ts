@@ -44,6 +44,13 @@ export function validateParagraphFormatting(model: RichTextDocumentModel, format
       throw new Error(`List level must be an integer between 0-8, got ${formatting.listLevel}`)
     }
   }
+
+  // Outline level
+  if (formatting.outlineLevel !== undefined) {
+    if (!Number.isInteger(formatting.outlineLevel) || formatting.outlineLevel < 0 || formatting.outlineLevel > 8) {
+      throw new Error(`Outline level must be an integer between 0-8, got ${formatting.outlineLevel}`)
+    }
+  }
 }
 
 /**

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { mm, pt } from "../../lib"
+import { mm, pt, RichTextDocumentBuilder } from "../../lib"
 import { ParagraphBuilder } from "../../lib/builder/paragraph"
 import { PNG_PICTURE, section } from "../helpers/fixtures"
 import { asParagraph, body, buildModel, chunkText, paragraphText } from "./model"
@@ -238,19 +238,52 @@ describe("ParagraphBuilder", () => {
       [1, 20, 10, 24],
       [2, 15, 8, 20],
       [3, 10, 6, 18],
-    ] as const)("builds a level %i heading", (level, before, after, size) => {
-      const p = asParagraph(body(section((s) => s.body.withHeading("Heading", level)))[0])
+      [4, 10, 6, 16],
+      [9, 10, 6, 12],
+    ] as const)("builds a level %i heading with the built-in heading style", (level, before, after, size) => {
+      const model = buildModel(section((s) => s.body.withHeading("Heading", level)))
+      const p = asParagraph(model.sections[0].content[0] as never)
+      const style = model.styleRegistry.get(`heading ${level}`).item
 
-      expect(p.formatting).toEqual({ spaceBefore: pt(before), spaceAfter: pt(after) })
-      expect(p.content[0].formatting).toEqual({ bold: true, fontSize: pt(size) })
+      expect(p.formatting).toEqual({ styleAlias: `heading ${level}` })
+      expect(p.content[0].formatting).toEqual({})
       expect(chunkText(p.content[0])).toBe("Heading")
+      expect(style).toMatchObject({
+        type: "paragraph",
+        name: `heading ${level}`,
+        paragraphFormatting: { spaceBefore: pt(before), spaceAfter: pt(after), outlineLevel: level - 1, flags: ["keepNext"] },
+        characterFormatting: { bold: true, fontSize: pt(size) },
+      })
     })
 
-    it("builds a centered title", () => {
-      const p = asParagraph(body(section((s) => s.body.withTitle("Title")))[0])
+    it("builds a centered title with the built-in Title style, without an outline level", () => {
+      const model = buildModel(section((s) => s.body.withTitle("Title")))
+      const p = asParagraph(model.sections[0].content[0] as never)
+      const style = model.styleRegistry.get("Title").item
 
-      expect(p.formatting).toEqual({ spaceBefore: pt(15), spaceAfter: pt(30), align: "center" })
-      expect(p.content[0].formatting).toEqual({ bold: true, fontSize: pt(26) })
+      expect(p.formatting).toEqual({ styleAlias: "Title" })
+      expect(style.paragraphFormatting).toEqual({ spaceBefore: pt(15), spaceAfter: pt(30), align: "center", flags: ["keepNext"] })
+      expect(style.characterFormatting).toEqual({ bold: true, fontSize: pt(26) })
+    })
+
+    it("keeps a heading style defined by the user", () => {
+      const builder = section((s) => s.body.withHeading("Heading", 1))
+      const model = buildModel(
+        new RichTextDocumentBuilder()
+          .withStyle("heading 1", { type: "paragraph", paragraphFormatting: { outlineLevel: 0 }, characterFormatting: { italic: true } })
+          .withSection((s) => s.body.withHeading("Heading", 1))
+      )
+
+      expect(buildModel(builder).styleRegistry.get("heading 1").item.characterFormatting).toEqual({ bold: true, fontSize: pt(24) })
+      expect(model.styleRegistry.get("heading 1").item).toEqual({
+        type: "paragraph",
+        paragraphFormatting: { outlineLevel: 0 },
+        characterFormatting: { italic: true },
+      })
+    })
+
+    it("sets an outline level on any paragraph", () => {
+      expect(paragraph((p) => p.outlineLevel(3)).formatting.outlineLevel).toBe(3)
     })
 
     it("registers a bookmark on the heading text", () => {

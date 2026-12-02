@@ -85,7 +85,8 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
   <w:body>
     <w:p>
       <w:pPr>
-        <w:pStyle w:val="default" />
+        <w:pStyle w:val="Title" />
+        <w:keepNext />
         <w:spacing w:before="300" w:after="600" />
         <w:jc w:val="center" />
       </w:pPr>
@@ -114,8 +115,10 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     </w:p>
     <w:p>
       <w:pPr>
-        <w:pStyle w:val="default" />
+        <w:pStyle w:val="heading 1" />
+        <w:keepNext />
         <w:spacing w:before="400" w:after="200" />
+        <w:outlineLvl w:val="0" />
       </w:pPr>
       <w:r>
         <w:rPr>
@@ -186,8 +189,10 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     </w:p>
     <w:p>
       <w:pPr>
-        <w:pStyle w:val="default" />
+        <w:pStyle w:val="heading 1" />
+        <w:keepNext />
         <w:spacing w:before="400" w:after="200" />
+        <w:outlineLvl w:val="0" />
       </w:pPr>
       <w:r>
         <w:rPr>
@@ -369,8 +374,10 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     </w:p>
     <w:p>
       <w:pPr>
-        <w:pStyle w:val="default" />
+        <w:pStyle w:val="heading 1" />
+        <w:keepNext />
         <w:spacing w:before="400" w:after="200" />
+        <w:outlineLvl w:val="0" />
       </w:pPr>
       <w:r>
         <w:rPr>
@@ -496,8 +503,10 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     </w:p>
     <w:p>
       <w:pPr>
-        <w:pStyle w:val="default" />
+        <w:pStyle w:val="heading 1" />
+        <w:keepNext />
         <w:spacing w:before="400" w:after="200" />
+        <w:outlineLvl w:val="0" />
       </w:pPr>
       <w:r>
         <w:rPr>
@@ -655,8 +664,10 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     </w:p>
     <w:p>
       <w:pPr>
-        <w:pStyle w:val="default" />
+        <w:pStyle w:val="heading 1" />
+        <w:keepNext />
         <w:spacing w:before="400" w:after="200" />
+        <w:outlineLvl w:val="0" />
       </w:pPr>
       <w:r>
         <w:rPr>
@@ -1001,8 +1012,10 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     </w:tbl>
     <w:p>
       <w:pPr>
-        <w:pStyle w:val="default" />
+        <w:pStyle w:val="heading 1" />
+        <w:keepNext />
         <w:spacing w:before="400" w:after="200" />
+        <w:outlineLvl w:val="0" />
       </w:pPr>
       <w:r>
         <w:rPr>
@@ -1156,6 +1169,38 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
       <w:sz w:val="24" />
       <w:szCs w:val="24" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Title">
+    <w:name w:val="Title" />
+    <w:basedOn w:val="default" />
+    <w:next w:val="default" />
+    <w:qFormat />
+    <w:pPr>
+      <w:keepNext />
+      <w:spacing w:before="300" w:after="600" />
+      <w:jc w:val="center" />
+    </w:pPr>
+    <w:rPr>
+      <w:b />
+      <w:sz w:val="52" />
+      <w:szCs w:val="52" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="heading 1">
+    <w:name w:val="heading 1" />
+    <w:basedOn w:val="default" />
+    <w:next w:val="default" />
+    <w:qFormat />
+    <w:pPr>
+      <w:keepNext />
+      <w:spacing w:before="400" w:after="200" />
+      <w:outlineLvl w:val="0" />
+    </w:pPr>
+    <w:rPr>
+      <w:b />
+      <w:sz w:val="48" />
+      <w:szCs w:val="48" />
     </w:rPr>
   </w:style>
 </w:styles>

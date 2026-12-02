@@ -1,5 +1,5 @@
-import { RichTextDocumentModel, DEFAULT_PARAGRAPH_STYLE_ALIAS, DEFAULT_TAB_WIDTH } from "../document"
-import { RTFCharacterFormatting, RTFParagraphElement, RTFParagraphFlag, RTFParagraphFormatting } from "../types"
+import { RichTextDocumentModel, DEFAULT_TAB_WIDTH, resolveParagraphFormatting } from "../document"
+import { RTFParagraphElement, RTFParagraphFlag, RTFParagraphFormatting } from "../types"
 import { toTwip } from "../utils"
 
 import { escapeRTFText, generateBorderStyle, SectionGeometry } from "./base"
@@ -92,6 +92,11 @@ export function generateParagraphFormatting(model: RichTextDocumentModel, format
     parts.push(`\\cbpat${model.colorRegistry.index(formatting.backgroundColorAlias)}`)
   }
 
+  // Outline level
+  if (formatting.outlineLevel !== undefined) {
+    parts.push(`\\outlinelevel${formatting.outlineLevel}`)
+  }
+
   // Paragraph flags
   const flagsMap: Record<RTFParagraphFlag, string> = {
     keepLines: "\\keep",
@@ -111,16 +116,8 @@ export function generateParagraphFormatting(model: RichTextDocumentModel, format
 /** Generate a paragraph element */
 export function generateParagraph(model: RichTextDocumentModel, geometry: SectionGeometry, element: RTFParagraphElement): string {
   const parts: string[] = []
-  let style = model.styleRegistry.get(element.formatting.styleAlias || DEFAULT_PARAGRAPH_STYLE_ALIAS)
-  let formatting = { ...(style.item.paragraphFormatting || {}), ...element.formatting, styleAlias: undefined }
-  let characterFormatting: Partial<RTFCharacterFormatting> = { ...(style.item.characterFormatting || {}), styleAlias: undefined }
+  const { formatting, characterFormatting } = resolveParagraphFormatting(model, element.formatting)
   let needSpace: boolean = true
-
-  while (style.item.baseStyleAlias !== undefined && style.item.baseStyleAlias !== style.name) {
-    style = model.styleRegistry.get(style.item.baseStyleAlias)
-    formatting = { ...(style.item.paragraphFormatting || {}), ...formatting, styleAlias: undefined }
-    characterFormatting = { ...(style.item.characterFormatting || {}), ...characterFormatting, styleAlias: undefined }
-  }
 
   // Paragraph preamble (with the number or bullet of a list item, unless the formatting gives its text)
   const listText = formatting.listAlias !== undefined && formatting.listItem && formatting.listText === undefined ? listTextOf(model, element) : undefined

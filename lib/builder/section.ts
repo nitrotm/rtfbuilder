@@ -10,17 +10,14 @@ import {
   RTFSectionFormatting,
   RTFSize,
 } from "../types"
-import { pt, toTwip } from "../utils"
+import { toTwip } from "../utils"
 
 import { RichTextDocumentBuilder } from "."
 import { RTFBuilder, RTFSpecialContent } from "./base"
 import { ParagraphBuilder } from "./paragraph"
 import { TableBuilder } from "./table"
 import { ListBuilder } from "./list"
-
-const HEADING_SPACING_BEFORE = [15, 20, 15, 10]
-const HEADING_SPACING_AFTER = [30, 10, 8, 6]
-const HEADING_FONT_SIZES = [26, 24, 20, 18]
+import { HeadingLevel, headingStyleAlias } from "./styles"
 
 class StaticBuilder<T> extends RTFBuilder<T> {
   readonly empty = false
@@ -110,19 +107,15 @@ export class SectionContentBuilder extends RTFBuilder<RTFContainerElement> {
   withTitle(text: string, bookmark?: string, f?: (builder: ParagraphBuilder) => void): this {
     return this.withHeading(text, 0, bookmark, f)
   }
-  withHeading(text: string, level: 0 | 1 | 2 | 3 = 1, bookmark?: string, f?: (builder: ParagraphBuilder) => void): this {
-    const paragraph = this.newParagraph().spaceBefore(pt(HEADING_SPACING_BEFORE[level])).spaceAfter(pt(HEADING_SPACING_AFTER[level]))
-
-    if (level === 0) {
-      paragraph.center()
-    }
-
+  /** Heading paragraph with the built-in style of its level ("Title" for level 0, "heading 1" to "heading 9" with outline levels 0-8) */
+  withHeading(text: string, level: HeadingLevel = 1, bookmark?: string, f?: (builder: ParagraphBuilder) => void): this {
+    const paragraph = this.newParagraph().style(this.document.ensureStyle(headingStyleAlias(level)))
     const chunk = paragraph.newChunk()
 
     if (bookmark) {
       chunk.bookmark(bookmark)
     }
-    chunk.text(text).bold().fontSize(pt(HEADING_FONT_SIZES[level]))
+    chunk.text(text)
     if (f) {
       f(paragraph)
     }

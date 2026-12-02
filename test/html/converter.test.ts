@@ -112,7 +112,11 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
     const model = await convert(dom, "")
 
     for (let level = 1; level <= 6; level++) {
-      expect(model.styleRegistry.get(`heading ${level}`).item).toMatchObject({ type: "paragraph", characterFormatting: { bold: true } })
+      expect(model.styleRegistry.get(`heading ${level}`).item).toMatchObject({
+        type: "paragraph",
+        paragraphFormatting: { outlineLevel: level - 1, flags: ["keepNext"] },
+        characterFormatting: { bold: true },
+      })
     }
     for (const alias of [HTML_STYLE_NORMAL, HTML_STYLE_CODE, HTML_STYLE_QUOTE, HTML_STYLE_LIST, HTML_STYLE_TABLE, HTML_STYLE_COMMENT]) {
       expect(model.styleRegistry.get(alias).item.type).toBe("paragraph")

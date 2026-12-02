@@ -1,5 +1,5 @@
-import { DEFAULT_PARAGRAPH_STYLE_ALIAS, DEFAULT_TAB_WIDTH } from "../document"
-import { RTFCharacterFormatting, RTFParagraphElement, RTFParagraphFormatting } from "../types"
+import { DEFAULT_PARAGRAPH_STYLE_ALIAS, DEFAULT_TAB_WIDTH, resolveParagraphFormatting } from "../document"
+import { RTFParagraphElement, RTFParagraphFormatting } from "../types"
 import { RTFRegistry, toTwip } from "../utils"
 
 import { convertBorderProps, convertColorToHex, numberingId, OOXMLDocumentModel, OOXMLRelationship, SectionGeometry, styleId } from "./base"
@@ -119,6 +119,9 @@ export function generateParagraphProperties(
 
     children.push(<w:jc w:val={alignMap[formatting.align]} />)
   }
+  if (formatting.outlineLevel !== undefined) {
+    children.push(<w:outlineLvl w:val={formatting.outlineLevel} />)
+  }
   return children
 }
 
@@ -139,15 +142,8 @@ export function generateParagraph(
 ): JSX.IntrinsicElements {
   const { endnote = false, columnBreakBefore = false, columnBreakAfter = false } = options
   const formattingChildren: JSX.IntrinsicElements[] = []
-  let style = model.styleRegistry.get(element.formatting.styleAlias || DEFAULT_PARAGRAPH_STYLE_ALIAS)
-  let formatting = { ...(style.item.paragraphFormatting || {}), ...element.formatting, styleAlias: undefined }
-  let characterFormatting: Partial<RTFCharacterFormatting> = { ...(style.item.characterFormatting || {}), styleAlias: undefined }
+  const { formatting, characterFormatting } = resolveParagraphFormatting(model, element.formatting)
 
-  while (style.item.baseStyleAlias !== undefined && style.item.baseStyleAlias !== style.name) {
-    style = model.styleRegistry.get(style.item.baseStyleAlias)
-    formatting = { ...(style.item.paragraphFormatting || {}), ...formatting, styleAlias: undefined }
-    characterFormatting = { ...(style.item.characterFormatting || {}), ...characterFormatting, styleAlias: undefined }
-  }
   // List paragraphs: numbering of list items, and indentation of the list level
   let numPr: JSX.IntrinsicElements | undefined
   let indent: { left?: number; firstLine?: number } | undefined

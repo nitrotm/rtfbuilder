@@ -172,6 +172,19 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
     expect(xsdProblems(docx)).toEqual([])
   })
 
+  it("validates headings of every level and outline levels", () => {
+    const docx = renderDocx(
+      section((s) => {
+        for (const level of [0, 1, 2, 3, 4, 5, 6, 7, 8, 9] as const) {
+          s.body.withHeading(`Heading ${level}`, level)
+        }
+        s.body.withParagraph((p) => p.right().outlineLevel(8).withText("x"))
+      })
+    )
+
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
   it("validates every character formatting", () => {
     const docx = renderDocx(
       doc((b) => {

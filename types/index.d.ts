@@ -98,6 +98,7 @@ declare global {
       "w:numPr": { children?: any }
       "w:numRestart": { "w:val": string }
       "w:numStart": { "w:val": number }
+      "w:outlineLvl": { "w:val": number }
       "w:p": { children?: any }
       "w:pageBreakBefore": {}
       "w:pBdr": { children?: any }

@@ -600,6 +600,32 @@ describe("ooxml document.xml", () => {
     })
   })
 
+  describe("headings", () => {
+    it("writes the outline level of a paragraph after its alignment", () => {
+      const docx = renderDocx(section((s) => s.body.withParagraph((p) => p.center().outlineLevel(3).withText("x"))))
+      const pPr = el(paragraph(docx, "x"), "w:pPr")
+
+      expect(attr(el(pPr, "w:outlineLvl"), "w:val")).toBe("3")
+      expect(childNames(pPr).slice(-2)).toEqual(["jc", "outlineLvl"])
+    })
+
+    it("writes headings with the built-in heading style, whose definition has the outline level", () => {
+      const docx = renderDocx(section((s) => s.body.withHeading("Intro", 2).withTitle("Doc")))
+      const styles = docx.xml("word/styles.xml")
+      const byId = (id: string) => els(styles, "w:style").find((s) => attr(s, "w:styleId") === id)!
+
+      expect(attr(el(paragraph(docx, "Intro"), "w:pStyle"), "w:val")).toBe("heading 2")
+      expect(attr(el(byId("heading 2"), "w:name"), "w:val")).toBe("heading 2")
+      expect(attr(el(byId("heading 2"), "w:basedOn"), "w:val")).toBe("default")
+      expect(attr(el(byId("heading 2"), "w:outlineLvl"), "w:val")).toBe("1")
+      expect(children(el(byId("heading 2"), "w:pPr"), "w:keepNext")).toHaveLength(1)
+      expect(attr(el(byId("heading 2"), "w:sz"), "w:val")).toBe("40")
+      expect(attr(el(paragraph(docx, "Doc"), "w:pStyle"), "w:val")).toBe("Title")
+      expect(els(byId("Title"), "w:outlineLvl")).toHaveLength(0)
+      expect(packageProblems(docx)).toEqual([])
+    })
+  })
+
   describe("fontTable.xml", () => {
     it("lists the registered fonts", () => {
       const fonts = renderDocx(
