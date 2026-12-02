@@ -391,7 +391,7 @@ export class RTFRegistry<T> {
         if (this._aliasToIndex.has(alias)) {
           throw new Error(`Alias "${alias}" is already in use in this registry.`)
         }
-        this._aliasToIndex.set(alias, existingEntry.index)
+        this._aliasToIndex.set(alias, this._entries.indexOf(existingEntry))
         return alias
       }
       return existingEntry.name

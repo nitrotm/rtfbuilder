@@ -177,7 +177,7 @@ describe("RTFRegistry", () => {
 })
 
 describe("known bugs", () => {
-  it.fails("bug: a secondary alias resolves to the wrong entry when startAt > 0", () => {
+  it("a secondary alias resolves to its entry when startAt > 0", () => {
     const r = registry({ prefix: "l", startAt: 1 })
 
     r.register({ v: 1 }, "a")
