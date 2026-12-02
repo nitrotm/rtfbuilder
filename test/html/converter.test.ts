@@ -425,7 +425,7 @@ describe("createBuilderFromSimpleHtml (xmldom specifics)", () => {
 
 describe("createBuilderFromSimpleHtml (browser DOM specifics)", () => {
   describe("known bugs", () => {
-    it.fails("bug: th cells outside thead are not detected as header rows with uppercase node names", async () => {
+    it("detects header rows from th cells outside thead (uppercase node names)", async () => {
       const model = await convert(HAPPY_DOM, "<table><tr><th>H</th></tr><tr><td>c</td></tr></table>")
 
       expect(tables(model)[0].rows.map((row) => row.formatting.flags)).toEqual([["repeatHeader"], []])

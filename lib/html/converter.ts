@@ -222,7 +222,7 @@ async function visitTableElement(el: HTMLTableElement | HTMLTableSectionElement,
       case "tr":
         await visitTableRowElement(
           childEl as HTMLTableRowElement,
-          [...iterator(childEl.childNodes)].some((x) => x.nodeName === "th") ? table.newHeaderRow() : table.newRow()
+          [...iterator(childEl.childNodes)].some((x) => x.nodeName.toLowerCase() === "th") ? table.newHeaderRow() : table.newRow()
         )
         break
       case "caption":
