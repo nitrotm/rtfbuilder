@@ -353,7 +353,7 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
       ).toThrow(/missing/)
     })
 
-    it.fails("bug: a style cannot reference a list (lists are registered after styles)", () => {
+    it("accepts a style referencing a list", () => {
       const builder = doc((b) => {
         const list = b.newList()
 
