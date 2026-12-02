@@ -367,6 +367,22 @@ export type RTFTabStop = {
   leader?: "none" | "dot" | "middleDot" | "hyphen" | "underscore" | "heavy" // characters filling the space before the stop (default: none)
 }
 
+/**
+ * Positioned frame of a paragraph - \absw \absh \posx \posy \phmrg \pvpara... / w:framePr: the paragraph is placed at a position
+ * of its own, and the text wraps around it; consecutive paragraphs with the same frame share it
+ */
+export type RTFFrame = {
+  width?: RTFSize // \abswN - width of the frame (default: the width of its content)
+  height?: RTFSize // \abshN - height of the frame (default: the height of its content)
+  heightRule?: "atLeast" | "exact" // the height is a minimum (default) or exact
+  x?: RTFSize | "left" | "center" | "right" | "inside" | "outside" // \posxN \posxl... - from the horizontal anchor, or aligned on it
+  y?: RTFSize | "top" | "center" | "bottom" | "inline" // \posyN \posyt... - from the vertical anchor, or aligned on it
+  horizontalAnchor?: "margin" | "page" | "column" // \phmrg \phpg \phcol - reference of x (default: column)
+  verticalAnchor?: "margin" | "page" | "paragraph" // \pvmrg \pvpg \pvpara - reference of y (default: paragraph)
+  wrap?: "around" | "none" | "notBeside" | "through" | "tight" | "auto" // how text wraps around the frame (default: auto)
+  distance?: RTFSize | { horizontal?: RTFSize; vertical?: RTFSize } // \dfrmtxtxN \dfrmtxtyN - distance between the frame and the text
+}
+
 /** Paragraph flags: \keep \keepn \pagebb \noline \nosupersub \contextualspace \hyphpar \nowidctlpar */
 export type RTFParagraphFlag =
   "keepLines" | "keepNext" | "pageBreakBefore" | "suppressLineNumbers" | "contextualSpacing" | "suppressHyphenation" | "noWidowControl"
@@ -399,6 +415,7 @@ export type RTFParagraphFormatting = {
 
   // Advanced paragraph properties
   flags: RTFParagraphFlag[]
+  frame: RTFFrame // positioned frame of the paragraph
   outlineLevel: number // \outlinelevelN - Outline level 0-8 (heading 1-9): navigation pane, table of contents, PDF bookmarks
 
   // List formatting (internal use only - set automatically when list item)

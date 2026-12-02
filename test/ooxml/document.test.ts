@@ -802,6 +802,39 @@ describe("ooxml document.xml", () => {
     })
   })
 
+  describe("frames", () => {
+    it("writes the frame of a paragraph after its page break flag", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withParagraph((p) =>
+            p
+              .flags("pageBreakBefore", "noWidowControl")
+              .frame({
+                width: pt(100),
+                height: pt(50),
+                heightRule: "exact",
+                x: "right",
+                y: pt(-20),
+                horizontalAnchor: "margin",
+                wrap: "around",
+                distance: { horizontal: pt(5) },
+              })
+              .withText("x")
+          )
+        )
+      )
+      const pPr = el(paragraph(docx, "x"), "w:pPr")
+      const framePr = el(pPr, "w:framePr")
+
+      expect(childNames(pPr).slice(1, 4)).toEqual(["pageBreakBefore", "framePr", "widowControl"])
+      expect(
+        ["w:w", "w:h", "w:hRule", "w:hSpace", "w:vSpace", "w:wrap", "w:hAnchor", "w:vAnchor", "w:x", "w:xAlign", "w:y", "w:yAlign"].map((name) =>
+          attr(framePr, name)
+        )
+      ).toEqual(["2000", "1000", "exact", "100", null, "around", "margin", "text", null, "right", "-400", null])
+    })
+  })
+
   describe("tab stops", () => {
     it("writes custom tab stops after the shading, with logical alignments and leaders", () => {
       const docx = renderDocx(

@@ -183,6 +183,24 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
     expect(xsdProblems(docx)).toEqual([])
   })
 
+  it("validates positioned frames in paragraphs and styles", () => {
+    const docx = renderDocx(
+      doc((b) => {
+        b.withStyle("sidebar", {
+          type: "paragraph",
+          paragraphFormatting: { frame: { width: pt(100), x: "right", horizontalAnchor: "margin", wrap: "around" } },
+        })
+        b.withSection((s) => {
+          s.body.withParagraph((p) => p.style("sidebar").withText("a"))
+          s.body.withParagraph((p) => p.frame({ height: pt(20), heightRule: "exact", x: pt(-5), y: "inline", wrap: "none", distance: pt(3) }).withText("b"))
+          s.body.withParagraph((p) => p.frame({ y: "bottom", verticalAnchor: "page", x: "inside", horizontalAnchor: "page" }).withText("c"))
+        })
+      })
+    )
+
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
   it("validates custom tab stops in paragraphs and styles", () => {
     const docx = renderDocx(
       doc((b) => {

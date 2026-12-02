@@ -32,7 +32,7 @@ Then, there is plenty of room for improvements and additional features; contribu
   - [x] comments
   - [x] custom tab markers
   - [ ] picture/shape with text flow
-  - [ ] positioned frame
+  - [x] positioned frame
 
 ## Alternatives
 
@@ -305,6 +305,15 @@ section.footer.withParagraph((p) => {
 ```
 
 #### Tab stops
+
+A paragraph can be placed in a positioned frame, with the text wrapping around it (consecutive paragraphs with the same
+frame share it):
+
+```typescript
+section.body.withParagraph((p) =>
+  p.frame({ width: inch(2), x: "right", horizontalAnchor: "margin", y: pt(6), wrap: "around", distance: pt(9) }).withText("Sidebar"),
+);
+```
 
 Custom tab stops align text at fixed positions, e.g. a footer with left, centered and right parts:
 

@@ -1,4 +1,4 @@
-import { RichTextDocumentBuilder, pt } from "../../lib"
+import { RichTextDocumentBuilder, inch, pt } from "../../lib"
 
 const builder = new RichTextDocumentBuilder()
 
@@ -525,6 +525,24 @@ builder.withSection((section) => {
   section.body.withText("Currency symbols: $ ¢ £ ¥ € ₹ ₽ ₩ ₨ ₡ ₪ ₫ ₱").closeParagraph()
   section.body.withText("Arrows: ← ↑ → ↓ ↔ ↕ ⇐ ⇑ ⇒ ⇓ ⇔ ⇕").closeParagraph()
   section.body.withText("Mathematical symbols: ∫ ∂ ∇ √ ∛ ∜ ∝ ∞ ∅ ∈ ∉ ∩ ∪ ⊂ ⊃ ⊆ ⊇").closeParagraph()
+
+  // Section 15: Positioned Frames
+  section.body.withHeading("15. Positioned Frames", 1)
+  section.body.withParagraph((p) =>
+    p
+      .frame({ width: inch(2), x: "right", horizontalAnchor: "margin", y: pt(6), wrap: "around", distance: pt(9) })
+      .border("all", { width: pt(1), colorAlias: "darkGray" })
+      .backgroundColor("lightGray")
+      .withText({ italic: true }, "A sidebar in a frame at the right margin: the text of the next paragraphs wraps around it.")
+  )
+  for (let i = 1; i <= 3; i++) {
+    section.body
+      .withText(
+        `Paragraph ${i} flows next to the frame. `,
+        "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
+      )
+      .closeParagraph()
+  }
 
   // Footer
   section.body.withParagraph((p) => {

@@ -1,6 +1,7 @@
 import {
   RTFBorder,
   RTFCharacterFormatting,
+  RTFFrame,
   RTFParagraphElement,
   RTFParagraphFlag,
   RTFParagraphFormatting,
@@ -244,6 +245,11 @@ export class ParagraphBuilder extends RTFBuilder<RTFParagraphElement> {
   /** Right-to-left paragraph (it starts on the right, left and right alignments are its start and end) */
   rtl(on: boolean = true): this {
     this._formatting.rtl = on
+    return this
+  }
+  /** Place the paragraph in a positioned frame, with the text wrapping around it */
+  frame(frame: RTFFrame): this {
+    this._formatting.frame = frame
     return this
   }
   /** Outline level 0-8 (as heading 1-9) */

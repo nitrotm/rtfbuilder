@@ -1,5 +1,5 @@
 import { RichTextDocumentModel } from "../document"
-import { RTFParagraphElement, RTFParagraphFormatting } from "../types"
+import { RTFFrame, RTFParagraphElement, RTFParagraphFormatting } from "../types"
 import { toTwip } from "../utils"
 
 import { validateRTFBorders, validateRTFSize } from "./base"
@@ -68,11 +68,45 @@ export function validateParagraphFormatting(model: RichTextDocumentModel, format
     }
   }
 
+  // Positioned frame
+  if (formatting.frame !== undefined) {
+    validateFrame(formatting.frame)
+  }
+
   // Outline level
   if (formatting.outlineLevel !== undefined) {
     if (!Number.isInteger(formatting.outlineLevel) || formatting.outlineLevel < 0 || formatting.outlineLevel > 8) {
       throw new Error(`Outline level must be an integer between 0-8, got ${formatting.outlineLevel}`)
     }
+  }
+}
+
+/** Validate a positioned frame: sizes, positions (signed lengths or alignments), anchors, wrapping and distances */
+function validateFrame(frame: RTFFrame): void {
+  const oneOf = (value: unknown, values: string[], name: string) => {
+    if (value !== undefined && !values.includes(value as string)) {
+      throw new Error(`Frame ${name} must be ${values.map((v) => `"${v}"`).join(", ")}, got ${value}`)
+    }
+  }
+
+  validateRTFSize(frame.width, "frame.width")
+  validateRTFSize(frame.height, "frame.height")
+  oneOf(frame.heightRule, ["atLeast", "exact"], "heightRule")
+  if (typeof frame.x === "string") oneOf(frame.x, ["left", "center", "right", "inside", "outside"], "x")
+  else validateRTFSize(frame.x, "frame.x", true, true)
+  if (typeof frame.y === "string") oneOf(frame.y, ["top", "center", "bottom", "inline"], "y")
+  else validateRTFSize(frame.y, "frame.y", true, true)
+  oneOf(frame.horizontalAnchor, ["margin", "page", "column"], "horizontalAnchor")
+  oneOf(frame.verticalAnchor, ["margin", "page", "paragraph"], "verticalAnchor")
+  oneOf(frame.wrap, ["around", "none", "notBeside", "through", "tight", "auto"], "wrap")
+  if (frame.y === "inline" && (frame.verticalAnchor ?? "paragraph") !== "paragraph") {
+    throw new Error(`Frame y "inline" needs the paragraph vertical anchor, got ${frame.verticalAnchor}`)
+  }
+  if (typeof frame.distance === "object" && !("unit" in frame.distance)) {
+    validateRTFSize(frame.distance.horizontal, "frame.distance.horizontal", true)
+    validateRTFSize(frame.distance.vertical, "frame.distance.vertical", true)
+  } else {
+    validateRTFSize(frame.distance, "frame.distance", true)
   }
 }
 

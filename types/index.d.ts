@@ -111,6 +111,20 @@ declare global {
       "w:numRestart": { "w:val": string }
       "w:numStart": { "w:val": number }
       "w:outlineLvl": { "w:val": number }
+      "w:framePr": {
+        "w:w"?: number
+        "w:h"?: number
+        "w:hRule"?: string
+        "w:hSpace"?: number
+        "w:vSpace"?: number
+        "w:wrap"?: string
+        "w:hAnchor"?: string
+        "w:vAnchor"?: string
+        "w:x"?: number
+        "w:xAlign"?: string
+        "w:y"?: number
+        "w:yAlign"?: string
+      }
       "w:p": { children?: any }
       "w:pageBreakBefore": {}
       "w:pBdr": { children?: any }

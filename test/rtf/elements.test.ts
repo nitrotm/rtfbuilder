@@ -4,7 +4,7 @@ import { inch, pt } from "../../lib"
 import { ParagraphBuilder } from "../../lib/builder/paragraph"
 import { SectionContentBuilder } from "../../lib/builder/section"
 import { RTFDocument } from "../../lib/rtf"
-import { RTFCharacterFormatting, RTFParagraphFlag } from "../../lib/types"
+import { RTFCharacterFormatting, RTFFrame, RTFParagraphFlag } from "../../lib/types"
 import { doc, FIXED_DATE, JPEG_PICTURE, PNG_PICTURE, section, useFixedTime } from "../helpers/fixtures"
 import { controlWords, findGroups, groupDestination, plainText, RTFGroup } from "../helpers/rtf"
 import { bodyOf, bodyWords, countWord, literalText, onlyGroup, rtfOf } from "./utils"
@@ -161,6 +161,37 @@ describe("paragraph formatting", () => {
     )
 
     expect(controlWords(onlyGroup(rtf, "stylesheet"))).toEqual(expect.arrayContaining(["\\tqr", "\\tx2000"]))
+  })
+
+  it("writes positioned frames with their size, position, anchors, wrapping and distance", () => {
+    const words = (frame: RTFFrame) => {
+      const all = bodyWords(rtfOf(section((s) => s.body.withParagraph((p) => p.frame(frame).withText("x")))))
+
+      return all.slice(all.indexOf("\\fs24") + 1)
+    }
+
+    expect(
+      words({
+        width: pt(100),
+        height: pt(50),
+        heightRule: "exact",
+        x: pt(-10),
+        y: pt(20),
+        horizontalAnchor: "page",
+        verticalAnchor: "margin",
+        wrap: "tight",
+        distance: pt(5),
+      })
+    ).toEqual(["\\absw2000", "\\absh-1000", "\\phpg", "\\posnegx200", "\\pvmrg", "\\posy400", "\\wraptight", "\\dfrmtxtx100", "\\dfrmtxty100"])
+    expect(words({ x: "center", y: "inline", wrap: "notBeside", distance: { vertical: pt(2) } })).toEqual([
+      "\\phcol",
+      "\\posxc",
+      "\\pvpara",
+      "\\posyil",
+      "\\nowrap",
+      "\\dfrmtxty40",
+    ])
+    expect(words({ height: pt(10), x: "outside", y: "bottom", wrap: "none" })).toEqual(["\\absh200", "\\phcol", "\\posxo", "\\pvpara", "\\posyb", "\\overlay"])
   })
 
   it("writes the outline level of a paragraph as \\outlinelevel", () => {

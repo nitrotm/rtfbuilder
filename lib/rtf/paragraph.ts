@@ -1,11 +1,46 @@
 import { RichTextDocumentModel, DEFAULT_TAB_WIDTH, resolveParagraphFormatting } from "../document"
-import { RTFParagraphElement, RTFParagraphFlag, RTFParagraphFormatting, RTFTabStop } from "../types"
+import { RTFFrame, RTFParagraphElement, RTFParagraphFlag, RTFParagraphFormatting, RTFTabStop } from "../types"
 import { toTwip } from "../utils"
 
 import { escapeRTFText, generateBorderStyle, SectionGeometry, tablePreamble } from "./base"
 import { generateCharacter, generateCharacterFormatting } from "./character"
 import { headingBookmark } from "./fields"
 import { listTextOf } from "./list"
+
+/** Frame control words: size, horizontal and vertical position (from their anchor, or aligned on it), wrapping and distance */
+export function generateFrame(frame: RTFFrame): string {
+  const parts: string[] = []
+  const hAnchorMap: Record<NonNullable<RTFFrame["horizontalAnchor"]>, string> = { margin: "\\phmrg", page: "\\phpg", column: "\\phcol" }
+  const vAnchorMap: Record<NonNullable<RTFFrame["verticalAnchor"]>, string> = { margin: "\\pvmrg", page: "\\pvpg", paragraph: "\\pvpara" }
+  const xMap: Record<string, string> = { left: "\\posxl", center: "\\posxc", right: "\\posxr", inside: "\\posxi", outside: "\\posxo" }
+  const yMap: Record<string, string> = { top: "\\posyt", center: "\\posyc", bottom: "\\posyb", inline: "\\posyil" }
+  const wrapMap: Record<NonNullable<RTFFrame["wrap"]>, string> = {
+    around: "\\wraparound",
+    none: "\\overlay",
+    notBeside: "\\nowrap",
+    through: "\\wrapthrough",
+    tight: "\\wraptight",
+    auto: "\\wrapdefault",
+  }
+
+  if (frame.width !== undefined) parts.push(`\\absw${toTwip(frame.width)}`)
+  if (frame.height !== undefined) parts.push(`\\absh${frame.heightRule === "exact" ? -toTwip(frame.height) : toTwip(frame.height)}`)
+  parts.push(hAnchorMap[frame.horizontalAnchor ?? "column"])
+  if (typeof frame.x === "string") parts.push(xMap[frame.x])
+  else if (frame.x !== undefined) parts.push(toTwip(frame.x) < 0 ? `\\posnegx${-toTwip(frame.x)}` : `\\posx${toTwip(frame.x)}`)
+  parts.push(vAnchorMap[frame.verticalAnchor ?? "paragraph"])
+  if (typeof frame.y === "string") parts.push(yMap[frame.y])
+  else if (frame.y !== undefined) parts.push(toTwip(frame.y) < 0 ? `\\posnegy${-toTwip(frame.y)}` : `\\posy${toTwip(frame.y)}`)
+  if (frame.wrap !== undefined) parts.push(wrapMap[frame.wrap])
+  if (frame.distance !== undefined) {
+    const distance =
+      typeof frame.distance === "object" && !("unit" in frame.distance) ? frame.distance : { horizontal: frame.distance, vertical: frame.distance }
+
+    if (distance.horizontal !== undefined) parts.push(`\\dfrmtxtx${toTwip(distance.horizontal)}`)
+    if (distance.vertical !== undefined) parts.push(`\\dfrmtxty${toTwip(distance.vertical)}`)
+  }
+  return parts.join("")
+}
 
 /**
  * Generate paragraph formatting control words
@@ -15,6 +50,9 @@ import { listTextOf } from "./list"
  */
 export function generateParagraphFormatting(model: RichTextDocumentModel, formatting: Partial<RTFParagraphFormatting> = {}, listText?: string): string {
   const parts: string[] = []
+
+  // Positioned frame
+  if (formatting.frame !== undefined) parts.push(generateFrame(formatting.frame))
 
   // Paragraph direction
   if (formatting.rtl) parts.push("\\rtlpar")

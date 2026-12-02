@@ -1,5 +1,5 @@
 import { DEFAULT_PARAGRAPH_STYLE_ALIAS, DEFAULT_TAB_WIDTH, resolveParagraphFormatting } from "../document"
-import { RTFParagraphElement, RTFParagraphFormatting, RTFTabStop } from "../types"
+import { RTFFrame, RTFParagraphElement, RTFParagraphFormatting, RTFTabStop } from "../types"
 import { RTFRegistry, toTwip } from "../utils"
 
 import { convertBorderProps, convertColorToHex, numberingId, OOXMLDocumentModel, OOXMLRelationship, SectionGeometry, styleId } from "./base"
@@ -15,6 +15,32 @@ export function lineSpacingAttributes(formatting: Partial<RTFParagraphFormatting
     "w:line": Math.abs(toTwip(formatting.lineSpacing)),
     "w:lineRule": formatting.lineSpacingRule || "atLeast",
   }
+}
+
+/** w:framePr of a frame: size, position (from the anchor, or aligned on it), anchors (text for the column and the paragraph) */
+function frameProperties(frame: RTFFrame): JSX.IntrinsicElements {
+  const anchorMap: Record<string, string> = { margin: "margin", page: "page", column: "text", paragraph: "text" }
+  const distance =
+    frame.distance === undefined || (typeof frame.distance === "object" && !("unit" in frame.distance))
+      ? frame.distance
+      : { horizontal: frame.distance, vertical: frame.distance }
+
+  return (
+    <w:framePr
+      w:w={frame.width !== undefined ? toTwip(frame.width) : undefined}
+      w:h={frame.height !== undefined ? toTwip(frame.height) : undefined}
+      w:hRule={frame.height !== undefined ? (frame.heightRule ?? "atLeast") : undefined}
+      w:hSpace={distance?.horizontal !== undefined ? toTwip(distance.horizontal) : undefined}
+      w:vSpace={distance?.vertical !== undefined ? toTwip(distance.vertical) : undefined}
+      w:wrap={frame.wrap}
+      w:hAnchor={anchorMap[frame.horizontalAnchor ?? "column"]}
+      w:vAnchor={anchorMap[frame.verticalAnchor ?? "paragraph"]}
+      w:x={frame.x !== undefined && typeof frame.x !== "string" ? toTwip(frame.x) : undefined}
+      w:xAlign={typeof frame.x === "string" ? frame.x : undefined}
+      w:y={frame.y !== undefined && typeof frame.y !== "string" ? toTwip(frame.y) : undefined}
+      w:yAlign={typeof frame.y === "string" ? frame.y : undefined}
+    />
+  )
 }
 
 /**
@@ -44,6 +70,9 @@ export function generateParagraphProperties(
   }
   if (flags.includes("pageBreakBefore")) {
     children.push(<w:pageBreakBefore />)
+  }
+  if (formatting.frame !== undefined) {
+    children.push(frameProperties(formatting.frame))
   }
   if (flags.includes("noWidowControl")) {
     children.push(<w:widowControl w:val={false} />)
