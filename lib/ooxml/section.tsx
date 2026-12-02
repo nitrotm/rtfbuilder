@@ -45,12 +45,10 @@ export function generateSection(model: OOXMLDocumentModel, section: RTFSection, 
 /** Compute the page geometry of a section */
 function generateSectionGeometry(model: OOXMLDocumentModel, section: RTFSection): SectionGeometry {
   const formatting = section.formatting
-  const pageWidth: number = toTwip(
-    formatting.pageWidth ?? (formatting.landscape !== model.pageSetup.landscape ? model.pageSetup.paperHeight : model.pageSetup.paperWidth)
-  )
-  const pageHeight: number = toTwip(
-    formatting.pageHeight ?? (formatting.landscape !== model.pageSetup.landscape ? model.pageSetup.paperWidth : model.pageSetup.paperHeight)
-  )
+  // the paper size is the one of the document orientation: swap it for sections with the other orientation
+  const swapped = formatting.landscape !== undefined && formatting.landscape !== (model.pageSetup.landscape ?? false)
+  const pageWidth: number = toTwip(formatting.pageWidth ?? (swapped ? model.pageSetup.paperHeight : model.pageSetup.paperWidth))
+  const pageHeight: number = toTwip(formatting.pageHeight ?? (swapped ? model.pageSetup.paperWidth : model.pageSetup.paperHeight))
   const marginLeft: number = toTwip(formatting.margin?.left ?? model.pageSetup.margin?.left)
   const marginRight: number = toTwip(formatting.margin?.right ?? model.pageSetup.margin?.right)
   const marginTop: number = toTwip(formatting.margin?.top ?? model.pageSetup.margin?.top)

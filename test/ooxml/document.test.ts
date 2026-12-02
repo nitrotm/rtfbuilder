@@ -422,6 +422,24 @@ describe("ooxml document.xml", () => {
       expect([attr(cols, "w:num"), attr(cols, "w:space")]).toEqual(["3", "720"])
     })
 
+    it("swaps the paper size only for sections whose orientation differs from the document", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.pageSetup({ landscape: true, paperWidth: mm(297), paperHeight: mm(210) })
+          b.withSection((s) => s.body.withText("inherits").closeParagraph())
+          b.withSection((s) => s.landscape().body.withText("landscape").closeParagraph())
+          b.withSection((s) => s.with({ landscape: false }).body.withText("portrait").closeParagraph())
+        })
+      )
+      const pgSz = els(docx.xml("word/document.xml"), "w:pgSz").map((e) => [attr(e, "w:w"), attr(e, "w:h"), attr(e, "w:orient")])
+
+      expect(pgSz).toEqual([
+        ["16838", "11906", "landscape"],
+        ["16838", "11906", "landscape"],
+        ["11906", "16838", "portrait"],
+      ])
+    })
+
     it("marks title pages", () => {
       const sectPr = lastSectPr(
         renderDocx(
