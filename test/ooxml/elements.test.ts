@@ -741,7 +741,7 @@ describe("ooxml elements", () => {
       expect(els(el(docx.xml("word/document.xml"), "w:tbl"), "w:shd").map((shd) => attr(shd, "w:fill"))).toContain("0000ff")
     })
 
-    it.fails("bug: rows with fewer cells than columns put the right table border on the wrong cell", () => {
+    it("puts the right table border on the last grid cell of rows with fewer cells than columns", () => {
       const docx = renderDocx(
         section((s) =>
           s.body.withTable((t) => {

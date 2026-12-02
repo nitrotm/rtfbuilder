@@ -128,7 +128,6 @@ function generateTableRow(
   // a merged cell covers the grid columns of the cells merged into it
   for (let index = 0; index < tableGeometry.columnWidths.length; ) {
     const isFirstCell = index === 0
-    const isLastCell = index === row.cells!.length - 1
     const cell = index < row.cells.length ? row.cells[index] : { formatting: {}, content: [] }
     let colSpan = 1
 
@@ -141,6 +140,10 @@ function generateTableRow(
         colSpan++
       }
     }
+
+    // the last cell is the one reaching the last grid column (rows with fewer cells are padded with empty cells)
+    const isLastCell = index + colSpan === tableGeometry.columnWidths.length
+
     children.push(
       generateTableCell(
         model,
