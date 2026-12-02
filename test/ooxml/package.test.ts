@@ -540,7 +540,7 @@ describe("ooxml package", () => {
       expect([el(core, "dc:title").textContent, el(core, "dc:creator").textContent]).toEqual(["Option title", "Option creator"])
     })
 
-    it.fails("bug: core.xml created date ignores the document creation date", () => {
+    it("writes the document creation date as the core.xml created date", () => {
       const document = new OOXMLDocument()
 
       document.creationDate(new Date("2020-02-03T04:05:06Z"))

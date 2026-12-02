@@ -44,7 +44,7 @@ export function generateCoreProps(model: OOXMLDocumentModel, options: Partial<OO
         <cp:lastModifiedBy>{info.operator}</cp:lastModifiedBy>
         <cp:revision>0</cp:revision>
         <cp:keywords>{options.keywords ?? info.keywords}</cp:keywords>
-        <dcterms:created xsi:type="dcterms:W3CDTF">{now}</dcterms:created>
+        <dcterms:created xsi:type="dcterms:W3CDTF">{model.creationDate.toISOString()}</dcterms:created>
         <dcterms:modified xsi:type="dcterms:W3CDTF">{now}</dcterms:modified>
       </cp:coreProperties>
     )
