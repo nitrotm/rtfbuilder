@@ -126,7 +126,7 @@ function generateTableRow(
   const children: JSX.IntrinsicElements[] = []
 
   // a merged cell covers the grid columns of the cells merged into it
-  for (let index = 0; index < tableGeometry.columnWidths.length; ) {
+  for (let index = 0; index < tableGeometry.columnWidths.length;) {
     const isFirstCell = index === 0
     const cell = index < row.cells.length ? row.cells[index] : { formatting: {}, content: [] }
     let colSpan = 1

@@ -298,13 +298,7 @@ export type RTFCharacterElement = {
 
 /** Paragraph flags: \keep \keepn \pagebb \noline \nosupersub \contextualspace \hyphpar \nowidctlpar */
 export type RTFParagraphFlag =
-  | "keepLines"
-  | "keepNext"
-  | "pageBreakBefore"
-  | "suppressLineNumbers"
-  | "contextualSpacing"
-  | "suppressHyphenation"
-  | "noWidowControl"
+  "keepLines" | "keepNext" | "pageBreakBefore" | "suppressLineNumbers" | "contextualSpacing" | "suppressHyphenation" | "noWidowControl"
 
 /** Paragraph-level formatting properties */
 export type RTFParagraphFormatting = {

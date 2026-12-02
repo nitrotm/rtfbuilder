@@ -3,16 +3,7 @@ import { SectionBuilder } from "./section"
 import { RichTextDocumentBuilder } from "."
 
 export type SpecialContent =
-  | "pageBreak"
-  | "lineBreak"
-  | "tab"
-  | "nonBreakingSpace"
-  | "nonBreakingHyphen"
-  | "optionalHyphen"
-  | "pageNumber"
-  | "totalPages"
-  | "date"
-  | "time"
+  "pageBreak" | "lineBreak" | "tab" | "nonBreakingSpace" | "nonBreakingHyphen" | "optionalHyphen" | "pageNumber" | "totalPages" | "date" | "time"
 
 export type RTFSpecialContent = { special: SpecialContent }
 
