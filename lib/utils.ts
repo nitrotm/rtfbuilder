@@ -315,7 +315,8 @@ async function imageToCanvas(image: HTMLImageElement): Promise<HTMLCanvasElement
 
   return await new Promise<HTMLCanvasElement>((resolve, reject) => {
     image.addEventListener("load", () => imageToCanvas(image).then(resolve).catch(reject), { once: true })
-    image.addEventListener("error", (e) => reject(e.error), { once: true })
+    // <img> fires a plain Event without details when loading fails
+    image.addEventListener("error", () => reject(new Error("Failed to load image.")), { once: true })
   })
 }
 

@@ -213,7 +213,7 @@ describe("createPictureDataFromImage", () => {
       expect(error).toBeInstanceOf(Error)
     })
 
-    it.fails("bug: an image load error rejects with undefined instead of an Error", async () => {
+    it("an image load error rejects with an Error", async () => {
       stubBrowser()
 
       const image = new FakeImage()
