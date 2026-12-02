@@ -179,11 +179,11 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
         needSpace = false
         break
       case "date":
-        chunk = `{\\field{\\*\\fldinst DATE \\\\@"dd.MM.yyyy" }{\\fldrslt ${(item.value || new Date()).toDateString()}}}`
+        chunk = `{\\field{\\*\\fldinst DATE \\\\@"dd.MM.yyyy" }{\\fldrslt ${formatDate(item.value || new Date())}}}`
         needSpace = false
         break
       case "time":
-        chunk = `{\\field{\\*\\fldinst TIME \\\\@"HH:mm:ss" }{\\fldrslt ${(item.value || new Date()).toDateString()}}}`
+        chunk = `{\\field{\\*\\fldinst TIME \\\\@"HH:mm:ss" }{\\fldrslt ${formatTime(item.value || new Date())}}}`
         needSpace = false
         break
       default:
@@ -243,6 +243,18 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
     parts.push(" ")
   }
   return parts.join("")
+}
+
+const pad2 = (value: number) => value.toString().padStart(2, "0")
+
+/** Local date in the dd.MM.yyyy format of the DATE field */
+function formatDate(date: Date): string {
+  return `${pad2(date.getDate())}.${pad2(date.getMonth() + 1)}.${date.getFullYear()}`
+}
+
+/** Local time in the HH:mm:ss format of the TIME field */
+function formatTime(date: Date): string {
+  return `${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`
 }
 
 /** Generate footnote content */

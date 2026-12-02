@@ -96,7 +96,7 @@ describe("special content", () => {
   it("uses the current date as the cached date field result", () => {
     const rtf = textOf({ special: "date" })
 
-    expect(literalText(findGroups(rtf, "fldrslt")[0])).toBe("Mon Jan 15 2024")
+    expect(literalText(findGroups(rtf, "fldrslt")[0])).toBe("15.01.2024")
   })
 })
 
@@ -126,13 +126,13 @@ describe("known bugs", () => {
     expect(texts.slice(-3)).toEqual(["b", "c", "d"])
   })
 
-  it.fails("bug: the cached time field result is the date instead of the time", () => {
+  it("writes the time as the cached time field result", () => {
     const rtf = textOf({ special: "time" })
 
     expect(literalText(findGroups(rtf, "fldrslt")[0])).toBe("10:30:00")
   })
 
-  it.fails("bug: the cached date field result does not follow the field format", () => {
+  it("formats the cached date field result like the field format", () => {
     const rtf = textOf({ special: "date" })
 
     expect(literalText(findGroups(rtf, "fldrslt")[0])).toBe("15.01.2024")
