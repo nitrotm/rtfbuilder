@@ -116,7 +116,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     </w:p>
     <w:tbl>
       <w:tblPr>
-        <w:tblW w:type="dxa" w:w="9638" />
+        <w:tblW w:type="dxa" w:w="9636" />
         <w:jc w:val="start" />
         <w:tblInd w:type="dxa" w:w="0" />
         <w:tblLayout w:type="fixed" />
@@ -310,7 +310,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     </w:p>
     <w:tbl>
       <w:tblPr>
-        <w:tblW w:type="dxa" w:w="9638" />
+        <w:tblW w:type="dxa" w:w="9637" />
         <w:jc w:val="start" />
         <w:tblInd w:type="dxa" w:w="100" />
         <w:tblBorders>
@@ -584,7 +584,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     </w:p>
     <w:tbl>
       <w:tblPr>
-        <w:tblW w:type="dxa" w:w="9638" />
+        <w:tblW w:type="dxa" w:w="9636" />
         <w:jc w:val="start" />
         <w:tblInd w:type="dxa" w:w="160" />
         <w:tblLayout w:type="fixed" />
@@ -759,7 +759,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     </w:p>
     <w:tbl>
       <w:tblPr>
-        <w:tblW w:type="dxa" w:w="9638" />
+        <w:tblW w:type="dxa" w:w="9636" />
         <w:jc w:val="start" />
         <w:tblInd w:type="dxa" w:w="200" />
         <w:tblBorders>
@@ -873,7 +873,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     </w:p>
     <w:tbl>
       <w:tblPr>
-        <w:tblW w:type="dxa" w:w="9638" />
+        <w:tblW w:type="dxa" w:w="9636" />
         <w:jc w:val="start" />
         <w:tblInd w:type="dxa" w:w="200" />
         <w:tblBorders>
@@ -1005,7 +1005,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     </w:p>
     <w:tbl>
       <w:tblPr>
-        <w:tblW w:type="dxa" w:w="9638" />
+        <w:tblW w:type="dxa" w:w="9636" />
         <w:jc w:val="start" />
         <w:tblInd w:type="dxa" w:w="100" />
         <w:tblBorders>
@@ -1242,7 +1242,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     </w:p>
     <w:tbl>
       <w:tblPr>
-        <w:tblW w:type="dxa" w:w="9638" />
+        <w:tblW w:type="dxa" w:w="9636" />
         <w:jc w:val="start" />
         <w:tblInd w:type="dxa" w:w="160" />
         <w:tblBorders>

@@ -353,9 +353,9 @@ export type RTFTableFormatting = {
   // tableDescription: string // \tbldescription - Table description
 
   // Table dimensions and sizing
-  width: RTFSize // fixed table width
-  leftIndent: RTFSize // \trleftN - row left position
-  rightIndent: RTFSize // \trrightN - row right position
+  width: RTFSize // fixed table width (default: the content width between the left and right indents)
+  leftIndent: RTFSize // \trleftN - position of the left edge of the table
+  rightIndent: RTFSize // space between a table without a width and the right margin (no control word: it narrows the table)
 
   // Table style
   borders: Partial<RTFTableBorders> // row borders

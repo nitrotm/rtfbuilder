@@ -605,6 +605,43 @@ describe("ooxml elements", () => {
   })
 
   describe("regressions", () => {
+    it("writes the sum of the column widths as the table width, so that it matches the grid", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withTable((t) => {
+            t.column(0, inch(1)).column(1, inch(2))
+            t.withRow((r) => {
+              r.newCell().withText("a")
+              r.newCell().withText("b")
+            })
+          })
+        )
+      )
+      const table = el(docx.xml("word/document.xml"), "w:tbl")
+
+      expect(els(table, "w:gridCol").map((col) => attr(col, "w:w"))).toEqual(["1440", "2880"])
+      expect(attr(el(table, "w:tblW"), "w:w")).toBe("4320")
+    })
+
+    it("spans a table without a width from its left indent to its right indent, like rtf", () => {
+      const docx = renderDocx(
+        section((s) =>
+          s.body.withTable((t) => {
+            t.leftIndent(pt(10)).rightIndent(pt(20))
+            t.withRow((r) => {
+              r.newCell().withText("a")
+              r.newCell().withText("b")
+            })
+          })
+        )
+      )
+      const table = el(docx.xml("word/document.xml"), "w:tbl")
+      const width = CONTENT_WIDTH - 200 - 400
+
+      expect(els(table, "w:gridCol").map((col) => Number(attr(col, "w:w")))).toEqual([width / 2, width / 2])
+      expect(attr(el(table, "w:tblW"), "w:w")).toBe(`${width}`)
+    })
+
     it("writes picture crop in thousandths of a percent of the picture size, like Word in transitional documents", () => {
       const docx = renderDocx(section((s) => s.body.withPicture(PNG_PICTURE, { displayWidth: inch(1), displayHeight: inch(1), cropLeft: 1 }).closeParagraph()))
       const srcRect = el(docx.xml("word/document.xml"), "a:srcRect")

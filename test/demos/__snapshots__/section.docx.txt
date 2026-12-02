@@ -481,7 +481,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
     </w:p>
     <w:tbl>
       <w:tblPr>
-        <w:tblW w:type="dxa" w:w="14678" />
+        <w:tblW w:type="dxa" w:w="14672" />
         <w:jc w:val="start" />
         <w:tblInd w:type="dxa" w:w="160" />
         <w:tblBorders>

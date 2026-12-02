@@ -1,6 +1,6 @@
 import { RichTextDocumentModel } from "../document"
 import { RTFTableCellFormatting, RTFTableElement, RTFTableFormatting, RTFTableRow, RTFTableRowFlag, RTFTableRowFormatting } from "../types"
-import { mergeCellBorders, toTwip } from "../utils"
+import { computeTableGeometry, mergeCellBorders, RTFTableGeometry, toTwip } from "../utils"
 
 import { generateBorderStyle, generateElements, SectionGeometry } from "./base"
 
@@ -57,10 +57,14 @@ export function generateTableRowFormatting(
     parts.push(`\\itap${tableFormatting.nestedLevel}`)
   }
 
-  // Row height and indents
+  // Half the space between cells, for readers without cell padding (\clpad*)
+  const gap = tableFormatting.cellPadding?.left ?? tableFormatting.cellPadding?.right
+
+  if (gap !== undefined) parts.push(`\\trgaph${toTwip(gap)}`)
+
+  // Row height and left edge (the right indent only narrows the table, there is no control word for it)
   if (formatting.height) parts.push(`\\trrh${toTwip(formatting.height)}`)
   if (tableFormatting.leftIndent) parts.push(`\\trleft${toTwip(tableFormatting.leftIndent)}`)
-  if (tableFormatting.rightIndent) parts.push(`\\trright${toTwip(tableFormatting.rightIndent)}`)
 
   // Cell spacing on every side, in twips (\trspdfN3), like w:tblCellSpacing
   if (tableFormatting.cellSpacing) {
@@ -90,32 +94,13 @@ export function generateTableRowFormatting(
   return parts.join("")
 }
 
-/** Table geometry for layout calculations */
-type TableGeometry = {
-  containerWidth: number
-  columnWidths: number[]
-}
-
 /** Generate a table element */
 export function generateTable(model: RichTextDocumentModel, geometry: SectionGeometry, element: RTFTableElement): string {
   const parts: string[] = []
   const formatting = element.formatting
 
-  // Compute table layout
-  const containerWidth = toTwip(formatting.width, geometry.contentWidth)
-  const fixedCellWidth = element.columns.reduce((sum, column) => sum + toTwip(column.width, 0), 0)
-  const flexibleColumns = element.columns.filter((column) => column.width === undefined)
-  const flexibleWeight = flexibleColumns.reduce((sum, column) => sum + (column.weight || 1), 0)
-  const flexibleWidth = containerWidth - fixedCellWidth
-  const tableGeometry: TableGeometry = {
-    containerWidth,
-    columnWidths: element.columns.map((column) => {
-      if (column.width !== undefined) {
-        return toTwip(column.width, 0)
-      }
-      return flexibleWeight > 0 ? Math.floor(flexibleWidth * ((column.weight || 1) / flexibleWeight)) : 0
-    }),
-  }
+  // Compute table layout (shared with docx)
+  const tableGeometry = computeTableGeometry(element, geometry.contentWidth)
 
   element.rows.forEach((row, index) => {
     const isFirstRow = index === 0
@@ -131,7 +116,7 @@ export function generateTable(model: RichTextDocumentModel, geometry: SectionGeo
 export function generateTableRow(
   model: RichTextDocumentModel,
   geometry: SectionGeometry,
-  tableGeometry: TableGeometry,
+  tableGeometry: RTFTableGeometry,
   tableFormatting: Partial<RTFTableFormatting>,
   row: RTFTableRow,
   isFirstRow: boolean,
@@ -148,9 +133,10 @@ export function generateTableRow(
     parts.push(rowFormattingData)
   }
 
-  // Define cell boundaries and properties (a row with fewer cells than columns is padded with empty cells)
+  // Define cell boundaries and properties (a row with fewer cells than columns is padded with empty cells): the cell edges
+  // only depend on the column grid, so that the rows of a table line up (borders are drawn on the edges, like in docx)
   const cellCount = Math.max(row.cells.length, tableGeometry.columnWidths.length)
-  let cellX = 0
+  let cellX = tableGeometry.left
 
   for (let index = 0; index < cellCount; index++) {
     const cell = index < row.cells.length ? row.cells[index] : undefined
@@ -158,9 +144,8 @@ export function generateTableRow(
     const isLastCell = index === cellCount - 1
     const cellFormatting = cell?.formatting || {}
     const borders = mergeCellBorders(tableFormatting.borders, formatting.borders, cellFormatting.borders, isFirstRow, isLastRow, isFirstCell, isLastCell)
-    const borderX = (toTwip(borders?.left?.width) + toTwip(borders?.right?.width)) / 2
 
-    cellX += Math.max(0, (tableGeometry.columnWidths[index] || 0) - borderX)
+    cellX += tableGeometry.columnWidths[index] || 0
     parts.push(
       generateTableCellFormatting(model, {
         ...cellFormatting,

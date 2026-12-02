@@ -1,13 +1,7 @@
 import { RTFTableCell, RTFTableCellFormatting, RTFTableElement, RTFTableFormatting, RTFTableRow, RTFTableRowFormatting } from "../types"
-import { mergeCellBorders, RTFRegistry, toTwip } from "../utils"
+import { computeTableGeometry, mergeCellBorders, RTFRegistry, RTFTableGeometry, toTwip } from "../utils"
 
 import { convertBorderProps, convertColorToHex, generateElements, OOXMLDocumentModel, OOXMLRelationship, SectionGeometry } from "./base"
-
-/** Table geometry for layout calculations */
-type TableGeometry = {
-  containerWidth: number
-  columnWidths: number[]
-}
 
 /** Generate table from RTFTableElement */
 export function generateTable(
@@ -19,23 +13,10 @@ export function generateTable(
   const formattingChildren: JSX.IntrinsicElements[] = []
   const formatting = element.formatting || {}
 
-  // Compute table layout
-  const containerWidth = toTwip(formatting.width, geometry.contentWidth)
-  const fixedCellWidth = element.columns.reduce((sum, column) => sum + toTwip(column.width, 0), 0)
-  const flexibleColumns = element.columns.filter((column) => column.width === undefined)
-  const flexibleWeight = flexibleColumns.reduce((sum, column) => sum + (column.weight || 1), 0)
-  const flexibleWidth = containerWidth - fixedCellWidth
-  const tableGeometry: TableGeometry = {
-    containerWidth,
-    columnWidths: element.columns.map((column) => {
-      if (column.width !== undefined) {
-        return toTwip(column.width, 0)
-      }
-      return flexibleWeight > 0 ? Math.floor(flexibleWidth * ((column.weight || 1) / flexibleWeight)) : 0
-    }),
-  }
+  // Compute table layout (shared with rtf): the table width is the width of its grid
+  const tableGeometry = computeTableGeometry(element, geometry.contentWidth)
 
-  formattingChildren.push(<w:tblW w:type="dxa" w:w={tableGeometry.containerWidth} />)
+  formattingChildren.push(<w:tblW w:type="dxa" w:w={tableGeometry.tableWidth} />)
 
   // Table alignment
   const alignMap: Record<RTFTableFormatting["align"], string> = {
@@ -102,7 +83,7 @@ function generateTableRow(
   model: OOXMLDocumentModel,
   relationshipRegistry: RTFRegistry<OOXMLRelationship>,
   geometry: SectionGeometry,
-  tableGeometry: TableGeometry,
+  tableGeometry: RTFTableGeometry,
   row: RTFTableRow,
   tableFormatting: Partial<RTFTableFormatting>,
   isFirstRow: boolean,
@@ -179,7 +160,7 @@ function generateTableCell(
   model: OOXMLDocumentModel,
   relationshipRegistry: RTFRegistry<OOXMLRelationship>,
   geometry: SectionGeometry,
-  _tableGeometry: TableGeometry,
+  _tableGeometry: RTFTableGeometry,
   tableFormatting: Partial<RTFTableFormatting>,
   rowFormatting: Partial<RTFTableRowFormatting>,
   cell: RTFTableCell,

@@ -249,7 +249,8 @@ describe("tables", () => {
     )
     const [header, body] = rows(rtf).map((row) => controlWords(row))
 
-    expect(header).toEqual(expect.arrayContaining(["\\trqc", "\\trleft200", "\\trright400", "\\trhdr"]))
+    expect(header).toEqual(expect.arrayContaining(["\\trqc", "\\trleft200", "\\trhdr"]))
+    expect(header.filter((word) => word.startsWith("\\trright"))).toEqual([])
     expect(body).toEqual(expect.arrayContaining(["\\trqc", "\\trrh600", "\\trkeep", "\\lastrow"]))
     expect(body).not.toContain("\\trhdr")
   })
@@ -803,6 +804,77 @@ describe("regressions", () => {
 
   it("writes noWidowControl as \\nowidctlpar", () => {
     expect(bodyWords(rtfOf(section((s) => s.body.withParagraph((p) => p.flags("noWidowControl").withText("x")))))).toContain("\\nowidctlpar")
+  })
+
+  it("computes cell edges from the column grid only, so that rows with different borders line up", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withTable((t) => {
+          t.column(0, inch(1)).column(1, inch(2))
+          t.withRow((r) => {
+            r.newCell()
+              .border("all", { width: pt(3) })
+              .withText("a")
+            r.newCell()
+              .border("right", { width: pt(6) })
+              .withText("b")
+          })
+          t.withRow((r) => {
+            r.newCell().withText("c")
+            r.newCell().withText("d")
+          })
+        })
+      )
+    )
+    const edges = rows(rtf).map((row) => controlWords(row).filter((word) => word.startsWith("\\cellx")))
+
+    expect(edges).toEqual([
+      ["\\cellx1440", "\\cellx4320"],
+      ["\\cellx1440", "\\cellx4320"],
+    ])
+  })
+
+  it("offsets the cell edges by the table left indent (\\trleft)", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withTable((t) => {
+          t.leftIndent(pt(10)).column(0, inch(1)).column(1, inch(1))
+          t.withRow((r) => {
+            r.newCell().withText("a")
+            r.newCell().withText("b")
+          })
+        })
+      )
+    )
+    const words = controlWords(rows(rtf)[0])
+
+    expect(words).toContain("\\trleft200")
+    expect(words.filter((word) => word.startsWith("\\cellx"))).toEqual(["\\cellx1640", "\\cellx3080"])
+  })
+
+  it("spans a table without a width from its left indent to its right indent, like docx", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withTable((t) => {
+          t.leftIndent(pt(10)).rightIndent(pt(20))
+          t.withRow((r) => {
+            r.newCell().withText("a")
+            r.newCell().withText("b")
+          })
+        })
+      )
+    )
+
+    // content width 9638 - 200 - 400 = 9038, split in two columns of 4519 starting at the left indent
+    expect(controlWords(rows(rtf)[0]).filter((word) => word.startsWith("\\cellx"))).toEqual(["\\cellx4719", "\\cellx9238"])
+  })
+
+  it("writes the table cell padding as \\trgaph for readers without cell padding", () => {
+    const words = controlWords(
+      rows(rtfOf(section((s) => s.body.withTable((t) => t.cellPadding({ left: pt(3), right: pt(3) }).withRow((r) => r.newCell().withText("x"))))))[0]
+    )
+
+    expect(words).toContain("\\trgaph60")
   })
 
   it("writes line spacing rules with the same meaning as docx: at least (default), exact (negative \\sl), multiple (\\slmult1)", () => {

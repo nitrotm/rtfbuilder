@@ -1,4 +1,4 @@
-import type { RTFBorders, RTFPictureData, RTFPictureFormatting, RTFPictureType, RTFSize, RTFTableBorders } from "./types"
+import type { RTFBorders, RTFPictureData, RTFPictureFormatting, RTFPictureType, RTFSize, RTFTableBorders, RTFTableElement } from "./types"
 
 // ============================================================================
 // Dimension Helper Functions
@@ -654,6 +654,39 @@ export function deepCopy<T>(value: T): T {
   }
 
   return value
+}
+
+/** Geometry of a table, in twips */
+export type RTFTableGeometry = {
+  /** Position of the left edge of the table (its left indent) */
+  left: number
+  /** Width available to the columns: the table width, or the content width between the left and right indents */
+  containerWidth: number
+  /** Width of each grid column */
+  columnWidths: number[]
+  /** Width of the table: the sum of the column widths */
+  tableWidth: number
+}
+
+/**
+ * Geometry of a table, the same in every format: fixed columns keep their width and flexible columns share the rest of
+ * the table width by weight; a table without a width spans the content width between its left and right indents
+ */
+export function computeTableGeometry(element: RTFTableElement, contentWidth: number): RTFTableGeometry {
+  const formatting = element.formatting
+  const left = toTwip(formatting.leftIndent)
+  const containerWidth = toTwip(formatting.width, contentWidth - left - toTwip(formatting.rightIndent))
+  const fixedWidth = element.columns.reduce((sum, column) => sum + toTwip(column.width, 0), 0)
+  const flexibleWeight = element.columns.filter((column) => column.width === undefined).reduce((sum, column) => sum + (column.weight || 1), 0)
+  const flexibleWidth = Math.max(0, containerWidth - fixedWidth)
+  const columnWidths = element.columns.map((column) => {
+    if (column.width !== undefined) {
+      return toTwip(column.width, 0)
+    }
+    return flexibleWeight > 0 ? Math.floor(flexibleWidth * ((column.weight || 1) / flexibleWeight)) : 0
+  })
+
+  return { left, containerWidth, columnWidths, tableWidth: columnWidths.reduce((sum, width) => sum + width, 0) }
 }
 
 /** Merge row and cell borders for a cell */
