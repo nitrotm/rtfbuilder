@@ -1,6 +1,6 @@
 import { RichTextDocumentModel, FOOTNOTE_BACKGROUND_COLOR_ALIAS, FOOTNOTE_COLOR_ALIAS } from "../document"
 import { RTFCharacterElement, RTFCharacterFlag, RTFCharacterFormatting, RTFFootnoteElement, RTFPictureElement, RTFPictureType } from "../types"
-import { DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, escapeFieldArgument, formatFieldDateTime, pictureLayout, toHalfPoint, toTwip } from "../utils"
+import { bookmarkName, DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, escapeFieldArgument, formatFieldDateTime, pictureLayout, toHalfPoint, toTwip } from "../utils"
 
 import { escapeRTFText, generateDTTMTimestamp, generateElements, SectionGeometry } from "./base"
 
@@ -84,7 +84,7 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
 
   // Bookmark start
   if (element.bookmarkAlias !== undefined) {
-    parts.push(`{\\*\\bkmkstart bk${model.bookmarkRegistry.index(element.bookmarkAlias)}}`)
+    parts.push(`{\\*\\bkmkstart ${escapeRTFText(bookmarkName(model.bookmarkRegistry, element.bookmarkAlias))}}`)
     needSpace = false
   }
 
@@ -106,7 +106,7 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
     switch (link.type) {
       case "bookmark":
         // the \l switch is field code text, so its backslash is escaped in RTF
-        parts.push(`{\\field{\\*\\fldinst HYPERLINK \\\\l "bk${model.bookmarkRegistry.index(link.bookmarkAlias)}"}{\\fldrslt{`)
+        parts.push(`{\\field{\\*\\fldinst HYPERLINK \\\\l "${escapeRTFText(bookmarkName(model.bookmarkRegistry, link.bookmarkAlias))}"}{\\fldrslt{`)
         break
       case "external":
         parts.push(`{\\field{\\*\\fldinst HYPERLINK "${escapeRTFText(escapeFieldArgument(link.url))}"}{\\fldrslt{`)
@@ -210,7 +210,7 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
 
   // Bookmark end
   if (element.bookmarkAlias !== undefined) {
-    parts.push(`{\\*\\bkmkend bk${model.bookmarkRegistry.index(element.bookmarkAlias)}}`)
+    parts.push(`{\\*\\bkmkend ${escapeRTFText(bookmarkName(model.bookmarkRegistry, element.bookmarkAlias))}}`)
     needSpace = false
   }
 

@@ -541,12 +541,12 @@ describe("bookmarks and hyperlinks", () => {
     const rtf = rtfOf(section((s) => s.body.withHeading("Intro", 1, "intro")))
     const body = bodyOf(rtf)
 
-    expect(literalText(onlyGroup(body, "bkmkstart"))).toBe("bk0")
-    expect(literalText(onlyGroup(body, "bkmkend"))).toBe("bk0")
+    expect(literalText(onlyGroup(body, "bkmkstart"))).toBe("intro")
+    expect(literalText(onlyGroup(body, "bkmkend"))).toBe("intro")
     expect(plainText(rtf)).toBe("Intro")
   })
 
-  it("numbers bookmarks in registration order", () => {
+  it("names bookmarks with their (valid) names", () => {
     const rtf = rtfOf(
       section((s) => {
         s.body.withHeading("One", 1, "one")
@@ -554,7 +554,7 @@ describe("bookmarks and hyperlinks", () => {
       })
     )
 
-    expect(findGroups(rtf, "bkmkstart").map(literalText)).toEqual(["bk0", "bk1"])
+    expect(findGroups(rtf, "bkmkstart").map(literalText)).toEqual(["one", "two"])
   })
 
   it("writes external links as HYPERLINK fields", () => {
@@ -804,6 +804,20 @@ describe("regressions", () => {
 
   it("writes noWidowControl as \\nowidctlpar", () => {
     expect(bodyWords(rtfOf(section((s) => s.body.withParagraph((p) => p.flags("noWidowControl").withText("x")))))).toContain("\\nowidctlpar")
+  })
+
+  it("writes the bookmark name given by the user, made valid for Word like in docx", () => {
+    const rtf = rtfOf(
+      section((s) => {
+        s.body.withHeading("Intro", 1, "intro")
+        s.body.withParagraph((p) => p.withChunk((c) => c.text("odd").bookmark("odd", "1 odd name")))
+        s.body.withBookmarkLink("intro", "to intro").withBookmarkLink("odd", "to odd")
+      })
+    )
+
+    expect(findGroups(rtf, "bkmkstart").map(literalText)).toEqual(["intro", "bk_1_odd_name"])
+    expect(findGroups(rtf, "bkmkend").map(literalText)).toEqual(["intro", "bk_1_odd_name"])
+    expect(findGroups(rtf, "fldinst").map((group) => literalText(group).trim())).toEqual(['HYPERLINK \\l "intro"', 'HYPERLINK \\l "bk_1_odd_name"'])
   })
 
   it("computes cell edges from the column grid only, so that rows with different borders line up", () => {

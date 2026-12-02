@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest"
 import { inch, pt } from "../../lib"
 import { FIXED_DATE, JPEG_PICTURE, PNG_PICTURE, doc, section, useFixedTime } from "../helpers/fixtures"
 import { Docx, attr, childNames, children, el, els, packageProblems, paragraphText, renderDocx } from "../helpers/ooxml"
+import { findGroups, renderRtf } from "../helpers/rtf"
+import { literalText } from "../rtf/utils"
 
 /** Content width of the default A4 page with 20mm margins, in twips */
 const CONTENT_WIDTH = 11906 - 2 * 1134
@@ -605,6 +607,22 @@ describe("ooxml elements", () => {
   })
 
   describe("regressions", () => {
+    it("writes bookmark names valid for Word, the same as in rtf", () => {
+      const builder = section((s) => {
+        s.body.withParagraph((p) => p.withChunk((c) => c.text("a").bookmark("a", "1 Über uns")))
+        s.body.withParagraph((p) => p.withChunk((c) => c.text("b").bookmark("b", "Uber-uns")))
+        s.body.withParagraph((p) => p.withChunk((c) => c.text("c").bookmark("c", "z".repeat(50))))
+        s.body.withBookmarkLink("a", "to a").withBookmarkLink("b", "to b").withBookmarkLink("c", "to c")
+      })
+      const docx = renderDocx(builder)
+      const rtf = renderRtf(builder)
+      const names = els(docx.xml("word/document.xml"), "w:bookmarkStart").map((b) => attr(b, "w:name"))
+
+      expect(names).toEqual(["bk_1_Uber_uns", "Uber_uns", "z".repeat(40)])
+      expect(els(docx.xml("word/document.xml"), "w:hyperlink").map((h) => attr(h, "w:anchor"))).toEqual(names)
+      expect(findGroups(rtf, "bkmkstart").map(literalText)).toEqual(names)
+    })
+
     it("writes the sum of the column widths as the table width, so that it matches the grid", () => {
       const docx = renderDocx(
         section((s) =>

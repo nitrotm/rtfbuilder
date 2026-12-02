@@ -596,6 +596,49 @@ export class RTFRegistry<T> {
 }
 
 /**
+ * Bookmark name valid for Word (and kept as is in RTF): at most 40 letters, digits and underscores, starting with a
+ * letter, and unique without case among the names already taken (the new name is added to them)
+ */
+export function sanitizeBookmarkName(name: string, taken: Set<string>): string {
+  let base = name
+    .normalize("NFD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^A-Za-z0-9_]/g, "_")
+
+  if (!/^[A-Za-z]/.test(base)) {
+    base = `bk_${base}`
+  }
+  base = base.slice(0, 40)
+
+  let candidate = base
+
+  for (let n = 2; taken.has(candidate.toLowerCase()); n++) {
+    const suffix = `_${n}`
+
+    candidate = base.slice(0, 40 - suffix.length) + suffix
+  }
+  taken.add(candidate.toLowerCase())
+  return candidate
+}
+
+/** Valid bookmark names of the entries of a bookmark registry (by entry index), with the names they were computed from */
+const bookmarkNamesCache = new WeakMap<RTFRegistry<string>, { names: string[]; byIndex: Map<number, string> }>()
+
+/** Valid bookmark name of a bookmark alias, the same in every format (computed once per bookmark registry state) */
+export function bookmarkName(registry: RTFRegistry<string>, alias: string): string {
+  const entries = [...registry.entries()]
+  let cached = bookmarkNamesCache.get(registry)
+
+  if (cached === undefined || cached.names.length !== entries.length || cached.names.some((name, index) => name !== entries[index].item)) {
+    const taken = new Set<string>()
+
+    cached = { names: entries.map((entry) => entry.item), byIndex: new Map(entries.map((entry) => [entry.index, sanitizeBookmarkName(entry.item, taken)])) }
+    bookmarkNamesCache.set(registry, cached)
+  }
+  return cached.byIndex.get(registry.index(alias))!
+}
+
+/**
  * Deep equality check utility function
  */
 export function deepEqual(a: any, b: any): boolean {

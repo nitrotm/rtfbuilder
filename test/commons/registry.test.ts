@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { deepEqual, RTFRegistry, RTFRegistryOptions } from "../../lib/utils"
+import { bookmarkName, deepEqual, RTFRegistry, RTFRegistryOptions, sanitizeBookmarkName } from "../../lib/utils"
 
 type Item = { v: number }
 
@@ -202,5 +202,38 @@ describe("regressions", () => {
     const name = r.register({ v: 2 })
 
     expect(r.get(name).item).toEqual({ v: 2 })
+  })
+})
+
+describe("bookmark names", () => {
+  it("keeps valid names and makes others valid for Word: letters, digits and underscores, starting with a letter, at most 40 characters", () => {
+    const taken = new Set<string>()
+
+    expect(sanitizeBookmarkName("intro", taken)).toBe("intro")
+    expect(sanitizeBookmarkName("1 Intro é", taken)).toBe("bk_1_Intro_e")
+    expect(sanitizeBookmarkName("x".repeat(50), taken)).toBe("x".repeat(40))
+    expect(sanitizeBookmarkName("", taken)).toBe("bk_")
+  })
+
+  it("makes names unique (Word compares bookmark names without case), within 40 characters", () => {
+    const taken = new Set<string>()
+
+    expect(["a-b", "a b", "A_B", "y".repeat(45), "y".repeat(41)].map((name) => sanitizeBookmarkName(name, taken))).toEqual([
+      "a_b",
+      "a_b_2",
+      "A_B_3",
+      "y".repeat(40),
+      "y".repeat(38) + "_2",
+    ])
+  })
+
+  it("names each bookmark of a registry once, whatever alias refers to it", () => {
+    const bookmarks = new RTFRegistry<string>({ eq: (a, b) => a === b, prefix: "bk" })
+
+    bookmarks.register("Über uns", "about")
+    bookmarks.register("Über uns", "alias")
+    bookmarks.register("Uber-uns", "other")
+
+    expect(["about", "alias", "other"].map((alias) => bookmarkName(bookmarks, alias))).toEqual(["Uber_uns", "Uber_uns", "Uber_uns_2"])
   })
 })

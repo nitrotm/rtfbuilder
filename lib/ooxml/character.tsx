@@ -1,5 +1,6 @@
 import { RTFCharacterElement, RTFCharacterFormatting } from "../types"
 import {
+  bookmarkName,
   DEFAULT_DATE_FORMAT,
   DEFAULT_TIME_FORMAT,
   escapeFieldArgument,
@@ -78,7 +79,7 @@ function wrapHyperlink(
       if (!model.bookmarkRegistry.has(element.link.bookmarkAlias)) {
         return children
       }
-      return [<w:hyperlink w:anchor={model.bookmarkRegistry.get(element.link.bookmarkAlias).item}>{children}</w:hyperlink>]
+      return [<w:hyperlink w:anchor={bookmarkName(model.bookmarkRegistry, element.link.bookmarkAlias)}>{children}</w:hyperlink>]
     case "external":
       return [
         <w:hyperlink
@@ -372,7 +373,9 @@ export function generateCharacterElement(
   const run = wrapHyperlink(model, relationshipRegistry, element, children)
 
   if (element.bookmarkAlias !== undefined) {
-    run.unshift(<w:bookmarkStart w:id={model.bookmarkRegistry.index(element.bookmarkAlias)} w:name={model.bookmarkRegistry.get(element.bookmarkAlias).item} />)
+    run.unshift(
+      <w:bookmarkStart w:id={model.bookmarkRegistry.index(element.bookmarkAlias)} w:name={bookmarkName(model.bookmarkRegistry, element.bookmarkAlias)} />
+    )
     run.push(<w:bookmarkEnd w:id={model.bookmarkRegistry.index(element.bookmarkAlias)} />)
   }
   if (element.comment !== undefined && !commentRendered) {
