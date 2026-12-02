@@ -144,7 +144,7 @@ section.body.withTable((table) => {
   table.withRow((row) => {
     row.newCell().withText("Data 1");
     row.withCell((cell) => {
-      cell.shading(0.2); // Light gray background
+      cell.backgroundColor("lightGray"); // registered with builder.withColor("lightGray", { red: 211, green: 211, blue: 211 })
       cell.withText("Shaded cell");
     });
   });

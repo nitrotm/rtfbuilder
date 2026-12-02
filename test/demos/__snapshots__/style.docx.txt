@@ -207,7 +207,31 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
           <w:sz w:val="20" />
           <w:szCs w:val="20" />
         </w:rPr>
-        <w:t>function generateRTF(document) {\line  return document.build();\line}</w:t>
+        <w:t>function generateRTF(document) {</w:t>
+      </w:r>
+      <w:r>
+        <w:br />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" />
+          <w:color w:val="008000" />
+          <w:sz w:val="20" />
+          <w:szCs w:val="20" />
+        </w:rPr>
+        <w:t xml:space="preserve">  return document.build();</w:t>
+      </w:r>
+      <w:r>
+        <w:br />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" />
+          <w:color w:val="008000" />
+          <w:sz w:val="20" />
+          <w:szCs w:val="20" />
+        </w:rPr>
+        <w:t>}</w:t>
       </w:r>
     </w:p>
     <w:p>

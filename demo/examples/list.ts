@@ -34,7 +34,7 @@ builder.withSection((section) => {
     p.withText("A bulleted list with formatted text:")
   })
   section.body.withList((list) => {
-    list.simple("decimal")
+    list.simple("bullet")
     list.newItem().withText({ bold: true }, "Bold item", {}, " with regular text")
     list.newItem().withText({ italic: true }, "Italic item", {}, " with regular text")
     list.newItem().withText("Item with ", { colorAlias: "blue" }, "colored text")

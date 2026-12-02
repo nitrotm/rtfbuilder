@@ -192,7 +192,7 @@ builder.withSection((section) => {
   })
 
   section.body.withParagraph((p) => {
-    p.style("codeBlock").withText("function generateRTF(document) {\\line  return document.build();\\line}")
+    p.style("codeBlock").withText("function generateRTF(document) {", { special: "lineBreak" }, "  return document.build();", { special: "lineBreak" }, "}")
   })
 
   // Quote example

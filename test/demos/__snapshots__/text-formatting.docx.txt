@@ -1459,8 +1459,8 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:pPr>
         <w:pStyle w:val="default" />
         <w:pBdr>
-          <w:top w:val="single" w:sz="16" w:color="ff0000" />
-          <w:bottom w:val="single" w:sz="16" w:color="ff0000" />
+          <w:top w:val="double" w:sz="16" w:color="ff0000" />
+          <w:bottom w:val="double" w:sz="16" w:color="ff0000" />
         </w:pBdr>
       </w:pPr>
       <w:r>
@@ -1476,7 +1476,7 @@ Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordpr
       <w:pPr>
         <w:pStyle w:val="default" />
         <w:pBdr>
-          <w:left w:val="single" w:sz="24" w:color="008000" />
+          <w:left w:val="dotted" w:sz="24" w:color="008000" />
         </w:pBdr>
         <w:ind w:start="200" />
       </w:pPr>

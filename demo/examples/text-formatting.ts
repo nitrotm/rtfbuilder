@@ -382,12 +382,12 @@ builder.withSection((section) => {
     p.withText("Paragraph with a blue single border on all sides.")
   })
   section.body.withParagraph((p) => {
-    p.border("top", { width: pt(2), colorAlias: "red" })
-    p.border("bottom", { width: pt(2), colorAlias: "red" })
+    p.border("top", { style: "double", width: pt(2), colorAlias: "red" })
+    p.border("bottom", { style: "double", width: pt(2), colorAlias: "red" })
     p.withText("Paragraph with red double borders on top and bottom only.")
   })
   section.body.withParagraph((p) => {
-    p.border("left", { width: pt(3), colorAlias: "green" })
+    p.border("left", { style: "dotted", width: pt(3), colorAlias: "green" })
     p.leftIndent(pt(10))
     p.withText("Paragraph with a thick green dotted left border and left indent.")
   })
