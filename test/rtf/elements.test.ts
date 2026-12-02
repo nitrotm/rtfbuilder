@@ -663,6 +663,24 @@ describe("known bugs", () => {
     expect(controlWords(onlyGroup(rtf, "listtable")).filter((word) => word.startsWith("\\levelrestart"))).toEqual([])
   })
 
+  it("writes \\levelnorestart1 for list levels that never restart (restartAfterLevel 0)", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withList((l) => {
+          l.levels({ format: "decimal" }, { format: "decimal", restartAfterLevel: 1 }, { format: "decimal", restartAfterLevel: 0 })
+          l.withItem((i) => i.withText("x"))
+        })
+      )
+    )
+    const levels = findGroups(onlyGroup(rtf, "listtable"), "listlevel")
+
+    expect(levels.slice(0, 3).map((level) => controlWords(level).filter((word) => word.startsWith("\\levelnorestart")))).toEqual([
+      [],
+      [],
+      ["\\levelnorestart1"],
+    ])
+  })
+
   it("writes bookmark links as HYPERLINK fields with an \\l switch naming the bookmark", () => {
     const rtf = rtfOf(
       section((s) => {
