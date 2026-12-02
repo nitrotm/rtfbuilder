@@ -1,4 +1,14 @@
-import type { RTFBorders, RTFPictureData, RTFPictureFormatting, RTFPictureType, RTFSize, RTFTableBorders, RTFTableElement } from "./types"
+import type {
+  RTFBorders,
+  RTFListLevel,
+  RTFNumberFormat,
+  RTFPictureData,
+  RTFPictureFormatting,
+  RTFPictureType,
+  RTFSize,
+  RTFTableBorders,
+  RTFTableElement,
+} from "./types"
 
 // ============================================================================
 // Dimension Helper Functions
@@ -274,6 +284,101 @@ export function lcidToLanguageTag(lcid: number): string {
 // ============================================================================
 // Field Helper Functions
 // ============================================================================
+
+// ============================================================================
+// Numbering
+// ============================================================================
+
+const ROMAN_DIGITS: [number, string][] = [
+  [1000, "m"],
+  [900, "cm"],
+  [500, "d"],
+  [400, "cd"],
+  [100, "c"],
+  [90, "xc"],
+  [50, "l"],
+  [40, "xl"],
+  [10, "x"],
+  [9, "ix"],
+  [5, "v"],
+  [4, "iv"],
+  [1, "i"],
+]
+
+/** Number as Word displays it in a number format (letters repeat after z: 27 is "aa", 28 "bb"; roman numbers from 1) */
+export function formatNumber(value: number, format: RTFNumberFormat): string {
+  switch (format) {
+    case "lowerRoman":
+    case "upperRoman": {
+      if (value < 1) {
+        return String(value)
+      }
+
+      let rest = value
+      let roman = ""
+
+      for (const [digit, text] of ROMAN_DIGITS) {
+        while (rest >= digit) {
+          roman += text
+          rest -= digit
+        }
+      }
+      return format === "upperRoman" ? roman.toUpperCase() : roman
+    }
+    case "lowerLetter":
+    case "upperLetter": {
+      if (value < 1) {
+        return String(value)
+      }
+
+      const letter = String.fromCharCode(97 + ((value - 1) % 26)).repeat(Math.ceil(value / 26))
+
+      return format === "upperLetter" ? letter.toUpperCase() : letter
+    }
+    default:
+      return String(value)
+  }
+}
+
+/** Bullets of the list levels without a bullet character, by level (the first one after the fourth level) */
+export const DEFAULT_LIST_BULLETS = ["\u2022", "\u25E6", "\u25AA", "\u25AB"]
+
+/** Whether a list level format is a number format */
+export function isNumberFormat(format: RTFListLevel["format"] | undefined): format is RTFNumberFormat {
+  return format !== undefined && format !== "bullet" && format !== "none"
+}
+
+/** Bullet character of a list level */
+export function listLevelBullet(level: RTFListLevel | undefined, levelIndex: number): string {
+  return level?.bullet?.char ?? (levelIndex < DEFAULT_LIST_BULLETS.length ? DEFAULT_LIST_BULLETS[levelIndex] : DEFAULT_LIST_BULLETS[0])
+}
+
+/**
+ * Number text of a list level, with %1-%9 for the numbers of levels 1-9 (\leveltext, w:lvlText): its text, otherwise its own
+ * number followed by a dot, its bullet, or nothing
+ */
+export function listLevelText(level: RTFListLevel | undefined, levelIndex: number): string {
+  if (level?.text !== undefined) {
+    return level.text
+  }
+  if (level === undefined || level.format === "bullet") {
+    return listLevelBullet(level, levelIndex)
+  }
+  return isNumberFormat(level.format) ? `%${levelIndex + 1}.` : ""
+}
+
+/**
+ * Number or bullet of a list item, as readers display it: the text of its level with the numbers of the levels (values, by
+ * level; the start number of a level without a value), each in the format of its level (decimal for levels without numbers)
+ */
+export function expandListLevelText(levels: RTFListLevel[], levelIndex: number, values: (number | undefined)[]): string {
+  return listLevelText(levels[levelIndex], levelIndex).replace(/%([1-9])/g, (_, digit: string) => {
+    const index = parseInt(digit) - 1
+    const level = levels[index] as RTFListLevel | undefined
+
+    return formatNumber(values[index] ?? level?.startAt ?? 1, isNumberFormat(level?.format) ? level.format : "decimal")
+  })
+}
 
 /** Default date-time picture (\@ switch) of DATE fields */
 export const DEFAULT_DATE_FORMAT = "dd.MM.yyyy"

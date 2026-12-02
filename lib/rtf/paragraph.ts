@@ -41,7 +41,7 @@ export function generateParagraphFormatting(model: RichTextDocumentModel, format
 
     leftIndent = (leftIndent || 0) + toTwip(level?.leftIndent, tabWidth * (1 + listLevel / 2))
     if (formatting.listItem) {
-      firstLineIndent = (firstLineIndent || 0) - toTwip(tabWidth / 2)
+      firstLineIndent = (firstLineIndent || 0) + toTwip(level?.firstLineIndent, -tabWidth / 2)
       parts.push(`{\\listtext ${listText ?? escapeRTFText(formatting.listText ?? "")}\\tab}`)
       parts.push(`\\ls${list.index}`)
       parts.push(`\\ilvl${listLevel}`)

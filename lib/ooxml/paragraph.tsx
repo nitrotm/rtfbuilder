@@ -178,7 +178,7 @@ export function generateParagraph(
           <w:numId w:val={numberingId(model, element.formatting.listAlias, geometry.sectionIndex)} />
         </w:numPr>
       )
-      indent.firstLine = toTwip(formatting.firstLineIndent) - toTwip(tabWidth / 2)
+      indent.firstLine = toTwip(formatting.firstLineIndent) + toTwip(level?.firstLineIndent, -tabWidth / 2)
     }
   }
   formattingChildren.push(

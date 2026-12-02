@@ -6,8 +6,8 @@ import { ListBuilder, ListItemBuilder } from "../builder/list"
 import { ParagraphBuilder } from "../builder/paragraph"
 import { SectionBuilder } from "../builder/section"
 import { TableBuilder, TableRowBuilder } from "../builder/table"
-import { RTFCharacterFormatting, RTFPictureData } from "../types"
-import { createPictureDataFromImage, pt } from "../utils"
+import { RTFCharacterFormatting, RTFListLevel, RTFNumberFormat, RTFPictureData } from "../types"
+import { createPictureDataFromImage, isNumberFormat, pt } from "../utils"
 
 // paragraph styles
 export const HTML_STYLE_H1 = "heading 1"
@@ -476,12 +476,45 @@ function elementChildren(el: ChildNode, ...names: string[]): Element[] {
   return Array.from(el.childNodes).filter((child): child is Element => child.nodeType === ELEMENT_NODE && names.includes(child.nodeName.toLowerCase()))
 }
 
-/** List: one list definition per ul or ol element, with its format (and start number for ol) */
+/** Number formats of the type attribute of ol elements */
+const LIST_TYPE_FORMATS: Record<string, RTFNumberFormat> = { "1": "decimal", a: "lowerLetter", A: "upperLetter", i: "lowerRoman", I: "upperRoman" }
+
+/** List formats and bullets of the list-style-type property */
+const LIST_STYLE_TYPES: Record<string, Pick<RTFListLevel, "format" | "bullet">> = {
+  decimal: { format: "decimal" },
+  "lower-roman": { format: "lowerRoman" },
+  "upper-roman": { format: "upperRoman" },
+  "lower-alpha": { format: "lowerLetter" },
+  "lower-latin": { format: "lowerLetter" },
+  "upper-alpha": { format: "upperLetter" },
+  "upper-latin": { format: "upperLetter" },
+  disc: { format: "bullet", bullet: { char: "\u2022" } },
+  circle: { format: "bullet", bullet: { char: "\u25E6" } },
+  square: { format: "bullet", bullet: { char: "\u25AA" } },
+  none: { format: "none" },
+}
+
+/** Format (and bullet) of a list from its list-style-type style, or its type attribute for ol (none when neither is known) */
+function listStyle(el: Element, ordered: boolean): Pick<RTFListLevel, "format" | "bullet"> | undefined {
+  const styleType = el
+    .getAttribute("style")
+    ?.match(/(?:^|;)\s*list-style(?:-type)?\s*:\s*([a-z-]+)/i)?.[1]
+    ?.toLowerCase()
+  const type = el.getAttribute("type") ?? ""
+
+  if (styleType !== undefined && styleType in LIST_STYLE_TYPES) {
+    return LIST_STYLE_TYPES[styleType]
+  }
+  return ordered && type in LIST_TYPE_FORMATS ? { format: LIST_TYPE_FORMATS[type] } : undefined
+}
+
+/** List: one list definition per ul or ol element, with its format (from type or list-style-type) and start number */
 async function visitListElement(el: Element, list: ListBuilder) {
   const ordered = el.nodeName.toLowerCase() === "ol"
   const start = parseInt(el.getAttribute("start") ?? "", 10)
+  const style = listStyle(el, ordered) ?? { format: ordered ? "decimal" : "bullet" }
 
-  list.level(list.baseLevel, { format: ordered ? "decimal" : "bullet", ...(ordered && Number.isFinite(start) && start >= 0 ? { startAt: start } : {}) })
+  list.level(list.baseLevel, { ...style, ...(isNumberFormat(style.format) && Number.isFinite(start) && start >= 0 ? { startAt: start } : {}) })
   for (const itemEl of elementChildren(el, "li")) {
     await visitListItemElement(itemEl, list.newItem())
   }

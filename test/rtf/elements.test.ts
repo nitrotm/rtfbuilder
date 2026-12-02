@@ -709,6 +709,74 @@ describe("lists", () => {
     expect(plainText(rtf)).toBe("item\ncontinued")
   })
 
+  it("writes number formats as \\levelnfc with their level text, and numbers the items in that format", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withList((l) => {
+          l.custom("lowerRoman", "upperLetter", "upperRoman", "lowerLetter")
+          l.withItem((i) => i.withText("one"))
+          l.withItem((i) => {
+            i.withText("two")
+            i.withItem((j) => j.withText("two-a"))
+            i.withItem((j) => j.withText("two-b"))
+          })
+        })
+      )
+    )
+    const levels = findGroups(rtf, "listlevel")
+
+    expect(levels.slice(0, 4).map((level) => controlWords(level)[1])).toEqual(["\\levelnfc2", "\\levelnfc3", "\\levelnfc1", "\\levelnfc4"])
+    expect(rtf).toContain("{\\leveltext\\'02\\'00.;}{\\levelnumbers\\'01;}")
+    expect(rtf).toContain("{\\leveltext\\'02\\'01.;}{\\levelnumbers\\'01;}")
+    expect(listTexts(rtf)).toEqual(["i.\t", "ii.\t", "A.\t", "B.\t"])
+  })
+
+  it("writes level text templates with the numbers of the levels they reference", () => {
+    const rtf = rtfOf(
+      section((s) =>
+        s.body.withList((l) => {
+          l.levels({ format: "decimal" }, { format: "lowerLetter", text: "%1.%2)" }, { format: "decimal", text: "(%3;)" })
+          l.withItem((i) => {
+            i.withText("one")
+            i.withItem((j) => j.withText("one-a"))
+            i.withItem((j) => {
+              j.withText("one-b")
+              j.withItem((k) => k.withText("deep"))
+            })
+          })
+        })
+      )
+    )
+
+    expect(rtf).toContain("{\\leveltext\\'04\\'00.\\'01);}{\\levelnumbers\\'01\\'03;}")
+    expect(rtf).toContain("{\\leveltext\\'04(\\'02\\'3b);}{\\levelnumbers\\'02;}")
+    expect(listTexts(rtf)).toEqual(["1.\t", "1.a)\t", "1.b)\t", "(1;)\t"])
+  })
+
+  it("writes a custom bullet with its font in the level and in the list text", () => {
+    const rtf = rtfOf(
+      doc((b) => {
+        b.withFont("symbol", { name: "Symbol", family: "tech" })
+        b.withSection((s) =>
+          s.body.withList((l) => l.level(0, { format: "bullet", bullet: { char: "\uf0b7", fontAlias: "symbol" } }).withItem((i) => i.withText("x")))
+        )
+      })
+    )
+    const level = findGroups(rtf, "listlevel")[0]
+
+    expect(rtf).toContain("{\\leveltext\\'01\\u-3913?;}{\\levelnumbers;}")
+    expect(controlWords(level)).toContain("\\f1")
+    expect(controlWords(findGroups(rtf, "listtext")[0])).toEqual(["\\listtext", "\\f1", "\\u-3913", "\\tab"])
+  })
+
+  it("indents list items by the first line indent of their level", () => {
+    const rtf = rtfOf(
+      section((s) => s.body.withList((l) => l.levels({ format: "decimal", text: "%1.", firstLineIndent: pt(-30) }).withItem((i) => i.withText("x"))))
+    )
+
+    expect(bodyWords(rtf)).toEqual(expect.arrayContaining(["\\fi-600", "\\li720"]))
+  })
+
   it("references each list by its own override number", () => {
     const rtf = rtfOf(
       section((s) => {

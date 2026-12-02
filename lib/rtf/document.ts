@@ -11,7 +11,7 @@ import {
   RTFTypographySettings,
   RTFViewSettings,
 } from "../types"
-import { toTwip } from "../utils"
+import { listLevelBullet, listLevelText, toTwip } from "../utils"
 
 import { RTFGenerationOptions } from "."
 import { escapeRTFText, generateTimestamp } from "./base"
@@ -160,6 +160,34 @@ export function generateListTable(model: RichTextDocumentModel): string {
   return parts.join("")
 }
 
+/** Two hex digits of a byte */
+function hexByte(value: number): string {
+  return value.toString(16).padStart(2, "0")
+}
+
+/**
+ * \leveltext and \levelnumbers of a number text: the length, then the characters with \'0k for the number of level k+1 (%k+1),
+ * and the 1-based positions of the numbers in the text
+ */
+export function encodeLevelText(text: string): string {
+  const characters: string[] = []
+  const numbers: number[] = []
+
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "%" && /[1-9]/.test(text[i + 1] ?? "")) {
+      characters.push(`\\'${hexByte(parseInt(text[i + 1]) - 1)}`)
+      numbers.push(characters.length)
+      i++
+    } else if (text[i] === ";") {
+      // the text ends with a semicolon, which some readers look for instead of counting characters
+      characters.push("\\'3b")
+    } else {
+      characters.push(escapeRTFText(text[i]))
+    }
+  }
+  return `{\\leveltext\\'${hexByte(characters.length)}${characters.join("")};}{\\levelnumbers${numbers.map((n) => `\\'${hexByte(n)}`).join("")};}`
+}
+
 /** Generate a single list level */
 export function generateListLevel(model: RichTextDocumentModel, level: RTFListLevel, levelIndex: number): string {
   const parts = []
@@ -167,6 +195,10 @@ export function generateListLevel(model: RichTextDocumentModel, level: RTFListLe
   // Number format
   const formatMap: Record<RTFListLevel["format"], number> = {
     decimal: 0,
+    upperRoman: 1,
+    lowerRoman: 2,
+    upperLetter: 3,
+    lowerLetter: 4,
     bullet: 23,
     none: 255,
   }
@@ -182,30 +214,15 @@ export function generateListLevel(model: RichTextDocumentModel, level: RTFListLe
   // Follow character
   parts.push(`\\levelstartat${level.startAt ?? 1}`)
 
-  // Level text - this defines what appears for the number/bullet
-  switch (level.format) {
-    case "decimal":
-      parts.push(`{\\leveltext\\'02\\'0${levelIndex}.;}`)
-      parts.push(`{\\levelnumbers\\'01;}`)
-      break
-    case "bullet":
-      if (levelIndex === 0) {
-        parts.push(`{\\leveltext\\'01\\u8226 \\'b7;}`)
-      } else if (levelIndex === 1) {
-        parts.push(`{\\leveltext\\'01\\u9702 \\'b7;}`)
-      } else if (levelIndex === 2) {
-        parts.push(`{\\leveltext\\'01\\u9642 \\'b7;}`)
-      } else if (levelIndex === 3) {
-        parts.push(`{\\leveltext\\'01\\u9643 \\'b7;}`)
-      } else {
-        parts.push(`{\\leveltext\\'01\\u8226 \\'b7;}`)
-      }
-      parts.push(`{\\levelnumbers;}`)
-      break
-    case "none":
-      parts.push(`{\\leveltext\\'01;}`)
-      parts.push(`{\\levelnumbers;}`)
-      break
+  // Level text - what appears for the number or bullet (the default bullets with a middle dot for readers without unicode)
+  if (level.format === "bullet" && level.text === undefined && level.bullet?.char === undefined) {
+    parts.push(`{\\leveltext\\'01\\u${listLevelBullet(level, levelIndex).charCodeAt(0)} \\'b7;}`)
+    parts.push(`{\\levelnumbers;}`)
+  } else {
+    parts.push(encodeLevelText(listLevelText(level, levelIndex)))
+  }
+  if (level.format === "bullet" && level.bullet?.fontAlias !== undefined) {
+    parts.push(`\\f${model.fontRegistry.index(level.bullet.fontAlias)}`)
   }
 
   // Text position and indentation

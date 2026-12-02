@@ -16,7 +16,7 @@ import {
 } from "./base"
 import { generateSection } from "./section"
 import { RTFFont, RTFListLevel, RTFPageSetup, RTFViewSettings } from "../types"
-import { pt, toHalfPoint, toTwip } from "../utils"
+import { listLevelText, pt, toHalfPoint, toTwip } from "../utils"
 import { generateCharacterStyles } from "./character"
 import { generateParagraph, generateParagraphProperties } from "./paragraph"
 
@@ -344,6 +344,10 @@ export function generateNumbering(model: OOXMLDocumentModel): string {
       const numFmtMap: Record<RTFListLevel["format"], string> = {
         none: "none",
         decimal: "decimal",
+        lowerRoman: "lowerRoman",
+        upperRoman: "upperRoman",
+        lowerLetter: "lowerLetter",
+        upperLetter: "upperLetter",
         bullet: "bullet",
       }
 
@@ -352,25 +356,10 @@ export function generateNumbering(model: OOXMLDocumentModel): string {
         levelChildren.push(<w:lvlRestart w:val={level.restartAfterLevel} />)
       }
 
-      switch (level.format) {
-        case "decimal":
-          levelChildren.push(<w:lvlText w:val={`%${levelIndex + 1}.`} />)
-          break
-        case "bullet":
-          if (levelIndex === 0) {
-            levelChildren.push(<w:lvlText w:val="&#x2022;" />)
-          } else if (levelIndex === 1) {
-            levelChildren.push(<w:lvlText w:val="&#x25E6;" />)
-          } else if (levelIndex === 2) {
-            levelChildren.push(<w:lvlText w:val="&#x25AA;" />)
-          } else if (levelIndex === 3) {
-            levelChildren.push(<w:lvlText w:val="&#x25AB;" />)
-          } else {
-            levelChildren.push(<w:lvlText w:val="&#x2022;" />)
-          }
-          break
-        case "none":
-          break
+      const levelText = listLevelText(level, levelIndex)
+
+      if (levelText !== "" || level.text !== undefined) {
+        levelChildren.push(<w:lvlText w:val={levelText} />)
       }
 
       const alignMap: Record<Exclude<RTFListLevel["justification"], undefined>, string> = {
@@ -381,11 +370,15 @@ export function generateNumbering(model: OOXMLDocumentModel): string {
 
       levelChildren.push(<w:lvlJc w:val={alignMap[level.justification || "left"]} />)
       levelChildren.push(<w:pPr>{formattingChildren}</w:pPr>)
-      // levelChildren.push(
-      //   <w:rPr>
-      //     <w:rFonts w:ascii="Symbol" w:hAnsi="Symbol" w:cs="Symbol" w:hint="default" />
-      //   </w:rPr>
-      // )
+      if (level.format === "bullet" && level.bullet?.fontAlias !== undefined) {
+        const font = model.fontRegistry.get(level.bullet.fontAlias).item.name
+
+        levelChildren.push(
+          <w:rPr>
+            <w:rFonts w:ascii={font} w:hAnsi={font} w:cs={font} w:hint="default" />
+          </w:rPr>
+        )
+      }
 
       levels.push(<w:lvl w:ilvl={levelIndex}>{levelChildren}</w:lvl>)
     })

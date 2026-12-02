@@ -190,6 +190,31 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
         /exceeds maximum value of 32767/,
       ],
       [
+        "an unknown number format",
+        (b) => b.withSection((s) => s.body.withList((l) => l.levels({ format: "hex" as never }))),
+        /List "li1" level 0: Format must be "decimal"/,
+      ],
+      [
+        "a level text referencing a deeper level",
+        (b) => b.withSection((s) => s.body.withList((l) => l.levels({ format: "decimal" }, { format: "decimal", text: "%1.%3." }))),
+        /List "li1" level 1: Number text "%1.%3." references level 3, below this level \(2\)/,
+      ],
+      [
+        "a level text longer than 255 characters",
+        (b) => b.withSection((s) => s.body.withList((l) => l.levels({ format: "decimal", text: "x".repeat(256) }))),
+        /Number text cannot exceed 255 characters/,
+      ],
+      [
+        "a bullet of two characters",
+        (b) => b.withSection((s) => s.body.withList((l) => l.levels({ format: "bullet", bullet: { char: "->" } }))),
+        /Bullet must be a single character, got "->"/,
+      ],
+      [
+        "an unknown bullet font",
+        (b) => b.withSection((s) => s.body.withList((l) => l.levels({ format: "bullet", bullet: { char: "*", fontAlias: "nope" } }))),
+        /Bullet font "nope" not found/,
+      ],
+      [
         "a restart level deeper than the level",
         (b) => b.withSection((s) => s.body.withList((l) => l.levels({ format: "decimal", restartAfterLevel: 1 }))),
         /Restart after level 1 cannot be greater than current level 0/,

@@ -700,6 +700,23 @@ describe.each(DOMS)("createBuilderFromSimpleHtml ($name)", (dom) => {
       expect(model.listRegistry.get(paragraphs(model)[0].formatting.listAlias!).item.levels[0].startAt).toBe(3)
     })
 
+    it.each([
+      ['<ol type="a" start="2">', { format: "lowerLetter", startAt: 2 }],
+      ['<ol type="I">', { format: "upperRoman" }],
+      ['<ol type="1">', { format: "decimal" }],
+      ['<ol style="list-style-type: lower-roman" type="A">', { format: "lowerRoman" }],
+      ['<ol style="color: red; list-style-type: upper-latin">', { format: "upperLetter" }],
+      ['<ul style="list-style-type: square">', { format: "bullet", bullet: { char: "\u25AA" } }],
+      ['<ul style="list-style: circle">', { format: "bullet", bullet: { char: "\u25E6" } }],
+      ['<ul style="list-style-type: none">', { format: "none" }],
+      ['<ul type="a">', { format: "bullet" }],
+    ])("maps the list format of %s", async (open, level) => {
+      const close = open.startsWith("<ol") ? "</ol>" : "</ul>"
+      const model = await convert(dom, `${open}<li>x</li>${close}`)
+
+      expect(model.listRegistry.get(paragraphs(model)[0].formatting.listAlias!).item.levels[0]).toEqual(level)
+    })
+
     it("writes task list check boxes as ballot boxes", async () => {
       const model = await convert(dom, '<ul><li><input type="checkbox" checked disabled> done</li><li><input type="checkbox" disabled> todo</li></ul>')
 

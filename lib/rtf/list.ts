@@ -1,5 +1,8 @@
 import { RichTextDocumentModel } from "../document"
 import { RTFColumnBreakElement, RTFElement, RTFListLevel, RTFParagraphElement } from "../types"
+import { expandListLevelText } from "../utils"
+
+import { escapeRTFText } from "./base"
 
 /** Bullet of each list level (the last one repeats), as written by \leveltext, with its fallback for readers without unicode */
 const BULLETS: { code: number; fallback: string }[] = [
@@ -14,19 +17,22 @@ export function levelBullet(levelIndex: number): { code: number; fallback: strin
   return levelIndex < BULLETS.length ? BULLETS[levelIndex] : BULLETS[0]
 }
 
-/** RTF text of the number or bullet of a list item, like its list level displays it (\leveltext) */
-export function listItemText(level: RTFListLevel | undefined, levelIndex: number, value: number): string {
-  switch (level?.format ?? "bullet") {
-    case "decimal":
-      return `${value}.`
-    case "bullet": {
-      const bullet = levelBullet(levelIndex)
+/**
+ * RTF text of the number or bullet of a list item, like its list level displays it (\leveltext), from the numbers of the levels
+ * (values, by level)
+ */
+export function listItemText(model: RichTextDocumentModel, levels: RTFListLevel[], levelIndex: number, values: (number | undefined)[]): string {
+  const level = levels[levelIndex] as RTFListLevel | undefined
 
-      return `\\u${bullet.code}${bullet.fallback}`
-    }
-    default:
-      return ""
+  if ((level?.format ?? "bullet") === "bullet" && level?.text === undefined && level?.bullet?.char === undefined) {
+    const bullet = levelBullet(levelIndex)
+
+    return `\\u${bullet.code}${bullet.fallback}`
   }
+
+  const text = escapeRTFText(expandListLevelText(levels, levelIndex, values))
+
+  return level?.format === "bullet" && level.bullet?.fontAlias !== undefined ? `\\f${model.fontRegistry.index(level.bullet.fontAlias)} ${text}` : text
 }
 
 /** RTF text of the number or bullet of each list item of the document (for \listtext), computed by renderers */
@@ -64,7 +70,7 @@ export function computeListTexts(model: RichTextDocumentModel): WeakMap<RTFParag
           }
           values[levelIndex] = values[levelIndex] === undefined ? (levels[levelIndex]?.startAt ?? 1) : values[levelIndex] + 1
           counters.set(list.index, values)
-          texts.set(element, listItemText(levels[levelIndex], levelIndex, values[levelIndex]))
+          texts.set(element, listItemText(model, levels, levelIndex, values))
           break
         }
         case "container":
@@ -107,5 +113,5 @@ export function listTextOf(model: RichTextDocumentModel, element: RTFParagraphEl
   const levels = model.listRegistry.get(element.formatting.listAlias!).item.levels || []
   const levelIndex = element.formatting.listLevel || 0
 
-  return listItemText(levels[levelIndex], levelIndex, levels[levelIndex]?.startAt ?? 1)
+  return listItemText(model, levels, levelIndex, [])
 }

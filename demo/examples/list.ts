@@ -14,6 +14,7 @@ builder.withColor("gray", { red: 128, green: 128, blue: 128 })
 builder.withFont("arial", { name: "Arial", family: "swiss" })
 builder.withFont("times", { name: "Times New Roman", family: "roman" })
 builder.withFont("courier", { name: "Courier New", family: "modern" })
+builder.withFont("wingdings", { name: "Wingdings", family: "decor", charset: 2 })
 
 // Create a new section
 builder.withSection((section) => {
@@ -228,6 +229,49 @@ builder.withSection((section) => {
       .withText(
         "Final long item: Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo."
       )
+  })
+
+  section.body.withHeading("7. Numbering Formats", 1)
+  section.body.withText("Roman numbers with letters below them:").closeParagraph()
+  section.body.withList((list) => {
+    list.custom("upperRoman", "lowerLetter", "lowerRoman")
+    list.withItem((item) => {
+      item.withText("Introduction")
+      item.withItem((sub) => sub.withText("Purpose"))
+      item.withItem((sub) => {
+        sub.withText("Scope")
+        sub.withItem((deep) => deep.withText("In scope"))
+        sub.withItem((deep) => deep.withText("Out of scope"))
+      })
+    })
+    list.withItem((item) => item.withText("Conclusion"))
+  })
+
+  section.body.withText("Legal numbering, with the numbers of the parent levels:").closeParagraph()
+  section.body.withList((list) => {
+    list.levels(
+      { format: "decimal", text: "%1." },
+      { format: "decimal", text: "%1.%2.", leftIndent: pt(54), firstLineIndent: pt(-27) },
+      { format: "decimal", text: "%1.%2.%3.", leftIndent: pt(90), firstLineIndent: pt(-36) }
+    )
+    list.withItem((item) => {
+      item.withText("Definitions")
+      item.withItem((sub) => sub.withText("Parties"))
+      item.withItem((sub) => {
+        sub.withText("Terms")
+        sub.withItem((deep) => deep.withText("Effective date"))
+      })
+    })
+    list.withItem((item) => item.withText("Obligations"))
+  })
+
+  section.body.withText("Custom bullets (a dash, and a check mark from a symbol font):").closeParagraph()
+  section.body.withList((list) => {
+    list.levels({ format: "bullet", bullet: { char: "\u2013" } }, { format: "bullet", bullet: { char: "\uf0fc", fontAlias: "wingdings" } })
+    list.withItem((item) => {
+      item.withText("Dashed item")
+      item.withItem((sub) => sub.withText("Checked sub-item"))
+    })
   })
 })
 

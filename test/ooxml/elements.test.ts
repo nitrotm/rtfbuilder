@@ -567,6 +567,46 @@ describe("ooxml elements", () => {
       expect(numIds).toEqual(["1", "2"])
     })
 
+    it("writes number formats, level text templates and bullet fonts", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withFont("symbol", { name: "Symbol", family: "tech" })
+          b.withSection((s) =>
+            s.body.withList((l) =>
+              l
+                .levels(
+                  { format: "upperRoman" },
+                  { format: "lowerLetter", text: "%1.%2)" },
+                  { format: "bullet", bullet: { char: "\uf0b7", fontAlias: "symbol" } },
+                  { format: "none" }
+                )
+                .withItem((i) => i.withText("x"))
+            )
+          )
+        })
+      )
+      const lvls = children(els(docx.xml("word/numbering.xml"), "w:abstractNum")[0], "w:lvl")
+
+      expect(lvls.map((lvl) => [attr(el(lvl, "w:numFmt"), "w:val"), children(lvl, "w:lvlText")[0] ? attr(el(lvl, "w:lvlText"), "w:val") : null])).toEqual([
+        ["upperRoman", "%1."],
+        ["lowerLetter", "%1.%2)"],
+        ["bullet", "\uf0b7"],
+        ["none", null],
+      ])
+      expect(childNames(lvls[2]).slice(-2)).toEqual(["pPr", "rPr"])
+      expect(["w:ascii", "w:hAnsi", "w:cs", "w:hint"].map((name) => attr(el(lvls[2], "w:rFonts"), name))).toEqual(["Symbol", "Symbol", "Symbol", "default"])
+      expect(children(lvls[0], "w:rPr")).toHaveLength(0)
+    })
+
+    it("indents list items by the first line indent of their level", () => {
+      const docx = renderDocx(
+        section((s) => s.body.withList((l) => l.levels({ format: "decimal", firstLineIndent: pt(-30) }).withItem((i) => i.withText("x"))))
+      )
+      const p = els(docx.xml("word/document.xml"), "w:p").find((p) => paragraphText(p) === "x")!
+
+      expect(attr(el(p, "w:ind"), "w:hanging")).toBe("600")
+    })
+
     it("writes the level formats and texts", () => {
       const docx = renderDocx(
         section((s) => {

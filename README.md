@@ -177,13 +177,19 @@ Create bulleted or numbered lists:
 
 ```typescript
 section.body.withList((list) => {
-  list.simple("bullet"); // or 'decimal', 'lowerRoman', etc.
+  list.simple("bullet"); // or "decimal", "lowerRoman", "upperRoman", "lowerLetter", "upperLetter", "none"
 
   list.withItem((item) => item.withText("First item"));
   list.withItem((item) => {
     item.withText("Second item with nested list");
     item.withItem((nested) => nested.withText("Nested item"));
   });
+});
+
+// legal numbering (%1-%9 are the numbers of levels 1-9) and custom bullets
+section.body.withList((list) => {
+  list.levels({ format: "decimal" }, { format: "decimal", text: "%1.%2." }, { format: "bullet", bullet: { char: "\u2013" } });
+  list.withItem((item) => item.withText("1.").withItem((nested) => nested.withText("1.1.")));
 });
 ```
 

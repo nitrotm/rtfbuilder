@@ -392,7 +392,30 @@ export function validateListEntry(model: RichTextDocumentModel, alias: string, v
 /**
  * Validate list level entry
  */
-export function validateListLevelEntry(_model: RichTextDocumentModel, level: number, value: RTFListLevel): void {
+export function validateListLevelEntry(model: RichTextDocumentModel, level: number, value: RTFListLevel): void {
+  // Validate the number format, number text and bullet
+  if (!["decimal", "lowerRoman", "upperRoman", "lowerLetter", "upperLetter", "bullet", "none"].includes(value.format)) {
+    throw new Error(`Format must be "decimal", "lowerRoman", "upperRoman", "lowerLetter", "upperLetter", "bullet" or "none", got ${value.format}`)
+  }
+  if (value.text !== undefined) {
+    if (value.text.length > 255) {
+      throw new Error(`Number text cannot exceed 255 characters, got ${value.text.length}`)
+    }
+    for (const match of value.text.matchAll(/%([1-9])/g)) {
+      if (parseInt(match[1]) > level + 1) {
+        throw new Error(`Number text "${value.text}" references level ${match[1]}, below this level (${level + 1})`)
+      }
+    }
+  }
+  if (value.bullet !== undefined) {
+    if (Array.from(value.bullet.char ?? "").length !== 1) {
+      throw new Error(`Bullet must be a single character, got "${value.bullet.char}"`)
+    }
+    if (value.bullet.fontAlias !== undefined && !model.fontRegistry.has(value.bullet.fontAlias)) {
+      throw new Error(`Bullet font "${value.bullet.fontAlias}" not found.`)
+    }
+  }
+
   // Validate startAt (must be positive integer)
   if (value.startAt !== undefined) {
     if (!Number.isInteger(value.startAt) || value.startAt < 0) {

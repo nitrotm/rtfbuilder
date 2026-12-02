@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 
 import { RTFSize } from "../../lib"
-import { cm, inch, mm, pt, px, toEighthPoint, toHalfPoint, toMm, toPoint, toTwip } from "../../lib/utils"
+import { cm, formatNumber, inch, mm, pt, px, toEighthPoint, toHalfPoint, toMm, toPoint, toTwip } from "../../lib/utils"
 
 const BAD_UNIT = { unit: "em", value: 1 } as unknown as RTFSize
 
@@ -138,6 +138,23 @@ describe("toEighthPoint", () => {
 
   it("rejects unknown units", () => {
     expect(() => toEighthPoint(BAD_UNIT)).toThrow("Invalid font size unit: em")
+  })
+})
+
+describe("formatNumber", () => {
+  it.each([
+    [1, "decimal", "1"],
+    [42, "decimal", "42"],
+    [4, "lowerRoman", "iv"],
+    [1994, "upperRoman", "MCMXCIV"],
+    [0, "lowerRoman", "0"],
+    [1, "lowerLetter", "a"],
+    [26, "upperLetter", "Z"],
+    [27, "lowerLetter", "aa"],
+    [28, "lowerLetter", "bb"],
+    [53, "upperLetter", "AAA"],
+  ] as const)("formats %i as %s: %s", (value, format, text) => {
+    expect(formatNumber(value, format)).toBe(text)
   })
 })
 

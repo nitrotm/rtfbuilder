@@ -277,6 +277,29 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
     expect(xsdProblems(docx)).toEqual([])
   })
 
+  it("validates number formats, level text templates and bullet fonts", () => {
+    const docx = renderDocx(
+      doc((b) => {
+        b.withFont("symbol", { name: "Symbol", family: "tech" })
+        b.withSection((s) =>
+          s.body.withList((l) =>
+            l
+              .levels(
+                { format: "lowerRoman" },
+                { format: "upperLetter", text: "%1.%2." },
+                { format: "bullet", bullet: { char: "\uf0b7", fontAlias: "symbol" } },
+                { format: "upperRoman" },
+                { format: "lowerLetter" }
+              )
+              .withItem((i) => i.withText("x"))
+          )
+        )
+      })
+    )
+
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
   it("validates cropped pictures", () => {
     const docx = renderDocx(section((s) => s.body.withPicture(PNG_PICTURE, { ...SIZE, cropLeft: 2, cropRight: 1, cropTop: 3, cropBottom: 4 }).closeParagraph()))
 

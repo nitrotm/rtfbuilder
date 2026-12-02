@@ -132,10 +132,15 @@ export type RTFFont = {
   falt?: string // Font alternate name
 }
 
+/** Number format of list levels (\levelnfcN, w:numFmt) */
+export type RTFNumberFormat = "decimal" | "lowerRoman" | "upperRoman" | "lowerLetter" | "upperLetter"
+
 /** List level definition - use Partial<RTFListLevelSettings> when optional */
 export type RTFListLevel = {
   // Level numbering
-  format: "decimal" | "bullet" | "none"
+  format: RTFNumberFormat | "bullet" | "none" // \levelnfcN - numbers (1, i, I, a, A), a bullet or nothing
+  text?: string // \leveltext - number text with %1-%9 for the numbers of levels 1-9, e.g. "%1.%2." (default: "%N." with the level's own number)
+  bullet?: { char: string; fontAlias?: string } // bullet character and font (default: • ◦ ▪ ▫ by level, in the paragraph font)
   justification?: "left" | "center" | "right" // \leveljcN - Number/bullet alignment (0=left, 1=center, 2=right)
   startAt?: number // \levelstartatN - Starting number for this level (default: 1)
   restartAfterLevel?: number // w:lvlRestart - Restart numbering after this 1-based level (0=never, 1=level 1, etc.; default: after any higher level)
