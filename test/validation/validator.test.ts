@@ -117,8 +117,9 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
 
   describe("rejects invalid resources", () => {
     it.each<[string, (b: RichTextDocumentBuilder) => void, RegExp]>([
-      ["a color component above 255", (b) => b.withColor("x", { red: 300, green: 0, blue: 0 }), /Color component must be between 0-255/],
-      ["a negative color component", (b) => b.withColor("x", { red: 0, green: -1, blue: 0 }), /Color component must be between 0-255/],
+      ["a color component above 255", (b) => b.withColor("x", { red: 300, green: 0, blue: 0 }), /Color component must be an integer between 0-255/],
+      ["a negative color component", (b) => b.withColor("x", { red: 0, green: -1, blue: 0 }), /Color component must be an integer between 0-255/],
+      ["a fractional color component", (b) => b.withColor("x", { red: 0, green: 0, blue: 0.5 }), /Color component must be an integer between 0-255/],
       ["an empty font name", (b) => b.withFont("f", { name: "", family: "nil" }), /Font name cannot be empty/],
       [
         "a font name longer than 64 characters",
@@ -378,7 +379,7 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
       expect(() => validate(builder)).not.toThrow()
     })
 
-    it.fails("bug: a NaN color component is accepted", () => {
+    it("rejects a NaN color component", () => {
       expect(() => validate(doc((b) => b.withColor("x", { red: NaN, green: 0, blue: 0 })))).toThrow(/Color component/)
     })
 

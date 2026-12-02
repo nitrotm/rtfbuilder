@@ -261,8 +261,10 @@ export function validateVariableEntry(_model: RichTextDocumentModel, name: strin
  */
 export function validateColorEntry(_model: RichTextDocumentModel, _alias: string, value: RTFColor): void {
   // Range validation (RTF specification: 0-255 for 8-bit RGB)
-  if (value.red < 0 || value.red > 255 || value.green < 0 || value.green > 255 || value.blue < 0 || value.blue > 255) {
-    throw new Error(`Color component must be between 0-255, got red=${value.red} green=${value.green} blue=${value.blue}`)
+  const valid = (component: number) => Number.isInteger(component) && component >= 0 && component <= 255
+
+  if (!valid(value.red) || !valid(value.green) || !valid(value.blue)) {
+    throw new Error(`Color component must be an integer between 0-255, got red=${value.red} green=${value.green} blue=${value.blue}`)
   }
 }
 
