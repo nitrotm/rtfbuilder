@@ -33,7 +33,7 @@ export function inch(value: number): RTFSize {
 }
 
 /**
- * Create RTFSize from millimeters
+ * Create RTFSize from CSS pixels (96 px = 1 inch)
  */
 export function px(value: number): RTFSize {
   return { unit: "px", value }
@@ -66,6 +66,8 @@ export function toTwip(dimension: RTFSize | undefined, defaultValue: number = 0)
       return Math.round(value * 20)
     case "in":
       return Math.round(value * 1440)
+    case "px":
+      return Math.round(value * 15) // 1 px = 1/96 inch
     default:
       throw new Error(`Invalid dimension unit: ${unit as string}`)
   }
@@ -97,6 +99,8 @@ export function toMm(dimension: RTFSize | undefined, defaultValue: number = 0): 
       return value * 0.352777778 // 1 point = 0.352777778 mm
     case "in":
       return value * 25.4 // 1 inch = 25.4 mm
+    case "px":
+      return (value * 25.4) / 96 // 1 px = 1/96 inch
     default:
       throw new Error(`Invalid dimension unit: ${unit as string}`)
   }
@@ -128,6 +132,8 @@ export function toPoint(dimension: RTFSize | undefined, defaultValue: number = 0
       return Math.round(value)
     case "in":
       return Math.round(value * 72) // 1 inch = 72 points
+    case "px":
+      return Math.round(value * 0.75) // 1 px = 0.75 points
     default:
       throw new Error(`Invalid font size unit: ${unit as string}`)
   }
@@ -159,6 +165,8 @@ export function toHalfPoint(dimension: RTFSize | undefined, defaultValue: number
       return Math.round(value * 2) // 1 point = 2 half-points
     case "in":
       return Math.round(value * 144) // 1 inch = 144 half-points
+    case "px":
+      return Math.round(value * 1.5) // 1 px = 1.5 half-points
     default:
       throw new Error(`Invalid font size unit: ${unit as string}`)
   }
@@ -190,6 +198,8 @@ export function toEighthPoint(dimension: RTFSize | undefined, defaultValue: numb
       return Math.round(value * 8) // 1 point = 8 one-eighth of a points
     case "in":
       return Math.round(value * 576) // 1 inch = 576 one-eighth of a points
+    case "px":
+      return Math.round(value * 6) // 1 px = 6 one-eighth of a points
     default:
       throw new Error(`Invalid font size unit: ${unit as string}`)
   }

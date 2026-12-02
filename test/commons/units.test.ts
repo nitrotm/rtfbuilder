@@ -148,7 +148,7 @@ describe("known bugs", () => {
     expect(toEighthPoint(cm(1))).toBe(227)
   })
 
-  it.fails("bug: px() sizes are rejected by every converter", () => {
+  it("px() sizes convert at 96 px per inch", () => {
     // CSS pixels: 96 px = 1 inch
     expect(toTwip(px(96))).toBe(1440)
     expect(toMm(px(96))).toBeCloseTo(25.4, 6)
