@@ -37,7 +37,7 @@ export function validateCharacterFormatting(model: RichTextDocumentModel, format
   validateRTFSize(formatting.characterSpacing, "characterSpacing", true, true)
   if (formatting.horizontalScaling !== undefined) {
     if (formatting.horizontalScaling < 0.2 || formatting.horizontalScaling > 2.0) {
-      throw new Error(`Horizontal scaling must be between 20-200 percent, got ${formatting.horizontalScaling}`)
+      throw new Error(`Horizontal scaling must be a ratio between 0.2 and 2.0 (20-200%), got ${formatting.horizontalScaling}`)
     }
   }
 

@@ -252,7 +252,7 @@ export type RTFCharacterFormatting = {
   fontSize: RTFSize // \fsN - Font size in half-points (e.g., 24 = 12pt)
   kerning: RTFSize // \kerningN - Minimum font size for kerning in half-points (0=off)
   characterSpacing: RTFSize // \expndtwN - Character spacing (positive expands, negative compresses)
-  horizontalScaling: number // \charscalexN - Character width scaling percentage (default 100)
+  horizontalScaling: number // \charscalexN - Character width scaling ratio, 0.2-2.0 (default 1 = 100%)
   colorAlias: string // \cfN - Reference to text color by alias
   highlightColorAlias: string // \highlightN - Reference to highlight color by alias
   bold: boolean // \b

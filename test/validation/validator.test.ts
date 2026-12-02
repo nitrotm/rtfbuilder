@@ -330,8 +330,10 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
   })
 
   describe("known bugs", () => {
-    it.fails("bug: horizontalScaling is validated as a ratio but typed as a percentage (100 is rejected)", () => {
-      expect(() => validate(chunk((p) => p.withChunk((c) => c.text("x").horizontalScaling(100))))).not.toThrow()
+    it("horizontalScaling is a ratio: 1 and 1.5 are accepted, 100 is rejected", () => {
+      expect(() => validate(chunk((p) => p.withChunk((c) => c.text("x").horizontalScaling(1))))).not.toThrow()
+      expect(() => validate(chunk((p) => p.withChunk((c) => c.text("x").horizontalScaling(1.5))))).not.toThrow()
+      expect(() => validate(chunk((p) => p.withChunk((c) => c.text("x").horizontalScaling(100))))).toThrow(/Horizontal scaling must be a ratio/)
     })
 
     it.fails("bug: a character referencing an unregistered comment is accepted", () => {
