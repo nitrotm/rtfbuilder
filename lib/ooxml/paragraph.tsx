@@ -4,6 +4,7 @@ import { RTFRegistry, toTwip } from "../utils"
 
 import { convertBorderProps, convertColorToHex, numberingId, OOXMLDocumentModel, OOXMLRelationship, SectionGeometry, styleId } from "./base"
 import { generateCharacterElement, generateCharacterStyles } from "./character"
+import { headingBookmark } from "./fields"
 
 /** w:spacing line attributes of the line spacing (the rules mean the same as in RTF, "atLeast" by default) */
 export function lineSpacingAttributes(formatting: Partial<RTFParagraphFormatting>): { "w:line"?: number; "w:lineRule"?: string } {
@@ -189,11 +190,16 @@ export function generateParagraph(
     })
   )
 
-  // Process character elements
+  // Process character elements (inside the bookmark of a heading listed by a table of contents)
   const children: JSX.IntrinsicElements[] = []
+  const bookmark = headingBookmark(model, element)
 
   for (const child of element.content) {
     children.push(...generateCharacterElement(model, relationshipRegistry, geometry, characterFormatting, child))
+  }
+  if (bookmark !== undefined) {
+    children.unshift(bookmark[0])
+    children.push(bookmark[1])
   }
 
   const footnoteMarkFormatting = formatting.footnoteMark ? generateCharacterStyles(model, { ...characterFormatting }) : []

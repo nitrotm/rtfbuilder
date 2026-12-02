@@ -1,4 +1,5 @@
 import { DEFAULT_FONT_ALIAS, DEFAULT_PARAGRAPH_STYLE_ALIAS, DEFAULT_TAB_WIDTH, resolveSectionFormatting } from "../document"
+import { fieldResults } from "../fields"
 
 import { OOXMLGenerationOptions } from "."
 import {
@@ -255,6 +256,10 @@ export function generateSettings(model: OOXMLDocumentModel): string {
   }
   if (model.pageSetup.facingPages) {
     settings.push(<w:evenAndOddHeaders />)
+  }
+  // ask Word to update the fields (page numbers of the tables of contents) when the document opens
+  if (fieldResults(model).updateOnOpen) {
+    settings.push(<w:updateFields w:val={true} />)
   }
 
   const footnoteFormatMap: Record<RTFPageSetup["footnoteNumbering"], string> = {

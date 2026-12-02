@@ -3,13 +3,15 @@ import {
   RTFCharacterElement,
   RTFCharacterFlag,
   RTFCharacterFormatting,
+  RTFField,
   RTFHyperlink,
+  RTFNumberFormat,
   RTFPictureData,
   RTFPictureFormatting,
   RTFSize,
 } from "../types"
 
-import { RTFBuilder, SpecialContent } from "./base"
+import { RTFBuilder, RTFSpecialContent, SpecialContent } from "./base"
 import { CommentBuilder } from "./comment"
 import { FootnoteBuilder } from "./footnote"
 import { ParagraphBuilder } from "./paragraph"
@@ -57,6 +59,49 @@ export class CharacterBuilder extends RTFBuilder<RTFCharacterElement> {
     } else {
       this._children.push(() => ({ type: code }) as RTFCharacterContentElement)
     }
+    return this
+  }
+
+  /** Special content of withText */
+  specialContent(item: RTFSpecialContent): this {
+    switch (item.special) {
+      case "date":
+      case "time":
+        return this.special(item.special, { format: item.format })
+      case "seq":
+        return this.sequence(item.name, item.format)
+      case "ref":
+        return this.ref(item.bookmark, item.result)
+      case "pageRef":
+        return this.pageRef(item.bookmark, item.result)
+      case "docVariable":
+        return this.fieldElement({ kind: "docVariable", name: item.name })
+      case "docProperty":
+        return this.fieldElement({ kind: "docProperty", name: item.name })
+      default:
+        return this.special(item.special)
+    }
+  }
+
+  /** Sequence field numbering captions by name, e.g. "Figure" (SEQ) */
+  sequence(name: string, format?: RTFNumberFormat): this {
+    return this.fieldElement({ kind: "sequence", name, ...(format !== undefined ? { format } : {}) })
+  }
+  /** Text of a bookmark, linked to it (REF) */
+  ref(bookmark: string, result?: string): this {
+    return this.fieldElement({ kind: "ref", bookmarkAlias: bookmark }, result)
+  }
+  /** Page number of a bookmark, linked to it (PAGEREF); readers compute it when they update fields ("?" until then) */
+  pageRef(bookmark: string, result?: string): this {
+    return this.fieldElement({ kind: "pageRef", bookmarkAlias: bookmark }, result)
+  }
+  /** General field with its field code (e.g. "AUTHOR \\* Upper") and its cached result */
+  field(instruction: string, result?: string): this {
+    return this.fieldElement({ kind: "custom", instruction }, result)
+  }
+
+  private fieldElement(field: RTFField, result?: string): this {
+    this._children.push(() => ({ type: "field", field, ...(result !== undefined ? { result } : {}) }))
     return this
   }
 

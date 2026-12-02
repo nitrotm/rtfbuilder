@@ -92,6 +92,14 @@ export function validateElement(model: RichTextDocumentModel, element: RTFElemen
     case "table":
       validateTable(model, element)
       break
+    case "tableOfContents": {
+      const [min, max] = element.levels ?? []
+
+      if (!Number.isInteger(min) || !Number.isInteger(max) || min < 1 || max > 9 || min > max) {
+        throw new Error(`Table of contents levels must be integers between 1-9 with min <= max, got [${element.levels}]`)
+      }
+      break
+    }
     default:
       throw new Error(`Unknown content type: ${(element as any).type}`)
   }

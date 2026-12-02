@@ -224,6 +224,21 @@ export type RTFOptionalHyphenElement = { type: "optionalHyphen" }
 export type RTFPageNumberElement = { type: "pageNumber" }
 export type RTFTotalPagesElement = { type: "totalPages" }
 
+/** Page count of the section field element - SECTIONPAGES */
+export type RTFSectionPagesElement = { type: "sectionPages" }
+
+/** Field code of a general field */
+export type RTFField =
+  | { kind: "sequence"; name: string; format?: RTFNumberFormat } // SEQ name \* ARABIC - numbering of captions (Figure 1, Table 2...)
+  | { kind: "ref"; bookmarkAlias: string } // REF name \h - text of a bookmark, linked to it
+  | { kind: "pageRef"; bookmarkAlias: string } // PAGEREF name \h - page number of a bookmark, linked to it
+  | { kind: "docVariable"; name: string } // DOCVARIABLE name - value of a document variable
+  | { kind: "docProperty"; name: string } // DOCPROPERTY "name" - value of a document property (custom, or title, author...)
+  | { kind: "custom"; instruction: string } // any field code, e.g. "AUTHOR \* Upper"
+
+/** General field element - \field / w:fldChar, with its cached result (computed from the document when not given) */
+export type RTFFieldElement = { type: "field"; field: RTFField; result?: string }
+
 /** Date/time field element, with an optional Word date-time picture (\@ switch, default "dd.MM.yyyy" and "HH:mm:ss") */
 export type RTFDateElement = { type: "date"; value?: Date; format?: string }
 export type RTFTimeElement = { type: "time"; value?: Date; format?: string }
@@ -244,8 +259,10 @@ export type RTFCharacterContentElement =
   | RTFOptionalHyphenElement
   | RTFPageNumberElement
   | RTFTotalPagesElement
+  | RTFSectionPagesElement
   | RTFDateElement
   | RTFTimeElement
+  | RTFFieldElement
 
 /** Character-level formatting properties */
 export type RTFCharacterFormatting = {
@@ -467,11 +484,23 @@ export type RTFSectionFormatting = {
 /** Column break element */
 export type RTFColumnBreakElement = { type: "columnBreak" } // \column
 
+/**
+ * Table of contents - TOC field listing the headings of the document (paragraphs with an outline level), with entries in the
+ * built-in "toc 1" to "toc 9" styles; readers update the page numbers when they update the field
+ */
+export type RTFTableOfContentsElement = {
+  type: "tableOfContents"
+  levels: [number, number] // heading levels 1-9 listed (outline levels 0-8), e.g. [1, 3] - TOC \o "1-3"
+  hyperlinks: boolean // entries link to their heading - \h
+  updateOnOpen?: boolean // ask Word to update the fields when the document opens (DOCX w:updateFields, default: true)
+  placeholder?: string // text of the table when the document has no headings to list
+}
+
 /** Container element for grouping other elements */
 export type RTFContainerElement = { type: "container"; content: RTFElement[] }
 
 /** Content element types - Union of all possible content */
-export type RTFElement = RTFParagraphElement | RTFContainerElement | RTFTableElement
+export type RTFElement = RTFParagraphElement | RTFContainerElement | RTFTableElement | RTFTableOfContentsElement
 
 /** Complete section definition */
 export type RTFSection = {

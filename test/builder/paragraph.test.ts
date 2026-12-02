@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 
-import { mm, pt, RichTextDocumentBuilder } from "../../lib"
+import { mm, pt, RichTextDocumentBuilder, RTFElement } from "../../lib"
 import { ParagraphBuilder } from "../../lib/builder/paragraph"
 import { PNG_PICTURE, section } from "../helpers/fixtures"
 import { asParagraph, body, buildModel, chunkText, paragraphText } from "./model"
@@ -288,6 +288,44 @@ describe("ParagraphBuilder", () => {
       expect(p.formatting.tabs).toEqual([
         { position: pt(100), align: "center" },
         { position: pt(200), align: "right", leader: "dot" },
+      ])
+    })
+
+    it("adds a table of contents with its title and the built-in toc styles of its levels", () => {
+      const model = buildModel(section((s) => s.body.withTableOfContents({ title: "Contents", levels: [2, 3], updateOnOpen: false })))
+      const [title, toc] = model.sections[0].content as RTFElement[]
+
+      expect(asParagraph(title).formatting.styleAlias).toBe("TOC Heading")
+      expect(toc).toEqual({ type: "tableOfContents", levels: [2, 3], hyperlinks: true, updateOnOpen: false })
+      expect(model.styleRegistry.has("toc 1")).toBe(false)
+      expect(model.styleRegistry.get("toc 3").item.paragraphFormatting).toEqual({
+        leftIndent: pt(22),
+        spaceAfter: pt(5),
+        tabs: [{ position: 9638, align: "right", leader: "dot" }],
+      })
+    })
+
+    it("adds fields with withText", () => {
+      const p = paragraph((p) =>
+        p.withText(
+          { special: "seq", name: "Figure", format: "upperRoman" },
+          { special: "ref", bookmark: "a" },
+          { special: "pageRef", bookmark: "a", result: "3" },
+          { special: "docVariable", name: "v" },
+          { special: "docProperty", name: "Title" },
+          { special: "sectionPages" },
+          { field: "AUTHOR", result: "me" }
+        )
+      )
+
+      expect(p.content[0].content).toEqual([
+        { type: "field", field: { kind: "sequence", name: "Figure", format: "upperRoman" } },
+        { type: "field", field: { kind: "ref", bookmarkAlias: "a" } },
+        { type: "field", field: { kind: "pageRef", bookmarkAlias: "a" }, result: "3" },
+        { type: "field", field: { kind: "docVariable", name: "v" } },
+        { type: "field", field: { kind: "docProperty", name: "Title" } },
+        { type: "sectionPages" },
+        { type: "field", field: { kind: "custom", instruction: "AUTHOR" }, result: "me" },
       ])
     })
 

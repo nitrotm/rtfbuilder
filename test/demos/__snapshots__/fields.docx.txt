@@ -1,0 +1,1072 @@
+=== [Content_Types].xml ===
+Default jpeg = image/jpeg
+Default jpg = image/jpeg
+Default png = image/png
+Default rels = application/vnd.openxmlformats-package.relationships+xml
+Default xml = application/xml
+Override /_rels/.rels = application/vnd.openxmlformats-package.relationships+xml
+Override /docProps/app.xml = application/vnd.openxmlformats-officedocument.extended-properties+xml
+Override /docProps/core.xml = application/vnd.openxmlformats-package.core-properties+xml
+Override /docProps/custom.xml = application/vnd.openxmlformats-officedocument.custom-properties+xml
+Override /word/_rels/document.xml.rels = application/vnd.openxmlformats-package.relationships+xml
+Override /word/document.xml = application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml
+Override /word/fontTable.xml = application/vnd.openxmlformats-officedocument.wordprocessingml.fontTable+xml
+Override /word/footer0.xml = application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml
+Override /word/settings.xml = application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml
+Override /word/styles.xml = application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml
+
+=== _rels/.rels ===
+<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officedocument/2006/relationships/metadata/core-properties" Target="docProps/core.xml" />
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/extended-properties" Target="docProps/app.xml" />
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/custom-properties" Target="docProps/custom.xml" />
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml" />
+</Relationships>
+
+=== docProps/app.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/extended-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">
+  <Template>
+  </Template>
+  <TotalTime>0</TotalTime>
+  <Application>rtfbuilder/1.0</Application>
+  <AppVersion>1.0000</AppVersion>
+  <Pages>1</Pages>
+  <Words>0</Words>
+  <Characters>0</Characters>
+  <CharactersWithSpaces>0</CharactersWithSpaces>
+  <Paragraphs>0</Paragraphs>
+</Properties>
+
+=== docProps/core.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:dcmitype="http://purl.org/dc/dcmitype/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+  <dc:creator>RTF Builder</dc:creator>
+  <dc:description />
+  <dc:language>en-US</dc:language>
+  <dc:subject />
+  <dc:title>Fields Demo</dc:title>
+  <cp:lastModifiedBy />
+  <cp:revision>0</cp:revision>
+  <cp:keywords />
+  <dcterms:created xsi:type="dcterms:W3CDTF">2024-01-15T10:30:00.000Z</dcterms:created>
+  <dcterms:modified xsi:type="dcterms:W3CDTF">2024-01-15T10:30:00.000Z</dcterms:modified>
+</cp:coreProperties>
+
+=== docProps/custom.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Properties xmlns="http://schemas.openxmlformats.org/officeDocument/2006/custom-properties" xmlns:vt="http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes">
+</Properties>
+
+=== word/_rels/document.xml.rels ===
+<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer" Target="footer0.xml" />
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml" />
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/fontTable" Target="fontTable.xml" />
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml" />
+</Relationships>
+
+=== word/document.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="Title" />
+        <w:keepNext />
+        <w:spacing w:before="300" w:after="600" />
+        <w:jc w:val="center" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="52" />
+          <w:szCs w:val="52" />
+        </w:rPr>
+        <w:t>Fields Demo</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">Prepared for </w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="begin" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:instrText xml:space="preserve"> DOCVARIABLE client </w:instrText>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="separate" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>ACME Corporation</w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="end" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve"> (</w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="begin" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:instrText xml:space="preserve"> DOCPROPERTY "Title" </w:instrText>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="separate" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Fields Demo</w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="end" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>).</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="TOC Heading" />
+        <w:keepNext />
+        <w:spacing w:before="400" w:after="200" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="40" />
+          <w:szCs w:val="40" />
+        </w:rPr>
+        <w:t>Contents</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="toc 1" />
+        <w:tabs>
+          <w:tab w:val="end" w:leader="dot" w:pos="9638" />
+        </w:tabs>
+        <w:spacing w:after="100" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="begin" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:instrText xml:space="preserve"> TOC \o "1-2" \h \z \u </w:instrText>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="separate" />
+      </w:r>
+      <w:hyperlink w:anchor="_Toc1">
+        <w:r>
+          <w:rPr>
+            <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+            <w:sz w:val="24" />
+            <w:szCs w:val="24" />
+          </w:rPr>
+          <w:t>1. Introduction</w:t>
+        </w:r>
+      </w:hyperlink>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="toc 2" />
+        <w:tabs>
+          <w:tab w:val="end" w:leader="dot" w:pos="9638" />
+        </w:tabs>
+        <w:spacing w:after="100" />
+        <w:ind w:start="220" />
+      </w:pPr>
+      <w:hyperlink w:anchor="_Toc2">
+        <w:r>
+          <w:rPr>
+            <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+            <w:sz w:val="24" />
+            <w:szCs w:val="24" />
+          </w:rPr>
+          <w:t>1.1 Numbered Captions</w:t>
+        </w:r>
+      </w:hyperlink>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="toc 2" />
+        <w:tabs>
+          <w:tab w:val="end" w:leader="dot" w:pos="9638" />
+        </w:tabs>
+        <w:spacing w:after="100" />
+        <w:ind w:start="220" />
+      </w:pPr>
+      <w:hyperlink w:anchor="_Toc3">
+        <w:r>
+          <w:rPr>
+            <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+            <w:sz w:val="24" />
+            <w:szCs w:val="24" />
+          </w:rPr>
+          <w:t>1.2 Cross-References</w:t>
+        </w:r>
+      </w:hyperlink>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="toc 1" />
+        <w:tabs>
+          <w:tab w:val="end" w:leader="dot" w:pos="9638" />
+        </w:tabs>
+        <w:spacing w:after="100" />
+      </w:pPr>
+      <w:hyperlink w:anchor="_Toc4">
+        <w:r>
+          <w:rPr>
+            <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+            <w:sz w:val="24" />
+            <w:szCs w:val="24" />
+          </w:rPr>
+          <w:t>2. Other Fields</w:t>
+        </w:r>
+      </w:hyperlink>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="end" />
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="heading 1" />
+        <w:keepNext />
+        <w:spacing w:before="400" w:after="200" />
+        <w:outlineLvl w:val="0" />
+      </w:pPr>
+      <w:bookmarkStart w:id="2" w:name="_Toc1" />
+      <w:bookmarkStart w:id="0" w:name="intro" />
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="48" />
+          <w:szCs w:val="48" />
+        </w:rPr>
+        <w:t>1. Introduction</w:t>
+      </w:r>
+      <w:bookmarkEnd w:id="0" />
+      <w:bookmarkEnd w:id="2" />
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>This document shows the fields of the library: a table of contents, numbered captions and cross-references.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="heading 2" />
+        <w:keepNext />
+        <w:spacing w:before="300" w:after="160" />
+        <w:outlineLvl w:val="1" />
+      </w:pPr>
+      <w:bookmarkStart w:id="3" w:name="_Toc2" />
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="40" />
+          <w:szCs w:val="40" />
+        </w:rPr>
+        <w:t>1.1 Numbered Captions</w:t>
+      </w:r>
+      <w:bookmarkEnd w:id="3" />
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>Sequence fields number captions by name, in document order:</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">Figure </w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="begin" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:instrText xml:space="preserve"> SEQ Figure \* ARABIC </w:instrText>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="separate" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>1</w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="end" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>: the first figure</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">Figure </w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="begin" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:instrText xml:space="preserve"> SEQ Figure \* ARABIC </w:instrText>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="separate" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>2</w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="end" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>: the second figure</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">Table </w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="begin" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:instrText xml:space="preserve"> SEQ Table \* ROMAN </w:instrText>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="separate" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>I</w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="end" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:i />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>: a table numbered in roman numbers</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="heading 2" />
+        <w:keepNext />
+        <w:spacing w:before="300" w:after="160" />
+        <w:outlineLvl w:val="1" />
+      </w:pPr>
+      <w:bookmarkStart w:id="4" w:name="_Toc3" />
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="40" />
+          <w:szCs w:val="40" />
+        </w:rPr>
+        <w:t>1.2 Cross-References</w:t>
+      </w:r>
+      <w:bookmarkEnd w:id="4" />
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>The introduction (</w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="begin" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:instrText xml:space="preserve"> REF intro \h </w:instrText>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="separate" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>1. Introduction</w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="end" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">) starts on page </w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="begin" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:instrText xml:space="preserve"> PAGEREF intro \h </w:instrText>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="separate" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>?</w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="end" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>; readers compute the page number when they update the fields.</w:t>
+      </w:r>
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="heading 1" />
+        <w:keepNext />
+        <w:spacing w:before="400" w:after="200" />
+        <w:outlineLvl w:val="0" />
+      </w:pPr>
+      <w:bookmarkStart w:id="5" w:name="_Toc4" />
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:b />
+          <w:sz w:val="48" />
+          <w:szCs w:val="48" />
+        </w:rPr>
+        <w:t>2. Other Fields</w:t>
+      </w:r>
+      <w:bookmarkEnd w:id="5" />
+    </w:p>
+    <w:p>
+      <w:pPr>
+        <w:pStyle w:val="default" />
+      </w:pPr>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t xml:space="preserve">Any field code can be written with its cached result, e.g. the author: </w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="begin" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:instrText xml:space="preserve"> AUTHOR </w:instrText>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="separate" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>RTF Builder</w:t>
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:fldChar w:fldCharType="end" />
+      </w:r>
+      <w:r>
+        <w:rPr>
+          <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+          <w:sz w:val="24" />
+          <w:szCs w:val="24" />
+        </w:rPr>
+        <w:t>.</w:t>
+      </w:r>
+    </w:p>
+    <w:sectPr>
+      <w:footerReference w:type="even" r:id="rId1" />
+      <w:footerReference w:type="default" r:id="rId1" />
+      <w:pgSz w:w="11906" w:h="16838" w:orient="portrait" />
+      <w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134" w:gutter="0" w:header="708" w:footer="708" />
+    </w:sectPr>
+  </w:body>
+</w:document>
+
+=== word/fontTable.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:fonts xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:font w:name="Times New Roman">
+    <w:family w:val="roman" />
+    <w:pitch w:val="variable" />
+  </w:font>
+</w:fonts>
+
+=== word/footer0.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:ftr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <w:p>
+    <w:pPr>
+      <w:pStyle w:val="default" />
+      <w:jc w:val="center" />
+    </w:pPr>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+        <w:sz w:val="20" />
+        <w:szCs w:val="20" />
+      </w:rPr>
+      <w:t xml:space="preserve">Page </w:t>
+    </w:r>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+        <w:sz w:val="20" />
+        <w:szCs w:val="20" />
+      </w:rPr>
+      <w:fldChar w:fldCharType="begin" />
+    </w:r>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+        <w:sz w:val="20" />
+        <w:szCs w:val="20" />
+      </w:rPr>
+      <w:instrText xml:space="preserve"> PAGE </w:instrText>
+    </w:r>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+        <w:sz w:val="20" />
+        <w:szCs w:val="20" />
+      </w:rPr>
+      <w:fldChar w:fldCharType="separate" />
+    </w:r>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+        <w:sz w:val="20" />
+        <w:szCs w:val="20" />
+      </w:rPr>
+      <w:t>1</w:t>
+    </w:r>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+        <w:sz w:val="20" />
+        <w:szCs w:val="20" />
+      </w:rPr>
+      <w:fldChar w:fldCharType="end" />
+    </w:r>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+        <w:sz w:val="20" />
+        <w:szCs w:val="20" />
+      </w:rPr>
+      <w:t xml:space="preserve"> of </w:t>
+    </w:r>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+        <w:sz w:val="20" />
+        <w:szCs w:val="20" />
+      </w:rPr>
+      <w:fldChar w:fldCharType="begin" />
+    </w:r>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+        <w:sz w:val="20" />
+        <w:szCs w:val="20" />
+      </w:rPr>
+      <w:instrText xml:space="preserve"> SECTIONPAGES </w:instrText>
+    </w:r>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+        <w:sz w:val="20" />
+        <w:szCs w:val="20" />
+      </w:rPr>
+      <w:fldChar w:fldCharType="separate" />
+    </w:r>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+        <w:sz w:val="20" />
+        <w:szCs w:val="20" />
+      </w:rPr>
+      <w:t>1</w:t>
+    </w:r>
+    <w:r>
+      <w:rPr>
+        <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+        <w:sz w:val="20" />
+        <w:szCs w:val="20" />
+      </w:rPr>
+      <w:fldChar w:fldCharType="end" />
+    </w:r>
+  </w:p>
+</w:ftr>
+
+=== word/settings.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:settings xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:view w:val="print" />
+  <w:zoom w:percent="100%" />
+  <w:defaultTabStop w:val="720" />
+  <w:updateFields w:val="true" />
+  <w:footnotePr>
+    <w:pos w:val="pageBottom" />
+    <w:numFmt w:val="decimal" />
+    <w:numStart w:val="1" />
+    <w:numRestart w:val="continuous" />
+  </w:footnotePr>
+  <w:endnotePr>
+    <w:pos w:val="docEnd" />
+    <w:numFmt w:val="decimal" />
+    <w:numStart w:val="1" />
+    <w:numRestart w:val="continuous" />
+  </w:endnotePr>
+  <w:compat>
+    <w:doNotUseHTMLParagraphAutoSpacing />
+    <w:compatSetting w:name="compatibilityMode" w:uri="http://schemas.microsoft.com/office/word" w:val="12" />
+  </w:compat>
+</w:settings>
+
+=== word/styles.xml ===
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:docDefaults>
+    <w:rPrDefault>
+      <w:rPr>
+        <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+        <w:kern w:val="2" />
+        <w:sz w:val="24" />
+        <w:szCs w:val="24" />
+        <w:lang w:val="en-US" />
+      </w:rPr>
+    </w:rPrDefault>
+    <w:pPrDefault>
+      <w:pPr>
+        <w:suppressAutoHyphens />
+      </w:pPr>
+    </w:pPrDefault>
+  </w:docDefaults>
+  <w:style w:type="paragraph" w:styleId="default">
+    <w:name w:val="RTF" />
+    <w:next w:val="default" />
+    <w:qFormat />
+    <w:rPr>
+      <w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" />
+      <w:sz w:val="24" />
+      <w:szCs w:val="24" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="Title">
+    <w:name w:val="Title" />
+    <w:basedOn w:val="default" />
+    <w:next w:val="default" />
+    <w:qFormat />
+    <w:pPr>
+      <w:keepNext />
+      <w:spacing w:before="300" w:after="600" />
+      <w:jc w:val="center" />
+    </w:pPr>
+    <w:rPr>
+      <w:b />
+      <w:sz w:val="52" />
+      <w:szCs w:val="52" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="toc 1">
+    <w:name w:val="toc 1" />
+    <w:basedOn w:val="default" />
+    <w:next w:val="default" />
+    <w:qFormat />
+    <w:pPr>
+      <w:tabs>
+        <w:tab w:val="end" w:leader="dot" w:pos="9638" />
+      </w:tabs>
+      <w:spacing w:after="100" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="toc 2">
+    <w:name w:val="toc 2" />
+    <w:basedOn w:val="default" />
+    <w:next w:val="default" />
+    <w:qFormat />
+    <w:pPr>
+      <w:tabs>
+        <w:tab w:val="end" w:leader="dot" w:pos="9638" />
+      </w:tabs>
+      <w:spacing w:after="100" />
+      <w:ind w:start="220" />
+    </w:pPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="TOC Heading">
+    <w:name w:val="TOC Heading" />
+    <w:basedOn w:val="default" />
+    <w:next w:val="default" />
+    <w:qFormat />
+    <w:pPr>
+      <w:keepNext />
+      <w:spacing w:before="400" w:after="200" />
+    </w:pPr>
+    <w:rPr>
+      <w:b />
+      <w:sz w:val="40" />
+      <w:szCs w:val="40" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="heading 1">
+    <w:name w:val="heading 1" />
+    <w:basedOn w:val="default" />
+    <w:next w:val="default" />
+    <w:qFormat />
+    <w:pPr>
+      <w:keepNext />
+      <w:spacing w:before="400" w:after="200" />
+      <w:outlineLvl w:val="0" />
+    </w:pPr>
+    <w:rPr>
+      <w:b />
+      <w:sz w:val="48" />
+      <w:szCs w:val="48" />
+    </w:rPr>
+  </w:style>
+  <w:style w:type="paragraph" w:styleId="heading 2">
+    <w:name w:val="heading 2" />
+    <w:basedOn w:val="default" />
+    <w:next w:val="default" />
+    <w:qFormat />
+    <w:pPr>
+      <w:keepNext />
+      <w:spacing w:before="300" w:after="160" />
+      <w:outlineLvl w:val="1" />
+    </w:pPr>
+    <w:rPr>
+      <w:b />
+      <w:sz w:val="40" />
+      <w:szCs w:val="40" />
+    </w:rPr>
+  </w:style>
+</w:styles>

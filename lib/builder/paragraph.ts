@@ -10,7 +10,7 @@ import {
   RTFTabStop,
 } from "../types"
 
-import { RTFBuilder, RTFSpecialContent } from "./base"
+import { RTFBuilder, RTFTextItem } from "./base"
 import { CharacterBuilder } from "./character"
 import { pt, toTwip } from "../utils"
 
@@ -52,7 +52,7 @@ export class ParagraphBuilder extends RTFBuilder<RTFParagraphElement> {
     f(this.newChunk())
     return this
   }
-  withText(...items: (string | RTFSpecialContent | Partial<RTFCharacterFormatting>)[]): this {
+  withText(...items: RTFTextItem[]): this {
     let last: CharacterBuilder | null = null
 
     for (const item of items) {
@@ -65,7 +65,12 @@ export class ParagraphBuilder extends RTFBuilder<RTFParagraphElement> {
         if (!last) {
           last = this.textChunk
         }
-        last.special(item.special, "format" in item ? { format: item.format } : {})
+        last.specialContent(item)
+      } else if ("field" in item) {
+        if (!last) {
+          last = this.textChunk
+        }
+        last.field(item.field, item.result)
       } else {
         last = this.newChunk().with(item)
       }

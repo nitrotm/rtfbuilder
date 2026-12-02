@@ -1,8 +1,18 @@
 import { RTFRegistry, toEighthPoint, toPoint } from "../utils"
 import { DEFAULT_COLOR_ALIAS, RichTextDocumentModel } from "../document"
-import { RTFBorder, RTFColor, RTFColumnBreakElement, RTFElement, RTFFootnoteElement, RTFParagraphElement, RTFTableElement } from "../types"
+import {
+  RTFBorder,
+  RTFColor,
+  RTFColumnBreakElement,
+  RTFElement,
+  RTFFootnoteElement,
+  RTFParagraphElement,
+  RTFTableElement,
+  RTFTableOfContentsElement,
+} from "../types"
 
 import { generateParagraph } from "./paragraph"
+import { generateTableOfContents } from "./fields"
 import { generateTable } from "./table"
 
 const XML_HEADER = `<?xml version="1.0" encoding="UTF-8"?>`
@@ -263,6 +273,9 @@ export function generateElements(
       case "table":
         content.push(generateTable(model, relationshipRegistry, geometry, element))
         break
+      case "tableOfContents":
+        content.push(...generateTableOfContents(model, element))
+        break
       case "columnBreak":
         if (next?.type !== "paragraph" && previous?.type !== "paragraph") {
           content.push(
@@ -282,6 +295,8 @@ export function generateElements(
 }
 
 /** Paragraphs, tables and column breaks of elements, with the content of containers in their place */
-function flattenElements(elements: (RTFElement | RTFColumnBreakElement)[]): (RTFParagraphElement | RTFTableElement | RTFColumnBreakElement)[] {
+function flattenElements(
+  elements: (RTFElement | RTFColumnBreakElement)[]
+): (RTFParagraphElement | RTFTableElement | RTFTableOfContentsElement | RTFColumnBreakElement)[] {
   return elements.flatMap((element) => (element.type === "container" ? flattenElements(element.content) : [element]))
 }

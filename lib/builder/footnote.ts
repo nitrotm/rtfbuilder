@@ -1,6 +1,6 @@
-import { RTFCharacterFormatting, RTFFootnoteElement, RTFPictureData, RTFPictureFormatting } from "../types"
+import { RTFFootnoteElement, RTFPictureData, RTFPictureFormatting } from "../types"
 
-import { RTFBuilder, RTFSpecialContent } from "./base"
+import { RTFBuilder, RTFTextItem } from "./base"
 import { CharacterBuilder } from "./character"
 import { ParagraphBuilder } from "./paragraph"
 
@@ -27,7 +27,7 @@ export class FootnoteBuilder extends RTFBuilder<RTFFootnoteElement> {
     return this
   }
 
-  withText(...items: (string | RTFSpecialContent | Partial<RTFCharacterFormatting>)[]): this {
+  withText(...items: RTFTextItem[]): this {
     this.paragraph.withText(...items)
     return this
   }

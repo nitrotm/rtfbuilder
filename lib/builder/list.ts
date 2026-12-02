@@ -1,6 +1,6 @@
 import { RTFCharacterFormatting, RTFContainerElement, RTFList, RTFListLevel, RTFPictureData, RTFPictureFormatting } from "../types"
 
-import { RTFBuilder, RTFSpecialContent } from "./base"
+import { RTFBuilder, RTFTextItem } from "./base"
 import { ParagraphBuilder } from "./paragraph"
 
 export class ListBuilder extends RTFBuilder<RTFContainerElement> {
@@ -132,7 +132,7 @@ export class ListItemBuilder extends RTFBuilder<RTFContainerElement> {
     this._lastParagraph = builder
     return builder
   }
-  withText(...items: (string | RTFSpecialContent | Partial<RTFCharacterFormatting>)[]): this {
+  withText(...items: RTFTextItem[]): this {
     this.lastParagraph.withText(...items)
     return this
   }

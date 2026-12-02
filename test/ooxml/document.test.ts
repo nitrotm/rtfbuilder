@@ -600,6 +600,83 @@ describe("ooxml document.xml", () => {
     })
   })
 
+  describe("fields and tables of contents", () => {
+    it("writes general fields as complex fields with the instruction and cached result of the rtf fields", () => {
+      const docx = renderDocx(
+        doc((b) => {
+          b.withVariable("client", "ACME")
+          b.withSection((s) => {
+            s.body.withHeading("Intro", 1, "intro")
+            s.body.withText(
+              { bold: true },
+              { special: "seq", name: "Figure" },
+              { special: "seq", name: "Figure", format: "upperLetter" },
+              { special: "ref", bookmark: "intro" },
+              { special: "pageRef", bookmark: "intro" },
+              { special: "docVariable", name: "client" },
+              { special: "sectionPages" },
+              { field: "AUTHOR", result: "me" },
+              { special: "ref", bookmark: "nope", result: "dangling" }
+            )
+          })
+        })
+      )
+      const fields = complexFields(docx)
+
+      expect(fields.map((field) => [field.instruction, field.result])).toEqual([
+        [" SEQ Figure \\* ARABIC ", "1"],
+        [" SEQ Figure \\* ALPHABETIC ", "B"],
+        [" REF intro \\h ", "Intro"],
+        [" PAGEREF intro \\h ", "?"],
+        [" DOCVARIABLE client ", "ACME"],
+        [" SECTIONPAGES ", "1"],
+        [" AUTHOR ", "me"],
+      ])
+      expect(fields.every((field) => field.runs.every((r) => children(el(r, "w:rPr"), "w:b").length === 1))).toBe(true)
+      expect(paragraphText(els(docx.xml("word/document.xml"), "w:p")[1]).endsWith("medangling")).toBe(true)
+    })
+
+    it("writes a table of contents field over its entries, linked to bookmarks around the headings", () => {
+      const docx = renderDocx(
+        section((s) => {
+          s.body.withTableOfContents({ title: "Contents" })
+          s.body.withHeading("One", 1, "one")
+          s.body.withHeading("Two", 2)
+          s.body.withHeading("Deep", 4)
+        })
+      )
+      const body = el(docx.xml("word/document.xml"), "w:body")
+      const paragraphs = children(body, "w:p")
+      const entries = paragraphs.slice(1, 3)
+      const fields = complexFields(docx)
+      const bookmarks = els(body, "w:bookmarkStart").map((b) => [attr(b, "w:id"), attr(b, "w:name")])
+
+      expect(attr(el(paragraphs[0], "w:pStyle"), "w:val")).toBe("TOC Heading")
+      expect(entries.map((p) => attr(el(p, "w:pStyle"), "w:val"))).toEqual(["toc 1", "toc 2"])
+      expect(entries.map((p) => attr(el(p, "w:hyperlink"), "w:anchor"))).toEqual(["_Toc1", "_Toc2"])
+      expect(fields[0].instruction).toBe(' TOC \\o "1-3" \\h \\z \\u ')
+      expect(paragraphText(fields[0].runs[0].parentNode as Element)).toBe("One")
+      expect(paragraphText(fields[0].runs[fields[0].runs.length - 1].parentNode as Element)).toBe("Two")
+      expect(childNames(entries[0]).slice(1, 4)).toEqual(["r", "r", "r"])
+      expect(bookmarks).toEqual([
+        ["2", "_Toc1"],
+        ["0", "one"],
+        ["3", "_Toc2"],
+      ])
+      expect(attr(el(docx.xml("word/settings.xml"), "w:updateFields"), "w:val")).toBe("true")
+      expect(packageProblems(docx)).toEqual([])
+    })
+
+    it("writes the placeholder of a table of contents without headings in a single paragraph", () => {
+      const docx = renderDocx(section((s) => s.body.withTableOfContents({ updateOnOpen: false })))
+      const fields = complexFields(docx)
+
+      expect(fields.map((field) => field.result)).toEqual(["Update this field to build the table of contents."])
+      expect(new Set(fields[0].runs.map((r) => r.parentNode)).size).toBe(1)
+      expect(els(docx.xml("word/settings.xml"), "w:updateFields")).toHaveLength(0)
+    })
+  })
+
   describe("tab stops", () => {
     it("writes custom tab stops after the shading, with logical alignments and leaders", () => {
       const docx = renderDocx(

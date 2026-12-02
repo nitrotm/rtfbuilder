@@ -1,4 +1,5 @@
 import { RichTextDocumentModel, FOOTNOTE_BACKGROUND_COLOR_ALIAS, FOOTNOTE_COLOR_ALIAS } from "../document"
+import { fieldInstruction, fieldResult, isDanglingField } from "../fields"
 import { RTFCharacterElement, RTFCharacterFlag, RTFCharacterFormatting, RTFFootnoteElement, RTFPictureElement, RTFPictureType } from "../types"
 import { bookmarkName, DEFAULT_DATE_FORMAT, DEFAULT_TIME_FORMAT, escapeFieldArgument, formatFieldDateTime, pictureLayout, toHalfPoint, toTwip } from "../utils"
 
@@ -186,16 +187,26 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
         chunk = "{\\field{\\*\\fldinst NUMPAGES}{\\fldrslt 1}}"
         needSpace = false
         break
+      case "sectionPages":
+        chunk = generateField("SECTIONPAGES", "1")
+        needSpace = false
+        break
       case "date":
       case "time": {
-        // same instruction and cached result as the docx field: the \@ switch is field code text, so its backslash is escaped
+        // same instruction and cached result as the docx field
         const format = item.format ?? (item.type === "date" ? DEFAULT_DATE_FORMAT : DEFAULT_TIME_FORMAT)
-        const result = formatFieldDateTime(item.value || new Date(), format)
 
-        chunk = `{\\field{\\*\\fldinst ${item.type.toUpperCase()} \\\\@ "${escapeRTFText(escapeFieldArgument(format))}"}{\\fldrslt ${escapeRTFContent(result)}}}`
+        chunk = generateField(`${item.type.toUpperCase()} \\@ "${escapeFieldArgument(format)}"`, formatFieldDateTime(item.value || new Date(), format))
         needSpace = false
         break
       }
+      case "field":
+        // a reference to an unknown bookmark is written as its result only
+        chunk = isDanglingField(model, item.field)
+          ? escapeRTFContent(fieldResult(model, item))
+          : generateField(fieldInstruction(model, item.field), fieldResult(model, item))
+        needSpace = false
+        break
       default:
         throw new Error(`Unknown character content type: ${(item as any).type}`)
     }
@@ -243,8 +254,13 @@ export function generateCharacter(model: RichTextDocumentModel, geometry: Sectio
   return parts.join("")
 }
 
+/** Field group with its field code (escaped, so the backslashes of its switches are field code text) and its cached result */
+export function generateField(instruction: string, result: string): string {
+  return `{\\field{\\*\\fldinst ${escapeRTFText(instruction)}}{\\fldrslt ${escapeRTFContent(result)}}}`
+}
+
 /** Escape the text of a run: like escapeRTFText, and line breaks become \line (readers ignore raw newlines) */
-function escapeRTFContent(text: string): string {
+export function escapeRTFContent(text: string): string {
   return escapeRTFText(text).replace(/\r\n|\r|\n/g, "\\line ")
 }
 

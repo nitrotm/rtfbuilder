@@ -9,15 +9,17 @@ import {
   RTFSection,
   RTFSectionFormatting,
   RTFSize,
+  RTFTableOfContentsElement,
 } from "../types"
+import { tocStyleAlias } from "../fields"
 import { toTwip } from "../utils"
 
 import { RichTextDocumentBuilder } from "."
-import { RTFBuilder, RTFSpecialContent } from "./base"
+import { RTFBuilder, RTFTextItem } from "./base"
 import { ParagraphBuilder } from "./paragraph"
 import { TableBuilder } from "./table"
 import { ListBuilder } from "./list"
-import { HeadingLevel, headingStyleAlias } from "./styles"
+import { HeadingLevel, headingStyleAlias, TOC_HEADING_STYLE_ALIAS } from "./styles"
 
 class StaticBuilder<T> extends RTFBuilder<T> {
   readonly empty = false
@@ -75,7 +77,7 @@ export class SectionContentBuilder extends RTFBuilder<RTFContainerElement> {
     this._lastParagraph = builder
     return builder
   }
-  withText(...items: (string | RTFSpecialContent | Partial<RTFCharacterFormatting>)[]): this {
+  withText(...items: RTFTextItem[]): this {
     this.lastParagraph.withText(...items)
     return this
   }
@@ -179,6 +181,35 @@ export class SectionContentBuilder extends RTFBuilder<RTFContainerElement> {
 
   columnBreak(): this {
     this._children.push(new StaticBuilder(this, { type: "columnBreak" }))
+    this._lastParagraph = null
+    return this
+  }
+
+  /**
+   * Table of contents of the headings of levels 1-3 (or `levels`), with entries linked to their heading, under an optional
+   * title; the entries use the built-in "toc 1" to "toc 9" styles (page numbers at the right margin), and readers fill in
+   * the page numbers when they update the field (Word asks when the document opens, unless updateOnOpen is false)
+   */
+  withTableOfContents(options: Partial<Omit<RTFTableOfContentsElement, "type">> & { title?: string } = {}): this {
+    const { levels = [1, 3], hyperlinks = true, title, updateOnOpen, placeholder } = options
+
+    for (let level = 1; level <= 9; level++) {
+      if (level >= levels[0] && level <= levels[1]) {
+        this.document.ensureStyle(tocStyleAlias(level), { contentWidth: this.section.computedContentWidth })
+      }
+    }
+    if (title !== undefined) {
+      this.newParagraph().style(this.document.ensureStyle(TOC_HEADING_STYLE_ALIAS)).withText(title)
+    }
+    this._children.push(
+      new StaticBuilder<RTFTableOfContentsElement>(this, {
+        type: "tableOfContents",
+        levels,
+        hyperlinks,
+        ...(updateOnOpen !== undefined ? { updateOnOpen } : {}),
+        ...(placeholder !== undefined ? { placeholder } : {}),
+      })
+    )
     this._lastParagraph = null
     return this
   }

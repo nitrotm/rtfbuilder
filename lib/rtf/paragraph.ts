@@ -4,6 +4,7 @@ import { toTwip } from "../utils"
 
 import { escapeRTFText, generateBorderStyle, SectionGeometry } from "./base"
 import { generateCharacter, generateCharacterFormatting } from "./character"
+import { headingBookmark } from "./fields"
 import { listTextOf } from "./list"
 
 /**
@@ -139,6 +140,8 @@ export function generateParagraph(model: RichTextDocumentModel, geometry: Sectio
   const characterFormattingData = generateCharacterFormatting(model, characterFormatting)
   const paragraphFormattingData = generateParagraphFormatting(model, formatting, listText)
 
+  const [bookmarkStart, bookmarkEnd] = headingBookmark(model, element)
+
   parts.push("\\pard\\plain")
   if (geometry.inTable) parts.push("\\intbl")
   if (element.formatting.styleAlias !== undefined) {
@@ -154,7 +157,11 @@ export function generateParagraph(model: RichTextDocumentModel, geometry: Sectio
     needSpace = true
   }
 
-  // Generate content
+  // Generate content (inside the bookmark of a heading listed by a table of contents)
+  if (bookmarkStart.length > 0) {
+    parts.push(bookmarkStart)
+    needSpace = false
+  }
   for (const item of element.content) {
     const data = generateCharacter(model, geometry, item)
 
@@ -163,6 +170,8 @@ export function generateParagraph(model: RichTextDocumentModel, geometry: Sectio
     // data ends with a control word (a backslash that is not itself escaped, i.e. preceded by an even number of backslashes)
     needSpace = /(?:^|[^\\])(?:\\\\)*\\[a-zA-Z]+-?[0-9]*$/.test(data)
   }
+
+  parts.push(bookmarkEnd)
 
   // Paragraph postamble
   parts.push("\\par")

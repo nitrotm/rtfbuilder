@@ -3,7 +3,7 @@ import { RTFCharset, RTFColor, RTFComment, RTFDocumentInfo, RTFFont, RTFList, RT
 import { mm, toTwip } from "../utils"
 
 import { SectionBuilder } from "./section"
-import { builtinStyle } from "./styles"
+import { BuiltinStyleOptions, builtinStyle } from "./styles"
 
 export type { HeadingLevel } from "./styles"
 
@@ -151,9 +151,9 @@ export class RichTextDocumentBuilder {
    * Alias of a built-in style (see builtinStyle: "Title", "heading 1"...), registered on first use unless a style already has
    * that alias (a style defined by the user wins)
    */
-  ensureStyle(alias: string): string {
+  ensureStyle(alias: string, options: Partial<BuiltinStyleOptions> = {}): string {
     if (!(alias in this._styles)) {
-      const style = builtinStyle(alias)
+      const style = builtinStyle(alias, options)
 
       if (style === undefined) {
         throw new Error(`Style '${alias}' is not a built-in style`)

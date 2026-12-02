@@ -18,7 +18,7 @@ import {
 } from "../types"
 import { pt } from "../utils"
 
-import { RTFBuilder, RTFSpecialContent } from "./base"
+import { RTFBuilder, RTFTextItem } from "./base"
 import { ListBuilder } from "./list"
 import { ParagraphBuilder } from "./paragraph"
 
@@ -273,7 +273,7 @@ export class TableCellBuilder extends RTFBuilder<RTFTableCell> {
     this._lastParagraph = builder
     return builder
   }
-  withText(...items: (string | RTFSpecialContent | Partial<RTFCharacterFormatting>)[]): this {
+  withText(...items: RTFTextItem[]): this {
     this.lastParagraph.withText(...items)
     return this
   }

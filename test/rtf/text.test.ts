@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest"
 
-import { RTFSpecialContent } from "../../lib/builder/base"
-import { section, useFixedTime } from "../helpers/fixtures"
+import { RTFFieldContent, RTFSpecialContent } from "../../lib/builder/base"
+import { doc, section, useFixedTime } from "../helpers/fixtures"
 import { findGroups, plainText } from "../helpers/rtf"
 import { bodyOf, bodyWords, literalText, rtfOf } from "./utils"
 
 useFixedTime()
 
-const textOf = (...items: (string | RTFSpecialContent | Record<string, unknown>)[]) => rtfOf(section((s) => s.body.withText(...items).closeParagraph()))
+const textOf = (...items: (string | RTFSpecialContent | RTFFieldContent | Record<string, unknown>)[]) =>
+  rtfOf(section((s) => s.body.withText(...items).closeParagraph()))
 
 /** The body nodes after the paragraph preamble, flattened (groups are kept as nodes) */
 const bodyNodes = (rtf: string) => bodyOf(rtf).children
@@ -91,6 +92,52 @@ describe("special content", () => {
     const instructions = findGroups(rtf, "fldinst").map((group) => literalText(group).trim())
 
     expect(instructions).toEqual(['DATE \\@ "dd.MM.yyyy"', 'TIME \\@ "HH:mm:ss"'])
+  })
+
+  it("writes general fields with their instruction and cached result", () => {
+    const rtf = rtfOf(
+      doc((b) => {
+        b.withVariable("client", "ACME")
+        b.info({ title: "Report" })
+        b.withSection((s) => {
+          s.body.withHeading("Intro {1}", 1, "intro")
+          s.body.withText(
+            { special: "seq", name: "Figure" },
+            { special: "seq", name: "Figure", format: "lowerRoman" },
+            { special: "seq", name: "Table" },
+            { special: "ref", bookmark: "intro" },
+            { special: "pageRef", bookmark: "intro" },
+            { special: "docVariable", name: "client" },
+            { special: "docProperty", name: "Title" },
+            { special: "sectionPages" },
+            { field: "AUTHOR \\* Upper", result: "ME" }
+          )
+        })
+      })
+    )
+    const fields = findGroups(bodyOf(rtf), "field").map((field) => [
+      literalText(findGroups(field, "fldinst")[0]).trim(),
+      literalText(findGroups(field, "fldrslt")[0]),
+    ])
+
+    expect(fields).toEqual([
+      ["SEQ Figure \\* ARABIC", "1"],
+      ["SEQ Figure \\* roman", "ii"],
+      ["SEQ Table \\* ARABIC", "1"],
+      ["REF intro \\h", "Intro {1}"],
+      ["PAGEREF intro \\h", "?"],
+      ["DOCVARIABLE client", "ACME"],
+      ['DOCPROPERTY "Title"', "Report"],
+      ["SECTIONPAGES", "1"],
+      ["AUTHOR \\* Upper", "ME"],
+    ])
+  })
+
+  it("writes a reference to an unknown bookmark as its result only", () => {
+    const rtf = textOf("see ", { special: "pageRef", bookmark: "nope", result: "12" }, " and ", { special: "ref", bookmark: "nope" })
+
+    expect(findGroups(rtf, "field")).toHaveLength(0)
+    expect(plainText(rtf)).toBe("see 12 and ")
   })
 
   it("uses the current date as the cached date field result", () => {

@@ -186,6 +186,29 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
     expect(xsdProblems(docx)).toEqual([])
   })
 
+  it("validates general fields and tables of contents", () => {
+    const docx = renderDocx(
+      doc((b) => {
+        b.withVariable("v", "value")
+        b.withSection((s) => {
+          s.footer.withText({ special: "sectionPages" }, { special: "seq", name: "Footer" })
+          s.body.withTableOfContents({ title: "Contents", levels: [1, 9] })
+          s.body.withTableOfContents({ hyperlinks: false })
+          s.body.withHeading("One", 1, "one")
+          s.body.withText(
+            { special: "ref", bookmark: "one" },
+            { special: "pageRef", bookmark: "one" },
+            { special: "docVariable", name: "v" },
+            { field: "AUTHOR" }
+          )
+          s.body.withHeading("Nine", 9)
+        })
+      })
+    )
+
+    expect(xsdProblems(docx)).toEqual([])
+  })
+
   it("validates headings of every level and outline levels", () => {
     const docx = renderDocx(
       section((s) => {

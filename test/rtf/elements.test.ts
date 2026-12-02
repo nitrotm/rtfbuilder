@@ -2,9 +2,10 @@ import { describe, expect, it } from "vitest"
 
 import { inch, pt } from "../../lib"
 import { ParagraphBuilder } from "../../lib/builder/paragraph"
+import { SectionContentBuilder } from "../../lib/builder/section"
 import { RTFCharacterFormatting, RTFParagraphFlag } from "../../lib/types"
 import { doc, FIXED_DATE, JPEG_PICTURE, PNG_PICTURE, section, useFixedTime } from "../helpers/fixtures"
-import { controlWords, findGroups, plainText, RTFGroup } from "../helpers/rtf"
+import { controlWords, findGroups, groupDestination, plainText, RTFGroup } from "../helpers/rtf"
 import { bodyOf, bodyWords, countWord, literalText, onlyGroup, rtfOf } from "./utils"
 
 useFixedTime()
@@ -788,6 +789,67 @@ describe("lists", () => {
 
     expect(words).toContain("\\ls1")
     expect(words).toContain("\\ls2")
+  })
+})
+
+describe("tables of contents", () => {
+  /** Direct child group of a group with a destination */
+  const child = (group: RTFGroup, name: string) => group.children.find((node): node is RTFGroup => node.kind === "group" && groupDestination(node) === name)!
+  const withHeadings = (options: Parameters<SectionContentBuilder["withTableOfContents"]>[0] = {}) =>
+    rtfOf(
+      section((s) => {
+        s.body.withTableOfContents(options)
+        s.body.withHeading("One", 1)
+        s.body.withText("text").closeParagraph()
+        s.body.withHeading("Two", 2, "two")
+        s.body.withHeading("Deep", 4)
+        s.body.withParagraph((p) => p.outlineLevel(2).withText("Three"))
+      })
+    )
+
+  it("writes a TOC field whose result has an entry per heading in range, linked to a bookmark around the heading", () => {
+    const rtf = withHeadings({ title: "Contents" })
+    const toc = findGroups(bodyOf(rtf), "field")[0]
+    const links = findGroups(child(toc, "fldrslt"), "field")
+
+    expect(literalText(child(toc, "fldinst")).trim()).toBe('TOC \\o "1-3" \\h \\z \\u')
+    expect(links.map((link) => [literalText(onlyGroup(link, "fldinst")).trim(), literalText(onlyGroup(link, "fldrslt"))])).toEqual([
+      ['HYPERLINK \\l "_Toc1"', "One"],
+      ['HYPERLINK \\l "_Toc2"', "Two"],
+      ['HYPERLINK \\l "_Toc3"', "Three"],
+    ])
+    expect(findGroups(rtf, "bkmkstart").map(literalText)).toEqual(["_Toc1", "_Toc2", "two", "_Toc3"])
+    expect(findGroups(rtf, "bkmkend").map(literalText)).toEqual(["_Toc1", "two", "_Toc2", "_Toc3"])
+    expect(plainText(rtf)).toBe("Contents\nOne\nTwo\nThree\nOne\ntext\nTwo\nDeep\nThree")
+  })
+
+  it("writes the entries in the built-in toc styles, with page numbers at the right margin", () => {
+    const rtf = withHeadings()
+    const styles = findGroups(onlyGroup(rtf, "stylesheet"), "s")
+    const toc2 = styles.find((group) => literalText(group) === "toc 2;")!
+
+    expect(controlWords(toc2)).toEqual(expect.arrayContaining(["\\li220", "\\tqr", "\\tldot", "\\tx9638"]))
+    expect(bodyWords(rtf)).toContain(controlWords(toc2)[0])
+  })
+
+  it("writes the entries without links, and the levels asked", () => {
+    const rtf = withHeadings({ levels: [2, 4], hyperlinks: false })
+    const toc = findGroups(bodyOf(rtf), "field")[0]
+
+    expect(literalText(child(toc, "fldinst")).trim()).toBe('TOC \\o "2-4" \\z \\u')
+    expect(findGroups(child(toc, "fldrslt"), "field")).toHaveLength(0)
+    expect(plainText(child(toc, "fldrslt"))).toBe("Two\nDeep\nThree")
+  })
+
+  it("writes the placeholder when there are no headings, and no bookmarks", () => {
+    const rtf = rtfOf(section((s) => s.body.withTableOfContents({ placeholder: "No headings" }).withText("text")))
+
+    expect(plainText(rtf)).toBe("No headings\ntext")
+    expect(findGroups(rtf, "bkmkstart")).toHaveLength(0)
+  })
+
+  it("writes no heading bookmarks without a table of contents", () => {
+    expect(findGroups(rtfOf(section((s) => s.body.withHeading("One", 1))), "bkmkstart")).toHaveLength(0)
   })
 })
 

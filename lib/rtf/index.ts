@@ -1,4 +1,5 @@
 import { AbstractRichTextDocument, RichTextDocumentOptions } from "../document"
+import { computeFieldResults } from "../fields"
 
 import {
   generateCharset,
@@ -88,6 +89,7 @@ export class RTFDocument extends AbstractRichTextDocument<string> {
 
     // Document sections (with the numbers of their list items, for readers that do not understand lists)
     computeListTexts(this.model)
+    computeFieldResults(this.model)
     for (const [index, section] of this.model.sections.entries()) {
       if (index > 0) {
         parts.push("\\sect")

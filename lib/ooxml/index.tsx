@@ -1,6 +1,7 @@
 import { zipSync } from "fflate"
 
 import { AbstractRichTextDocument, RichTextDocumentOptions } from "../document"
+import { computeFieldResults } from "../fields"
 
 import {
   CONTENT_TYPE_COMMENTS,
@@ -86,6 +87,8 @@ export class OOXMLDocument extends AbstractRichTextDocument<Uint8Array<ArrayBuff
       listFirstSections: new Map(),
       numberingOverrides: new Map(),
     }
+    // results of the fields (sequence numbers, tables of contents and the bookmarks of their headings)
+    computeFieldResults(model)
     const core_xml = generateCoreProps(model, options)
     const app_xml = generateApplicationProperties(model)
     const custom_xml = generateCustomProperties(model)

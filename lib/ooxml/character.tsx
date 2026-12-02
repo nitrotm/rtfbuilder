@@ -1,3 +1,4 @@
+import { fieldInstruction, fieldResult, isDanglingField } from "../fields"
 import { RTFCharacterElement, RTFCharacterFormatting } from "../types"
 import {
   bookmarkName,
@@ -349,6 +350,22 @@ export function generateCharacterElement(
         flushLastRun()
         children.push(...fieldRuns("NUMPAGES", "1", formattingChildren))
         break
+      case "sectionPages":
+        flushLastRun()
+        children.push(...fieldRuns("SECTIONPAGES", "1", formattingChildren))
+        break
+      case "field": {
+        const result = fieldResult(model, item)
+
+        // a reference to an unknown bookmark is written as its result only
+        if (isDanglingField(model, item.field)) {
+          lastRun.push(<w:t xml:space={spacePreserve(result)}>{result}</w:t>)
+        } else {
+          flushLastRun()
+          children.push(...fieldRuns(fieldInstruction(model, item.field), result, formattingChildren))
+        }
+        break
+      }
       case "date":
       case "time": {
         // same instruction and cached result as the rtf field

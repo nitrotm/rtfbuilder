@@ -255,6 +255,9 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
       ["two tab stops at the same position", chunk((p) => p.tabStop(pt(10)).tabStop(200).withText("x")), /distinct positions, got 200 twips twice/],
       ["an unknown tab stop alignment", chunk((p) => p.tabStop(pt(10), { align: "middle" as never }).withText("x")), /Tab stop alignment must be/],
       ["an unknown tab stop leader", chunk((p) => p.tabStop(pt(10), { leader: "wave" as never }).withText("x")), /Tab stop leader must be/],
+      ["an invalid sequence name", chunk((p) => p.withText({ special: "seq", name: "1st figure" })), /Sequence name must start with a letter/],
+      ["an empty field instruction", chunk((p) => p.withText({ field: " " })), /Field instruction cannot be empty/],
+      ["an empty document property name", chunk((p) => p.withText({ special: "docProperty", name: "" })), /Document property name cannot be empty/],
       ["an outline level above 8", chunk((p) => p.outlineLevel(9).withText("x")), /Outline level must be an integer between 0-8, got 9/],
       ["a fractional outline level", chunk((p) => p.outlineLevel(1.5).withText("x")), /Outline level must be an integer between 0-8, got 1.5/],
       ["an empty URL", chunk((p) => p.withExternalLink("", "x")), /Hyperlink URL cannot be empty/],
@@ -277,6 +280,24 @@ describe("RTF_DOCUMENT_VALIDATOR", () => {
           content: [{ type: "paragraph", formatting: {}, content: [{ type: "character", formatting: {}, content: [footnote] }] }],
         })
       ).toThrow(/Footnote custom mark cannot be empty/)
+    })
+
+    it.each([[[0, 3]], [[1, 10]], [[3, 2]], [[1.5, 3]]] as [number, number][][])("a table of contents of levels %j", (levels) => {
+      expect(() => validate(section((s) => s.body.withTableOfContents({ levels })))).toThrow(/Table of contents levels must be integers between 1-9/)
+    })
+
+    it("warns about references to unknown bookmarks and variables, without throwing", () => {
+      const debug = vi.spyOn(console, "debug").mockImplementation(() => {})
+
+      try {
+        validate(chunk((p) => p.withText({ special: "pageRef", bookmark: "nope" }, { special: "docVariable", name: "missing" })))
+        expect(debug.mock.calls.map((call) => call[0])).toEqual([
+          'Warning: pageRef field to unknown bookmark "nope", written as its result only',
+          'Warning: DOCVARIABLE field to unknown variable "missing"',
+        ])
+      } finally {
+        debug.mockRestore()
+      }
     })
 
     it("an unknown content type", () => {

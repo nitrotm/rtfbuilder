@@ -3,6 +3,7 @@ import { RTFBorder, RTFColumnBreakElement, RTFElement, RTFParagraphElement } fro
 import { toTwip } from "../utils"
 
 import { generateParagraph } from "./paragraph"
+import { generateTableOfContents } from "./fields"
 import { generateTable } from "./table"
 
 /** Escape special characters in text for RTF */
@@ -126,6 +127,8 @@ export function generateElement(model: RichTextDocumentModel, geometry: SectionG
       return generateElements(model, geometry, element.content)
     case "table":
       return generateTable(model, geometry, element)
+    case "tableOfContents":
+      return generateTableOfContents(model, geometry, element)
     default:
       throw new Error(`Unknown element type: ${(element as any).type}`)
   }

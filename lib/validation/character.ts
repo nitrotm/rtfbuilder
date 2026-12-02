@@ -3,6 +3,7 @@ import {
   RTFCharacterContentElement,
   RTFCharacterElement,
   RTFCharacterFormatting,
+  RTFFieldElement,
   RTFFootnoteElement,
   RTFHyperlink,
   RTFPictureElement,
@@ -142,13 +143,60 @@ function validateTextContentElement(model: RichTextDocumentModel, item: RTFChara
     case "optionalHyphen":
     case "pageNumber":
     case "totalPages":
+    case "sectionPages":
     case "date":
     case "time":
       // These are simple elements with no additional properties to validate
       break
 
+    case "field":
+      validateField(model, item)
+      break
+
     default:
       throw new Error(`Unknown text content type: ${(item as any).type}`)
+  }
+}
+
+/**
+ * Validate general field element: references to unknown bookmarks, variables or properties are reported (a reference to an
+ * unknown bookmark is written as its result only)
+ */
+function validateField(model: RichTextDocumentModel, item: RTFFieldElement): void {
+  const field = item.field
+
+  switch (field.kind) {
+    case "sequence":
+      if (!/^[A-Za-z][A-Za-z0-9_]*$/.test(field.name ?? "")) {
+        throw new Error(`Sequence name must start with a letter and contain letters, digits and underscores, got "${field.name}"`)
+      }
+      break
+    case "ref":
+    case "pageRef":
+      if (!model.bookmarkRegistry.has(field.bookmarkAlias)) {
+        console.debug(`Warning: ${field.kind} field to unknown bookmark "${field.bookmarkAlias}", written as its result only`)
+      }
+      break
+    case "docVariable":
+      if (!(field.name in model.variables)) {
+        console.debug(`Warning: DOCVARIABLE field to unknown variable "${field.name}"`)
+      }
+      break
+    case "docProperty":
+      if ((field.name ?? "").trim().length === 0) {
+        throw new Error("Document property name cannot be empty")
+      }
+      break
+    case "custom":
+      if ((field.instruction ?? "").trim().length === 0) {
+        throw new Error("Field instruction cannot be empty")
+      }
+      break
+    default:
+      throw new Error(`Unknown field kind: ${(field as { kind: string }).kind}`)
+  }
+  if (item.result !== undefined && typeof item.result !== "string") {
+    throw new Error(`Field result must be a string, got ${typeof item.result}`)
   }
 }
 

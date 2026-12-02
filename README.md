@@ -209,6 +209,27 @@ section.body.withBookmarkLink("section1", "Go to Section 1").closeParagraph();
 section.body.withExternalLink("https://example.com", "Visit Example").closeParagraph();
 ```
 
+#### Fields and table of contents
+
+```typescript
+// table of contents of the headings 1-3, linked to them (Word asks to update its page numbers when the document opens)
+section.body.withTableOfContents({ title: "Contents", levels: [1, 3] });
+
+section.body.withHeading("Introduction", 1, "intro");
+section.body.withText(
+  "Figure ",
+  { special: "seq", name: "Figure" }, // numbered captions: 1, 2, 3... (format: "upperRoman"...)
+  ": see ",
+  { special: "ref", bookmark: "intro" }, // text of a bookmark
+  " on page ",
+  { special: "pageRef", bookmark: "intro" }, // page of a bookmark
+  " for ",
+  { special: "docVariable", name: "client" }, // builder.withVariable("client", "ACME")
+  { field: "AUTHOR", result: "me" } // any field code, with its cached result
+);
+section.footer.withText("Page ", { special: "pageNumber" }, " of ", { special: "sectionPages" });
+```
+
 #### Headers and Footers
 
 ```typescript
@@ -279,6 +300,7 @@ See the demo folder for complete examples including:
 - [Table layouts](demo/examples/table.ts)
 - [Pictures](demo/examples/picture.ts)
 - [Footnotes and endnotes](demo/examples/footnote.ts)
+- [Fields and table of contents](demo/examples/fields.ts)
 
 If you are [flakes](https://nixos.wiki/wiki/flakes)-ready, the dev shell contains a `run-demos` script to generate the corresponding RTF/DOCX. Otherwise:
 
