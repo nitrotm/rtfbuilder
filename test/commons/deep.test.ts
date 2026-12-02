@@ -87,9 +87,12 @@ describe("known bugs", () => {
     expect(deepEqual({ when: new Date("2024-01-01T00:00:00Z") }, { when: {} })).toBe(false)
   })
 
-  it.fails("bug: deepCopy turns a Uint8Array into a plain object", () => {
-    const copy = deepCopy({ data: new Uint8Array([1, 2, 3]) })
+  it("deepCopy copies a Uint8Array", () => {
+    const source = { data: new Uint8Array([1, 2, 3]) }
+    const copy = deepCopy(source)
 
     expect(copy.data).toBeInstanceOf(Uint8Array)
+    expect(copy.data).toEqual(new Uint8Array([1, 2, 3]))
+    expect(copy.data).not.toBe(source.data)
   })
 })

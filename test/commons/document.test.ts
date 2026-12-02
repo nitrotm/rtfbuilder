@@ -339,7 +339,7 @@ describe("known bugs", () => {
     expect(() => new ModelDocument({ validator: RTF_DOCUMENT_VALIDATOR, colors: { bad: { red: 300, green: 0, blue: 0 } } })).toThrow()
   })
 
-  it.fails("bug: copyFrom loses picture bytes", () => {
+  it("copyFrom keeps picture bytes", () => {
     const source = section((s) => s.body.withPicture(PNG_PICTURE, { displayWidth: pt(10), displayHeight: pt(10) }).closeParagraph()).buildInto(
       new RTFDocument()
     )

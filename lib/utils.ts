@@ -459,6 +459,10 @@ export function deepCopy<T>(value: T): T {
     return new Date(value.getTime()) as T
   }
 
+  if (value instanceof Uint8Array) {
+    return value.slice() as T
+  }
+
   if (value instanceof Array) {
     return value.map((item) => deepCopy(item)) as T
   }
