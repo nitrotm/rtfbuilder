@@ -121,6 +121,11 @@ export function generateStyles(model: OOXMLDocumentModel): string {
     const style = styleEntry.item
     const styleChildren: JSX.IntrinsicElements[] = []
 
+    // WordprocessingML has no section styles
+    if (style.type === "section") {
+      continue
+    }
+
     // Add style name
     styleChildren.push(<w:name w:val={style.name || styleEntry.name} />)
     if (style.baseStyleAlias !== undefined) {

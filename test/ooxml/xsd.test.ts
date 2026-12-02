@@ -282,7 +282,7 @@ describe.skipIf(!hasXmllint)("ooxml schema validation", () => {
       expect(xsdProblems(docx)).toEqual([])
     })
 
-    it.fails("bug: section styles are written with the invalid style type 'section'", () => {
+    it("leaves section styles out of styles.xml (WordprocessingML has no section styles)", () => {
       const docx = renderDocx(doc((b) => b.withStyle("sec", { type: "section", name: "Section" })))
 
       expect(xsdProblems(docx)).toEqual([])
